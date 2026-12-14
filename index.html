@@ -1435,9 +1435,10 @@ sb.auth.onAuthStateChange((_e, session) => {
   } else { resetProfile(); portraitUrl = ''; applyProfile(); showPortrait(); }
 });
 
-const LEAD_STAGES=['Intake','Contacted','Qualified','Unqualified','Follow-up','Converted','Not interested'];
+const LEAD_STAGES=['Intake','Qualified','Converted','Lost','Not qualified'];
 let leadRows=[],activeLeadId=null,leadLoaded=false;
 function leadEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function normalizeLeadStage(value){const v=String(value||'Intake').trim().toLowerCase();const map={'intake':'Intake','new':'Intake','qualified':'Qualified','converted':'Converted','won':'Converted','lost':'Lost','not interested':'Lost','not qualified':'Not qualified','unqualified':'Not qualified'};return map[v]||'Intake';}
 function csvRows(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell='';}else if(c==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(x=>x.trim()))rows.push(row);row=[];cell='';}else cell+=c;}row.push(cell.replace(/\r$/,''));if(row.some(x=>x.trim()))rows.push(row);return rows;}
 function leadHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return 'cot-'+(h>>>0).toString(16)+'-'+s.length;}
 function parseLeadDate(v){const m=String(v||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(am|pm)$/i);if(!m)return null;let h=+m[4]%12;if(m[6].toLowerCase()==='pm')h+=12;return new Date(Date.UTC(+m[3],+m[1]-1,+m[2],h-8,+m[5])).toISOString();}
@@ -1452,7 +1453,7 @@ async function importLeadCsv(file){
    const raw={};headers.forEach((h,i)=>raw[h]=(cells[i]||'').trim()||null);
    if(!raw.Name)continue;
    const canonical=JSON.stringify(raw);const fingerprint=leadHash(canonical);if(seen.has(fingerprint))continue;seen.add(fingerprint);
-   batch.push({source_created_at:parseLeadDate(raw.Created),lead_name:raw.Name,email:raw.Email,source:raw.Source,form_name:raw.Form,channel:raw.Channel,stage:raw.Stage||'Intake',owner:raw.Owner||'Unassigned',labels:raw.Labels,phone:raw.Phone,secondary_phone:raw['Secondary phone number'],whatsapp_number:raw['WhatsApp number'],import_batch:'lead_center_csv',source_fingerprint:fingerprint,raw_record:raw});
+   batch.push({source_created_at:parseLeadDate(raw.Created),lead_name:raw.Name,email:raw.Email,source:raw.Source,form_name:raw.Form,channel:raw.Channel,stage:normalizeLeadStage(raw.Stage),owner:raw.Owner||'Unassigned',labels:raw.Labels,phone:raw.Phone,secondary_phone:raw['Secondary phone number'],whatsapp_number:raw['WhatsApp number'],import_batch:'lead_center_csv',source_fingerprint:fingerprint,raw_record:raw});
   }
   if(!batch.length)throw new Error('No valid lead rows were found.');
   const {data:auth}=await sb.auth.getUser();if(!auth?.user)throw new Error('Please sign in again before importing.');
@@ -1477,7 +1478,7 @@ function renderLeadDashboard(){
  const trend=Object.entries(months).sort((a,b)=>a[0].localeCompare(b[0])).slice(-8),trendMax=Math.max(1,...trend.map(x=>x[1]));
  $('leadTrendChart').innerHTML=trend.map(([key,n])=>'<div class="lead-bar-row"><span>'+new Date(key+'-01T00:00:00Z').toLocaleDateString('en-PH',{month:'short',year:'2-digit',timeZone:'UTC'})+'</span><div class="lead-bar-track"><div class="lead-bar-fill" style="width:'+(n/trendMax*100)+'%"></div></div><b class="lead-bar-value">'+n+'</b></div>').join('')||'<p class="meta">No date data yet.</p>';
  $('leadSourceTotal').textContent=total+' records';
- const stages=[...new Set([...LEAD_STAGES,...leadRows.map(x=>x.stage).filter(Boolean)])];$('leadStageFilter').innerHTML='<option value="">All stages</option>'+stages.map(x=>'<option>'+leadEsc(x)+'</option>').join('');
+ $('leadStageFilter').innerHTML='<option value="">All stages</option>'+LEAD_STAGES.map(x=>'<option>'+leadEsc(x)+'</option>').join('');
  const channels=[...new Set(leadRows.map(x=>x.channel).filter(Boolean))].sort();$('leadChannelFilter').innerHTML='<option value="">All channels</option>'+channels.map(x=>'<option>'+leadEsc(x)+'</option>').join('');
 }
 function renderLeadList(){
@@ -1491,7 +1492,7 @@ function openLeadDetail(id){
  const x=leadRows.find(r=>r.id===id);if(!x)return;activeLeadId=id;
  $('leadDetail').classList.remove('hide');$('leadDetailName').textContent=x.lead_name;
  $('leadDetailMeta').textContent=[x.source,x.channel,x.source_created_at?new Date(x.source_created_at).toLocaleString():'',x.email,x.phone].filter(Boolean).join(' · ');
- $('leadEditStage').innerHTML=[...new Set([...LEAD_STAGES,x.stage])].map(v=>'<option>'+leadEsc(v)+'</option>').join('');$('leadEditStage').value=x.stage;
+ $('leadEditStage').innerHTML=LEAD_STAGES.map(v=>'<option>'+leadEsc(v)+'</option>').join('');$('leadEditStage').value=normalizeLeadStage(x.stage);
  $('leadEditOwner').value=x.owner||'Unassigned';$('leadEditFollowup').value=x.follow_up_at?new Date(new Date(x.follow_up_at).getTime()-new Date(x.follow_up_at).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
  $('leadEditNotes').value=x.internal_notes||'';$('leadSaveMsg').textContent='';
  $('leadDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
