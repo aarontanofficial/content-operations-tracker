@@ -733,6 +733,39 @@ button.ok{background:#16865d!important}
  #v-add #drafts .draft .f>.row{grid-template-columns:minmax(0,1fr)!important}
 }
 
+
+/* ===== Completion calendar ===== */
+.completion-calendar{margin:14px 0 16px;padding:16px;border:1px solid var(--glassb);border-radius:22px;background:var(--glass);box-shadow:var(--sh);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.cc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cc-month{font-size:19px;font-weight:800;letter-spacing:.01em}
+.cc-nav{display:flex;gap:6px}.cc-nav button{width:40px;min-height:38px;height:38px;padding:0;margin:0;border-radius:12px}
+.cc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cc-weekday{text-align:center;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--mut);padding:4px 0}
+.cc-day{position:relative;min-width:0;min-height:58px;padding:7px 3px 5px;margin:0;border:1px solid var(--glassb);border-radius:13px;background:var(--glass2);color:var(--txt);box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px}
+.cc-day:hover{border-color:var(--aura);transform:translateY(-1px)}
+.cc-day.outside{opacity:.32}.cc-day.selected{border:2px solid var(--aura);background:rgba(107,140,255,.14);box-shadow:0 0 0 2px rgba(107,140,255,.12)}
+.cc-day.today .cc-num{color:var(--aura);font-weight:900}
+.cc-num{font-size:13px;font-weight:700;line-height:1.1}
+.cc-markers{display:flex;align-items:center;justify-content:center;gap:3px;min-height:8px}
+.cc-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#8992a8}
+.cc-dot.complete{background:#20b879;box-shadow:0 0 7px rgba(32,184,121,.4)}
+.cc-dot.partial{background:#eab44d;box-shadow:0 0 7px rgba(234,180,77,.3)}
+.cc-dot.none{background:#8992a8}
+.cc-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:var(--mut);font-size:12px}
+.cc-legend span{display:inline-flex;align-items:center;gap:6px}
+.cc-foot{font-size:12px;color:var(--mut);margin-top:9px}
+.cc-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.cc-modal-head h2{margin:0}.cc-modal-summary{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.cc-summary-chip{padding:6px 10px;border-radius:99px;background:var(--glass2);border:1px solid var(--glassb);font-size:12px;font-weight:750}
+.cc-progress{height:8px;border-radius:99px;background:var(--barbg);overflow:hidden;margin:8px 0 14px}
+.cc-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a36a,#42d69a);transition:width .35s}
+.cc-item{padding:11px 0;border-top:1px solid var(--glassb)}
+.cc-item:first-child{border-top:0}.cc-item-title{font-weight:750;overflow-wrap:anywhere}
+.cc-item-meta{font-size:12px;color:var(--mut);margin-top:4px}
+.cc-item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.cc-item-actions button{min-height:34px;padding:6px 11px;font-size:12px;margin:0}
+@media(max-width:430px){.cc-grid{gap:4px}.cc-day{min-height:49px;border-radius:10px;padding:6px 2px 4px}.cc-num{font-size:12px}.cc-dot{width:6px;height:6px}.completion-calendar{padding:12px}}
+
 </style>
 <link rel="stylesheet" href="3d-dashboard.css?v=5">
 <link rel="stylesheet" href="crm-v10.css?v=2">
@@ -888,6 +921,16 @@ h1,h2,h3{color:#172c23!important}
       <div class="quest-tools"><label>TASK DATE<input id="day" type="date" onchange="load()"></label><div id="progress">Loading mission data…</div></div>
       <div class="quest-metrics" id="questCommandStats"></div>
       <div class="quest-search"><span>⌕</span><input id="qSearch" type="search" placeholder="Search titles, notes or social post links…" autocomplete="off"></div>
+    </div>
+
+    <div class="completion-calendar" aria-label="Activity completion calendar">
+      <div class="cc-head">
+        <div><div class="quest-eyebrow">MONTHLY OVERVIEW</div><div class="cc-month" id="ccMonth">Loading calendar…</div></div>
+        <div class="cc-nav"><button class="sec" type="button" aria-label="Previous month" onclick="moveCalendarMonth(-1)">‹</button><button class="sec" type="button" aria-label="Next month" onclick="moveCalendarMonth(1)">›</button></div>
+      </div>
+      <div class="cc-grid" id="ccGrid"></div>
+      <div class="cc-legend"><span><i class="cc-dot complete"></i> Completed</span><span><i class="cc-dot partial"></i> Partially completed</span><span><i class="cc-dot none"></i> No completed activities</span></div>
+      <div class="cc-foot">Select any date to review its activities and completion progress.</div>
     </div>
     <div class="quest-board-panel">
       <div class="quest-board-head"><div><div class="quest-eyebrow">TRACKED ACTIVITIES</div><h2>Task List</h2></div><div class="quest-board-note">Select a status to update progress</div></div>
@@ -1244,7 +1287,7 @@ function fullSVG(L, form, o = {}){
 ${back}${neck}${body}<g transform="translate(200 134) scale(.62) translate(-200 -190)">${head}</g>${front}`;
 }
 
-let shotThumb = null, tasks = [], reg = null, lastXp = null, lastLv = null, fxBoost = 0, justLoggedIn = false;
+let shotThumb = null, tasks = [], monthTasks = [], reg = null, lastXp = null, lastLv = null, fxBoost = 0, justLoggedIn = false;
 
 let yawNow = 0;
 function motionOn(){ const m = localStorage.getItem('motion'); return m ? m === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches; }
@@ -1281,11 +1324,17 @@ function welcome(){ return; /* legacy game welcome disabled */
 function countUp(el, to){ const from = parseInt(el.textContent) || 0; if (from === to) { el.textContent = to; return; } const t0 = performance.now(); (function step(t){ const k = Math.min((t - t0) / 700, 1); el.textContent = Math.round(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); })(t0); }
 
 async function load(){
-  const d = $('day').value;
-  const {data, error} = await sb.from('tasks').select('*').eq('task_date', d).order('scheduled_time', {nullsFirst:false});
-  if (error) { $('list').innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
-  tasks = data; render(); loadStats();
-  syncBatchFromTasks(d, data || []);
+  const d = $('day').value || today();
+  $('day').value = d;
+  const [dayResult, monthResult] = await Promise.all([
+    sb.from('tasks').select('*').eq('task_date', d).order('scheduled_time', {nullsFirst:false}),
+    sb.from('tasks').select('id,title,task_date,status,category,scheduled_time').gte('task_date', d.slice(0,7)+'-01').lte('task_date', new Date(Date.UTC(+d.slice(0,4), +d.slice(5,7), 0)).toISOString().slice(0,10))
+  ]);
+  if (dayResult.error) { $('list').innerHTML = `<p class="err">${esc(dayResult.error.message)}</p>`; return; }
+  tasks = dayResult.data || [];
+  monthTasks = monthResult.error ? tasks : (monthResult.data || []);
+  render(); renderCompletionCalendar(); loadStats();
+  syncBatchFromTasks(d, tasks);
 }
 async function syncBatchFromTasks(date, rows){
   if(date!==batchTargetDate()) return;
@@ -1314,7 +1363,47 @@ async function syncBatchFromTasks(date, rows){
     if(error) batchSyncLabel('Quest progress updated locally · cloud sync needs attention');
   }
 }
+function renderCompletionCalendar(){
+  const grid=$('ccGrid'), label=$('ccMonth'); if(!grid||!label) return;
+  const selected=$('day').value||today(), [yy,mm]=selected.split('-').map(Number);
+  const first=new Date(Date.UTC(yy,mm-1,1)), offset=first.getUTCDay(), days=new Date(Date.UTC(yy,mm,0)).getUTCDate();
+  label.textContent=first.toLocaleDateString('en-PH',{month:'long',year:'numeric',timeZone:'UTC'});
+  const weekday=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const cells=[];
+  weekday.forEach(w=>cells.push('<div class="cc-weekday">'+w+'</div>'));
+  const start=new Date(Date.UTC(yy,mm-1,1-offset));
+  for(let i=0;i<42;i++){
+    const dt=new Date(start);dt.setUTCDate(start.getUTCDate()+i);
+    const date=dt.toISOString().slice(0,10), dayRows=monthTasks.filter(t=>t.task_date===date);
+    const cleared=dayRows.filter(t=>DONE.includes(t.status)).length;
+    const state=!dayRows.length?'none':cleared===dayRows.length?'complete':cleared>0?'partial':'none';
+    const dot=dayRows.length?'<i class="cc-dot '+state+'"></i>':'';
+    const outside=dt.getUTCMonth()!==mm-1?' outside':'';
+    const chosen=date===selected?' selected':'';
+    const isToday=date===today()?' today':'';
+    cells.push('<button type="button" class="cc-day'+outside+chosen+isToday+'" aria-label="'+date+', '+cleared+' of '+dayRows.length+' completed" onclick="selectCalendarDate(\''+date+'\')"><span class="cc-num">'+dt.getUTCDate()+'</span><span class="cc-markers">'+dot+'</span></button>');
+  }
+  grid.innerHTML=cells.join('');
+}
+function moveCalendarMonth(delta){
+  const d=$('day').value||today(),[y,m]=d.split('-').map(Number);
+  const next=new Date(Date.UTC(y,m-1+delta,1));
+  $('day').value=next.toISOString().slice(0,10);load();
+}
+async function selectCalendarDate(date){
+  $('day').value=date;await load();openCalendarDay(date);
+}
+function openCalendarDay(date){
+  const rows=monthTasks.filter(t=>t.task_date===date).sort((a,b)=>(a.scheduled_time||'').localeCompare(b.scheduled_time||''));
+  const done=rows.filter(t=>DONE.includes(t.status)).length, pct=rows.length?Math.round(done/rows.length*100):0;
+  const modal=document.createElement('div');modal.className='modal';modal.id='completionDayModal';
+  const dateLabel=new Date(date+'T00:00:00Z').toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+  const items=rows.length?rows.map(t=>'<div class="cc-item"><div class="cc-item-title">'+esc(t.title)+'</div><div class="cc-item-meta"><span class="badge s-'+esc(t.status)+'">'+esc(STATUS[t.status]||t.status)+'</span> · '+esc(CAT[t.category]||'Activity')+(t.scheduled_time?' · '+esc(String(t.scheduled_time).slice(0,5)):'')+'</div><div class="cc-item-actions"><button class="sec" onclick="document.getElementById(\'completionDayModal\')?.remove();editTask(\''+t.id+'\')">Open activity</button></div></div>').join(''):'<div class="quest-empty"><b>No activities recorded</b><span>There are no tasks scheduled for this date.</span><button class="sec" onclick="document.getElementById(\'completionDayModal\')?.remove();showView(\'add\');setEntryDate(0)">＋ Add activity</button></div>';
+  modal.innerHTML='<div class="mbox"><div class="cc-modal-head"><div><div class="quest-eyebrow">DAILY ACTIVITY SUMMARY</div><h2>'+esc(dateLabel)+'</h2></div><button class="sec" style="min-height:36px;padding:5px 12px" onclick="document.getElementById(\'completionDayModal\')?.remove()">Close</button></div><div class="cc-modal-summary"><span class="cc-summary-chip">'+rows.length+' total activities</span><span class="cc-summary-chip">'+done+' completed</span><span class="cc-summary-chip">'+(rows.length-done)+' remaining</span></div><div class="cc-progress"><i style="width:'+pct+'%"></i></div>'+items+(rows.length?'<div class="row" style="margin-top:12px"><button class="sec" onclick="document.getElementById(\'completionDayModal\')?.remove();document.getElementById(\'list\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">View day in activity list</button></div>':'')+'</div>';
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});document.body.appendChild(modal);
+}
 function render(){
+  renderCompletionCalendar();
   const done=tasks.filter(t=>DONE.includes(t.status)).length;
   $('progress').textContent=`${done} of ${tasks.length} quests cleared · ${tasks.length-done} active`;
   const q=($('qSearch')?.value||'').trim().toLowerCase();
