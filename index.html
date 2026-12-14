@@ -1043,6 +1043,8 @@ h1,h2,h3{color:#172c23!important}
     <div class="lead-report-grid">
       <div class="card lead-report-card"><div class="lead-section-head"><div><div class="lead-eyebrow">ACQUISITION MIX</div><h2>Lead sources</h2></div><span id="leadSourceTotal" class="meta">—</span></div><div id="leadSourceChart" class="lead-bars"></div></div>
       <div class="card lead-report-card"><div class="lead-section-head"><div><div class="lead-eyebrow">PIPELINE HEALTH</div><h2>Lead stages</h2></div></div><div id="leadStageChart" class="lead-bars"></div></div>
+      <div class="card lead-report-card"><div class="lead-section-head"><div><div class="lead-eyebrow">CONTACT CHANNEL</div><h2>Where leads arrive</h2></div></div><div id="leadChannelChart" class="lead-bars"></div></div>
+      <div class="card lead-report-card"><div class="lead-section-head"><div><div class="lead-eyebrow">LEAD ACTIVITY</div><h2>Monthly lead trend</h2></div></div><div id="leadTrendChart" class="lead-bars"></div></div>
     </div>
     <div class="card lead-directory">
       <div class="lead-section-head"><div><div class="lead-eyebrow">LEAD MANAGEMENT</div><h2>Lead directory</h2><p class="meta">Search records, update ownership and stage, and keep follow-up notes.</p></div><span class="meta" id="leadResultCount">Loading…</span></div>
@@ -1466,7 +1468,11 @@ function renderLeadDashboard(){
  const kpis=[['Total leads',total],['Paid',count('Paid')],['Organic',count('Organic')],['Direct',count('Direct')],['Follow-ups set',follow]];
  $('leadKpis').innerHTML=kpis.map(([l,n])=>'<div class="lead-kpi"><small>'+l+'</small><b>'+Number(n).toLocaleString()+'</b></div>').join('');
  const draw=(id,key)=>{const counts={};leadRows.forEach(x=>{const v=x[key]||'Not recorded';counts[v]=(counts[v]||0)+1;});const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,7);const max=Math.max(1,...entries.map(x=>x[1]));$(id).innerHTML=entries.map(([name,n])=>'<div class="lead-bar-row"><span>'+leadEsc(name)+'</span><div class="lead-bar-track"><div class="lead-bar-fill" style="width:'+(n/max*100)+'%"></div></div><b class="lead-bar-value">'+n+'</b></div>').join('')||'<p class="meta">No data yet.</p>';};
- draw('leadSourceChart','source');draw('leadStageChart','stage');$('leadSourceTotal').textContent=total+' records';
+ draw('leadSourceChart','source');draw('leadStageChart','stage');draw('leadChannelChart','channel');
+ const months={};leadRows.forEach(x=>{if(!x.source_created_at)return;const d=new Date(x.source_created_at);const key=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');months[key]=(months[key]||0)+1;});
+ const trend=Object.entries(months).sort((a,b)=>a[0].localeCompare(b[0])).slice(-8),trendMax=Math.max(1,...trend.map(x=>x[1]));
+ $('leadTrendChart').innerHTML=trend.map(([key,n])=>'<div class="lead-bar-row"><span>'+new Date(key+'-01T00:00:00Z').toLocaleDateString('en-PH',{month:'short',year:'2-digit',timeZone:'UTC'})+'</span><div class="lead-bar-track"><div class="lead-bar-fill" style="width:'+(n/trendMax*100)+'%"></div></div><b class="lead-bar-value">'+n+'</b></div>').join('')||'<p class="meta">No date data yet.</p>';
+ $('leadSourceTotal').textContent=total+' records';
  const stages=[...new Set([...LEAD_STAGES,...leadRows.map(x=>x.stage).filter(Boolean)])];$('leadStageFilter').innerHTML='<option value="">All stages</option>'+stages.map(x=>'<option>'+leadEsc(x)+'</option>').join('');
  const channels=[...new Set(leadRows.map(x=>x.channel).filter(Boolean))].sort();$('leadChannelFilter').innerHTML='<option value="">All channels</option>'+channels.map(x=>'<option>'+leadEsc(x)+'</option>').join('');
 }
