@@ -828,6 +828,36 @@ button.ok{background:#16865d!important}
 #v-quests .cc-tip-row{border-color:#e7eee9!important}
 #v-quests .cc-day{color:#173b2b}
 
+
+/* Lead Center */
+.lead-hero,.lead-report-card,.lead-directory,.lead-detail{background:var(--glass);border:1px solid var(--glassb);border-radius:22px;box-shadow:var(--sh);padding:20px;margin-bottom:14px}
+.lead-hero{background:linear-gradient(130deg,rgba(19,89,62,.94),rgba(19,63,53,.9));color:#fff;border:1px solid rgba(255,255,255,.16)}
+.lead-eyebrow{font-size:10px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.lead-hero .lead-eyebrow{color:#bce8d0}
+.lead-hero-row,.lead-section-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.lead-hero h1{font-size:clamp(28px,4vw,38px);letter-spacing:-.045em;font-weight:850;color:#fff}
+.lead-hero p{margin:6px 0 0;color:#d9eee2;font-size:13px}
+.lead-actions{display:flex;gap:8px;flex-wrap:wrap}.lead-actions button{white-space:nowrap}
+.lead-import-status{font-size:11px;color:#d9eee2;margin-top:15px}
+.lead-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.lead-kpi{padding:15px;border:1px solid var(--glassb);background:var(--glass);border-radius:16px;box-shadow:var(--sh)}
+.lead-kpi small{display:block;color:var(--mut);font-size:11px;font-weight:700}.lead-kpi b{display:block;font-size:27px;line-height:1.2;margin-top:5px;letter-spacing:-.04em}
+.lead-report-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lead-report-card h2,.lead-directory h2,.lead-detail h2{font-size:19px;font-weight:850;letter-spacing:-.025em;margin:0 0 5px;color:var(--txt)}
+.lead-bars{display:grid;gap:12px;margin-top:18px}.lead-bar-row{display:grid;grid-template-columns:minmax(75px,105px) 1fr 38px;gap:9px;align-items:center;font-size:12px}
+.lead-bar-track{height:9px;border-radius:99px;background:var(--barbg);overflow:hidden}.lead-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#17875c,#63c89a)}
+.lead-bar-value{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.lead-filters{display:grid;grid-template-columns:2fr repeat(3,minmax(120px,1fr));gap:8px;margin:16px 0}
+.lead-filters input,.lead-filters select{min-width:0;margin:0}
+.lead-list{display:grid;gap:8px}.lead-row{display:grid;grid-template-columns:minmax(0,1fr) 130px 150px 36px;gap:10px;align-items:center;padding:12px;border:1px solid var(--glassb);border-radius:14px;background:var(--glass2);cursor:pointer}
+.lead-row:hover{border-color:var(--aura);background:var(--inp)}
+.lead-name{font-size:14px;font-weight:800;color:var(--txt);overflow-wrap:anywhere}.lead-sub{font-size:11px;color:var(--mut);margin-top:3px;overflow-wrap:anywhere}
+.lead-chip{display:inline-flex;padding:4px 8px;border-radius:99px;background:var(--inp);border:1px solid var(--glassb);font-size:10px;font-weight:750;white-space:nowrap}
+.lead-row select,.lead-row input{margin:0;padding:7px 8px;font-size:11px;min-width:0}
+.lead-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.lead-detail-grid label{display:grid;gap:5px;font-size:11px;font-weight:750;color:var(--mut)}.lead-detail-grid textarea{width:100%}
+.lead-detail-grid label:last-child{grid-column:1/-1}
+@media(max-width:760px){.lead-hero-row,.lead-section-head{align-items:flex-start;flex-direction:column}.lead-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.lead-kpi:last-child{grid-column:1/-1}.lead-report-grid{grid-template-columns:1fr}.lead-filters{grid-template-columns:1fr 1fr}.lead-filters input{grid-column:1/-1}.lead-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}.lead-row .lead-stage-select,.lead-row .lead-owner{grid-column:auto}.lead-row .lead-arrow{display:none}.lead-detail-grid{grid-template-columns:1fr}.lead-detail-grid label:last-child{grid-column:auto}.lead-actions{width:100%}.lead-actions button{flex:1}}
+
 </style>
 <link rel="stylesheet" href="3d-dashboard.css?v=5">
 <link rel="stylesheet" href="crm-v10.css?v=2">
@@ -905,7 +935,7 @@ h1,h2,h3{color:#172c23!important}
 </section>
 
 <div id="app" class="hide">
-  <nav class="tabs" id="tabs"><button class="tab on" data-v="overview" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span class="lbl">Home</span></button><button class="tab" data-v="quests" aria-label="Tasks" title="Tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.6 1.6L7 5M3 12l1.6 1.6L7 11M3 18l1.6 1.6L7 17"/></svg><span class="lbl">Tasks</span></button><button class="tab" data-v="add" aria-label="Add quest" title="Add quest"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="lbl">Add</span></button><button class="tab" data-v="album" aria-label="Media" title="Media"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span class="lbl">Media</span></button><button class="tab" data-v="reports" aria-label="Reports" title="Reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M2 20h20"/></svg><span class="lbl">Reports</span></button><button class="tab" data-v="hunter" aria-label="Hunter and shop" title="Hunter and shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.2 7.8-8 9-4.8-1.2-8-4.4-8-9V6z"/><circle cx="12" cy="10" r="2.6"/><path d="M7.6 17c1-2.4 2.8-3.4 4.4-3.4s3.4 1 4.4 3.4"/></svg><span class="lbl">Profile</span></button></nav>
+  <nav class="tabs" id="tabs"><button class="tab on" data-v="overview" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span class="lbl">Home</span></button><button class="tab" data-v="quests" aria-label="Tasks" title="Tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.6 1.6L7 5M3 12l1.6 1.6L7 11M3 18l1.6 1.6L7 17"/></svg><span class="lbl">Tasks</span></button><button class="tab" data-v="leads" aria-label="Lead Center" title="Lead Center"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-3.6 2.6-5.5 6.5-5.5s6.1 1.9 6.5 5.5M17 7.5a3 3 0 0 1 0 5.8M17 15c2.6.3 4.1 2 4.5 5"/></svg><span class="lbl">Leads</span></button><button class="tab" data-v="add" aria-label="Add quest" title="Add quest"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="lbl">Add</span></button><button class="tab" data-v="album" aria-label="Media" title="Media"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span class="lbl">Media</span></button><button class="tab" data-v="reports" aria-label="Reports" title="Reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M2 20h20"/></svg><span class="lbl">Reports</span></button><button class="tab" data-v="hunter" aria-label="Hunter and shop" title="Hunter and shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.2 7.8-8 9-4.8-1.2-8-4.4-8-9V6z"/><circle cx="12" cy="10" r="2.6"/><path d="M7.6 17c1-2.4 2.8-3.4 4.4-3.4s3.4 1 4.4 3.4"/></svg><span class="lbl">Profile</span></button></nav>
 
   <section class="view on" id="v-overview">
     <div class="sh-home">
@@ -1000,6 +1030,29 @@ h1,h2,h3{color:#172c23!important}
         <div class="cc-legend"><span><i class="cc-dot complete"></i> Completed</span><span><i class="cc-dot scheduled"></i> Scheduled / prepared</span><span><i class="cc-dot pending"></i> Pending</span></div>
         <div class="cc-foot">Hover over a date to see its activities. Select a date to filter the register.</div>
       </aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-leads">
+    <div class="lead-hero">
+      <div class="lead-eyebrow">CONTENT OPERATIONS / CUSTOMER ACQUISITION</div>
+      <div class="lead-hero-row"><div><h1>Lead Center</h1><p>Track incoming leads, manage follow-ups, and prepare clear acquisition reports.</p></div><div class="lead-actions"><button class="sec" onclick="exportLeadReport()">Export report</button><button onclick="document.getElementById('leadCsv').click()">Import CSV</button><input id="leadCsv" type="file" accept=".csv,text/csv" class="hide" onchange="importLeadCsv(this.files[0]);this.value=''"></div></div>
+      <div class="lead-import-status" id="leadImportStatus">Lead data is private to your signed-in account.</div>
+    </div>
+    <div class="lead-kpis" id="leadKpis"><div class="lead-kpi"><small>Total leads</small><b>—</b></div><div class="lead-kpi"><small>Paid</small><b>—</b></div><div class="lead-kpi"><small>Organic</small><b>—</b></div><div class="lead-kpi"><small>Direct</small><b>—</b></div><div class="lead-kpi"><small>Needs follow-up</small><b>—</b></div></div>
+    <div class="lead-report-grid">
+      <div class="card lead-report-card"><div class="lead-section-head"><div><div class="lead-eyebrow">ACQUISITION MIX</div><h2>Lead sources</h2></div><span id="leadSourceTotal" class="meta">—</span></div><div id="leadSourceChart" class="lead-bars"></div></div>
+      <div class="card lead-report-card"><div class="lead-section-head"><div><div class="lead-eyebrow">PIPELINE HEALTH</div><h2>Lead stages</h2></div></div><div id="leadStageChart" class="lead-bars"></div></div>
+    </div>
+    <div class="card lead-directory">
+      <div class="lead-section-head"><div><div class="lead-eyebrow">LEAD MANAGEMENT</div><h2>Lead directory</h2><p class="meta">Search records, update ownership and stage, and keep follow-up notes.</p></div><span class="meta" id="leadResultCount">Loading…</span></div>
+      <div class="lead-filters"><input id="leadSearch" type="search" placeholder="Search name, email, phone, label…" oninput="renderLeadList()"><select id="leadSourceFilter" onchange="renderLeadList()"><option value="">All sources</option><option>Paid</option><option>Organic</option><option>Direct</option></select><select id="leadStageFilter" onchange="renderLeadList()"><option value="">All stages</option></select><select id="leadChannelFilter" onchange="renderLeadList()"><option value="">All channels</option></select></div>
+      <div id="leadList" class="lead-list"><p class="meta">Loading lead records…</p></div>
+    </div>
+    <div class="card lead-detail hide" id="leadDetail">
+      <div class="lead-section-head"><div><div class="lead-eyebrow">LEAD PROFILE</div><h2 id="leadDetailName">Lead details</h2><p class="meta" id="leadDetailMeta"></p></div><button class="sec" onclick="closeLeadDetail()">Close</button></div>
+      <div class="lead-detail-grid"><label>Stage<select id="leadEditStage"></select></label><label>Owner<input id="leadEditOwner" placeholder="Unassigned"></label><label>Follow-up date<input id="leadEditFollowup" type="datetime-local"></label><label>Internal notes<textarea id="leadEditNotes" rows="3" placeholder="Record contact attempts, outcome, and next steps"></textarea></label></div>
+      <div class="row"><button onclick="saveLeadDetail()">Save lead updates</button><button class="sec" onclick="closeLeadDetail()">Cancel</button></div><p class="meta" id="leadSaveMsg"></p>
     </div>
   </section>
 
@@ -1375,7 +1428,79 @@ sb.auth.onAuthStateChange((_e, session) => {
     const jl = justLoggedIn; justLoggedIn = false; loadProfile().then(() => { if (jl) welcome(); });
   } else { resetProfile(); portraitUrl = ''; applyProfile(); showPortrait(); }
 });
-function showView(v){ if (v === 'album') loadAlbum(); if (v === 'hunter') { document.getElementById('v-hunter').classList.add('on'); renderHunter(); } document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); scrollTo({top:0, behavior:'smooth'}); }
+
+const LEAD_STAGES=['Intake','Contacted','Qualified','Follow-up','Converted','Not interested'];
+let leadRows=[],activeLeadId=null,leadLoaded=false;
+function leadEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function csvRows(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(c==='"')quoted=false;else cell+=c;}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell='';}else if(c==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(x=>x.trim()))rows.push(row);row=[];cell='';}else cell+=c;}row.push(cell.replace(/\r$/,''));if(row.some(x=>x.trim()))rows.push(row);return rows;}
+function leadHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return 'cot-'+(h>>>0).toString(16)+'-'+s.length;}
+function parseLeadDate(v){const m=String(v||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(am|pm)$/i);if(!m)return null;let h=+m[4]%12;if(m[6].toLowerCase()==='pm')h+=12;return new Date(Date.UTC(+m[3],+m[1]-1,+m[2],h-8,+m[5])).toISOString();}
+async function importLeadCsv(file){
+ if(!file)return;const msg=$('leadImportStatus');msg.textContent='Reading CSV…';
+ try{
+  const rows=csvRows(await file.text());if(rows.length<2)throw new Error('The CSV has no lead records.');
+  const headers=rows[0].map(x=>x.trim());const at=k=>headers.indexOf(k);
+  const required=['Created','Name','Source','Stage','Owner'];const missing=required.filter(k=>at(k)<0);if(missing.length)throw new Error('Missing columns: '+missing.join(', '));
+  const seen=new Set(),batch=[];
+  for(const cells of rows.slice(1)){
+   const raw={};headers.forEach((h,i)=>raw[h]=(cells[i]||'').trim()||null);
+   if(!raw.Name)continue;
+   const canonical=JSON.stringify(raw);const fingerprint=leadHash(canonical);if(seen.has(fingerprint))continue;seen.add(fingerprint);
+   batch.push({source_created_at:parseLeadDate(raw.Created),lead_name:raw.Name,email:raw.Email,source:raw.Source,form_name:raw.Form,channel:raw.Channel,stage:raw.Stage||'Intake',owner:raw.Owner||'Unassigned',labels:raw.Labels,phone:raw.Phone,secondary_phone:raw['Secondary phone number'],whatsapp_number:raw['WhatsApp number'],import_batch:'lead_center_csv',source_fingerprint:fingerprint,raw_record:raw});
+  }
+  if(!batch.length)throw new Error('No valid lead rows were found.');
+  const {data:auth}=await sb.auth.getUser();if(!auth?.user)throw new Error('Please sign in again before importing.');
+  let imported=0;
+  for(let i=0;i<batch.length;i+=100){const part=batch.slice(i,i+100).map(x=>({...x,user_id:auth.user.id}));const {data,error}=await sb.from('leads').upsert(part,{onConflict:'user_id,source_fingerprint',ignoreDuplicates:true}).select('id');if(error)throw error;imported+=(data||[]).length;msg.textContent='Importing '+Math.min(i+100,batch.length)+' of '+batch.length+' unique records…';}
+  msg.textContent='Import complete. '+imported+' new records added; '+(rows.length-1-batch.length)+' duplicate or empty rows skipped.';await loadLeads();
+ }catch(e){msg.textContent='Import failed: '+(e.message||e);console.error(e);}
+}
+async function loadLeads(){
+ const list=$('leadList');if(list)list.innerHTML='<p class="meta">Loading lead records…</p>';
+ const {data,error}=await sb.from('leads').select('*').order('source_created_at',{ascending:false}).limit(3000);
+ if(error){if(list)list.innerHTML='<p class="err">Unable to load leads: '+leadEsc(error.message)+'</p>';$('leadImportStatus').textContent='Check Lead Center database access.';return;}
+ leadRows=data||[];leadLoaded=true;renderLeadDashboard();renderLeadList();
+}
+function renderLeadDashboard(){
+ const total=leadRows.length,count=k=>leadRows.filter(x=>x.source===k).length,follow=leadRows.filter(x=>x.follow_up_at&&new Date(x.follow_up_at)>=new Date()).length;
+ const kpis=[['Total leads',total],['Paid',count('Paid')],['Organic',count('Organic')],['Direct',count('Direct')],['Follow-ups set',follow]];
+ $('leadKpis').innerHTML=kpis.map(([l,n])=>'<div class="lead-kpi"><small>'+l+'</small><b>'+Number(n).toLocaleString()+'</b></div>').join('');
+ const draw=(id,key)=>{const counts={};leadRows.forEach(x=>{const v=x[key]||'Not recorded';counts[v]=(counts[v]||0)+1;});const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,7);const max=Math.max(1,...entries.map(x=>x[1]));$(id).innerHTML=entries.map(([name,n])=>'<div class="lead-bar-row"><span>'+leadEsc(name)+'</span><div class="lead-bar-track"><div class="lead-bar-fill" style="width:'+(n/max*100)+'%"></div></div><b class="lead-bar-value">'+n+'</b></div>').join('')||'<p class="meta">No data yet.</p>';};
+ draw('leadSourceChart','source');draw('leadStageChart','stage');$('leadSourceTotal').textContent=total+' records';
+ const stages=[...new Set([...LEAD_STAGES,...leadRows.map(x=>x.stage).filter(Boolean)])];$('leadStageFilter').innerHTML='<option value="">All stages</option>'+stages.map(x=>'<option>'+leadEsc(x)+'</option>').join('');
+ const channels=[...new Set(leadRows.map(x=>x.channel).filter(Boolean))].sort();$('leadChannelFilter').innerHTML='<option value="">All channels</option>'+channels.map(x=>'<option>'+leadEsc(x)+'</option>').join('');
+}
+function renderLeadList(){
+ const q=($('leadSearch')?.value||'').toLowerCase(),src=$('leadSourceFilter')?.value||'',stage=$('leadStageFilter')?.value||'',channel=$('leadChannelFilter')?.value||'';
+ const rows=leadRows.filter(x=>(!src||x.source===src)&&(!stage||x.stage===stage)&&(!channel||x.channel===channel)&&(!q||[x.lead_name,x.email,x.phone,x.secondary_phone,x.whatsapp_number,x.labels,x.owner,x.source].some(v=>String(v||'').toLowerCase().includes(q))));
+ $('leadResultCount').textContent=rows.length+' of '+leadRows.length+' leads';
+ $('leadList').innerHTML=rows.slice(0,250).map(x=>'<div class="lead-row" role="button" tabindex="0" onclick="openLeadDetail(\''+x.id+'\')" onkeydown="if(event.key===\'Enter\')openLeadDetail(\''+x.id+'\')"><div><div class="lead-name">'+leadEsc(x.lead_name)+'</div><div class="lead-sub">'+leadEsc(x.email||x.phone||x.channel||'No contact details')+' · '+leadEsc(x.source||'Unknown source')+'</div></div><span class="lead-chip">'+leadEsc(x.stage)+'</span><span class="lead-sub">'+leadEsc(x.owner||'Unassigned')+'</span><span class="lead-arrow">›</span></div>').join('')||'<p class="meta">No matching leads. Try changing the filters.</p>';
+ if(rows.length>250)$('leadList').insertAdjacentHTML('beforeend','<p class="meta">Showing first 250 matches. Narrow your search to view more.</p>');
+}
+function openLeadDetail(id){
+ const x=leadRows.find(r=>r.id===id);if(!x)return;activeLeadId=id;
+ $('leadDetail').classList.remove('hide');$('leadDetailName').textContent=x.lead_name;
+ $('leadDetailMeta').textContent=[x.source,x.channel,x.source_created_at?new Date(x.source_created_at).toLocaleString():'',x.email,x.phone].filter(Boolean).join(' · ');
+ $('leadEditStage').innerHTML=[...new Set([...LEAD_STAGES,x.stage])].map(v=>'<option>'+leadEsc(v)+'</option>').join('');$('leadEditStage').value=x.stage;
+ $('leadEditOwner').value=x.owner||'Unassigned';$('leadEditFollowup').value=x.follow_up_at?new Date(new Date(x.follow_up_at).getTime()-new Date(x.follow_up_at).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
+ $('leadEditNotes').value=x.internal_notes||'';$('leadSaveMsg').textContent='';
+ $('leadDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeLeadDetail(){activeLeadId=null;$('leadDetail').classList.add('hide');}
+async function saveLeadDetail(){
+ if(!activeLeadId)return;const follow=$('leadEditFollowup').value;
+ const patch={stage:$('leadEditStage').value,owner:$('leadEditOwner').value.trim()||'Unassigned',follow_up_at:follow?new Date(follow).toISOString():null,internal_notes:$('leadEditNotes').value.trim(),updated_at:new Date().toISOString()};
+ $('leadSaveMsg').textContent='Saving…';const {error}=await sb.from('leads').update(patch).eq('id',activeLeadId);
+ if(error){$('leadSaveMsg').textContent='Could not save: '+error.message;return;}
+ const x=leadRows.find(r=>r.id===activeLeadId);Object.assign(x,patch);renderLeadDashboard();renderLeadList();$('leadSaveMsg').textContent='Saved successfully.';
+}
+function exportLeadReport(){
+ const headers=['Created','Name','Email','Source','Form','Channel','Stage','Owner','Labels','Phone','Secondary phone number','WhatsApp number','Follow-up','Follow-up notes'];
+ const val=x=>[x.source_created_at,x.lead_name,x.email,x.source,x.form_name,x.channel,x.stage,x.owner,x.labels,x.phone,x.secondary_phone,x.whatsapp_number,x.follow_up_at,x.internal_notes].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',');
+ const csv=[headers.join(','),...leadRows.map(val)].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='content-operations-lead-report.csv';a.click();URL.revokeObjectURL(a.href);
+}
+
+function showView(v){ if (v === 'leads' && !leadLoaded) loadLeads(); if (v === 'album') loadAlbum(); if (v === 'hunter') { document.getElementById('v-hunter').classList.add('on'); renderHunter(); } document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); scrollTo({top:0, behavior:'smooth'}); }
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showView(b.dataset.v)));
 function welcome(){ return; /* legacy game welcome disabled */
 /*
