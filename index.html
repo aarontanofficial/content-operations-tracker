@@ -767,6 +767,28 @@ button.ok{background:#16865d!important}
 @media(max-width:430px){.cc-grid{gap:4px}.cc-day{min-height:49px;border-radius:10px;padding:6px 2px 4px}.cc-num{font-size:12px}.cc-dot{width:6px;height:6px}.completion-calendar{padding:12px}}
 
 
+
+/* Monthly overview lives in a persistent right-hand sidebar */
+.quest-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,320px);gap:16px;align-items:start}
+.quest-workspace>.quest-board-panel{min-width:0}
+.quest-workspace>.completion-calendar{position:sticky;top:18px;min-width:0;margin:0;padding:14px;z-index:2}
+.quest-workspace .cc-grid{gap:4px}
+.quest-workspace .cc-day{min-height:48px;padding:6px 2px 4px;border-radius:10px;gap:5px}
+.quest-workspace .cc-weekday{font-size:10px}
+.quest-workspace .cc-num{font-size:12px}
+.quest-workspace .cc-dot{width:6px;height:6px}
+.quest-workspace .cc-markers{gap:2px}
+.quest-workspace .cc-legend{gap:8px 12px;font-size:11px}
+.quest-workspace .cc-foot{line-height:1.45}
+@media(max-width:900px){
+ .quest-workspace{grid-template-columns:minmax(0,1fr)}
+ .quest-workspace>.completion-calendar{position:relative;top:auto;order:-1}
+ .quest-workspace .cc-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+}
+@media(min-width:901px) and (max-width:1100px){
+ .quest-workspace{grid-template-columns:minmax(0,1fr) 285px;gap:12px}
+}
+
 /* Calendar hover details */
 .cc-day{z-index:1;overflow:visible}
 .cc-day:hover,.cc-day:focus-visible{z-index:30}
@@ -944,19 +966,21 @@ h1,h2,h3{color:#172c23!important}
       <div class="quest-search"><span>⌕</span><input id="qSearch" type="search" placeholder="Search titles, notes or social post links…" autocomplete="off"></div>
     </div>
 
-    <div class="completion-calendar" aria-label="Activity completion calendar">
-      <div class="cc-head">
-        <div><div class="quest-eyebrow">MONTHLY OVERVIEW</div><div class="cc-month" id="ccMonth">Loading calendar…</div></div>
-        <div class="cc-nav"><button class="sec" type="button" aria-label="Previous month" onclick="moveCalendarMonth(-1)">‹</button><button class="sec" type="button" aria-label="Next month" onclick="moveCalendarMonth(1)">›</button></div>
-      </div>
-      <div class="cc-grid" id="ccGrid"></div>
-      <div class="cc-legend"><span><i class="cc-dot complete"></i> Completed</span><span><i class="cc-dot partial"></i> Partially completed</span><span><i class="cc-dot none"></i> No completed activities</span></div>
-      <div class="cc-foot">Select any date to review its activities and completion progress.</div>
-    </div>
-    <div class="quest-board-panel">
+    <div class="quest-workspace">
+      <div class="quest-board-panel">
       <div class="quest-board-head"><div><div class="quest-eyebrow">TRACKED ACTIVITIES</div><h2>Task List</h2></div><div class="quest-board-note">Select a status to update progress</div></div>
       <div class="cats" id="qf" role="group" aria-label="Filter quests"><button class="cat on" data-f="all" aria-pressed="true">All</button><button class="cat" data-f="open" aria-pressed="false">Open</button><button class="cat" data-f="scheduled" aria-pressed="false">Scheduled</button><button class="cat" data-f="done" aria-pressed="false">Cleared</button></div>
       <div id="list"></div>
+      </div>
+      <aside class="completion-calendar" aria-label="Monthly activity overview">
+        <div class="cc-head">
+          <div><div class="quest-eyebrow">MONTHLY OVERVIEW</div><div class="cc-month" id="ccMonth">Loading calendar…</div></div>
+          <div class="cc-nav"><button class="sec" type="button" aria-label="Previous month" onclick="moveCalendarMonth(-1)">‹</button><button class="sec" type="button" aria-label="Next month" onclick="moveCalendarMonth(1)">›</button></div>
+        </div>
+        <div class="cc-grid" id="ccGrid"></div>
+        <div class="cc-legend"><span><i class="cc-dot complete"></i> Completed</span><span><i class="cc-dot scheduled"></i> Scheduled / prepared</span><span><i class="cc-dot pending"></i> Pending</span></div>
+        <div class="cc-foot">Hover over a date to see its activities. Select a date to filter the register.</div>
+      </aside>
     </div>
   </section>
 
