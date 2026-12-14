@@ -1992,48 +1992,68 @@ function parseBusinessSuiteRows(words,img){
   if(!words?.length)return [];
   const W=img.naturalWidth,H=img.naturalHeight;
   const tokens=words.filter(w=>w.bbox&&(w.text||'').trim()).map(w=>({...w,cy:(w.bbox.y0+w.bbox.y1)/2,txt:(w.text||'').trim()}));
-  // Anchor each record on its own scheduled-time label. Narrow row bands prevent
-  // neighboring Facebook/Instagram cross-posts from being merged together.
-  const timeTokens=tokens.filter(w=>/^\d{1,2}[:.]\d{2}(?:[AaPp](?:\.?[Mm]?)?)?$/i.test(w.txt)).sort((a,b)=>a.cy-b.cy);
+  // Tesseract may return a clock and its meridiem as separate words, or attach
+  // punctuation to the clock. Normalize both forms before identifying rows.
+  const timeTokens=[];
+  tokens.forEach((w,i)=>{
+    const clean=w.txt.replace(/^[^\d]+|[^\w]+$/g,'');
+    if(/^\d{1,2}[:.]\d{2}(?:[AaPp](?:\.?[Mm]?)?)?$/i.test(clean)){
+      timeTokens.push({...w,txt:clean});
+      return;
+    }
+    if(/^\d{1,2}[:.]\d{2}$/.test(clean)){
+      const near=tokens.filter(v=>v!==w&&Math.abs(v.cy-w.cy)<Math.max(13,H*.045)&&v.bbox.x0>=w.bbox.x1-2&&v.bbox.x0-w.bbox.x1<65)
+        .find(v=>/^(AM?|PM?)\.?$/i.test(v.txt.replace(/[^\w]/g,'')));
+      if(near)timeTokens.push({...w,txt:clean+near.txt.replace(/[^\w]/g,'')});
+    }
+  });
+  timeTokens.sort((a,b)=>a.cy-b.cy);
   const rows=[];
   timeTokens.forEach(anchor=>{
-    if(rows.some(r=>Math.abs(r.anchor.cy-anchor.cy)<Math.max(12,H*.018)))return;
-    const band=Math.max(17,H*.027);
+    if(rows.some(r=>Math.abs(r.anchor.cy-anchor.cy)<Math.max(10,H*.014)))return;
+    const band=Math.max(19,H*.035);
     const rowTokens=tokens.filter(w=>Math.abs(w.cy-anchor.cy)<band).sort((a,b)=>a.bbox.x0-b.bbox.x0);
     const line=rowTokens.map(w=>w.txt).join(' ');
-    const at=rowTokens.indexOf(anchor),next=at>=0?rowTokens[at+1]?.txt:'',prev=at>0?rowTokens[at-1]?.txt:'';
-    let stamp=anchor.txt;
-    if(!/[AaPp]/.test(stamp)){
-      if(/^(AM?|PM?)$/i.test(next||''))stamp+=next;
-      else if(/^P/i.test(next||'')&&anchor.bbox&&rowTokens[at+1].bbox.x0-anchor.bbox.x1<55)stamp+='PM';
-      else if(/^A/i.test(next||'')&&anchor.bbox&&rowTokens[at+1].bbox.x0-anchor.bbox.x1<55)stamp+='AM';
-      else if(/^(AM?|PM?)$/i.test(prev||''))stamp=prev+stamp;
-      else {const nearby=line.match(/\b(AM|PM)\b/i);if(nearby)stamp+=nearby[1];}
+    let time=timeOf(anchor.txt);
+    if(!time){
+      const m=anchor.txt.match(/^(\d{1,2})[:.](\d{2})([AaPp])?/);
+      if(m&&+m[1]<=23&&+m[2]<=59){
+        let h=+m[1];
+        if(m[3]){if(/p/i.test(m[3])&&h<12)h+=12;if(/a/i.test(m[3])&&h===12)h=0;}
+        else if(h>=1&&h<=7)h+=12;
+        time=String(h).padStart(2,'0')+':'+m[2];
+      }
     }
-    let time=timeOf(stamp);
-    if(!time){const raw=stamp.match(/(\d{1,2})[:.](\d{2})/);if(raw&&+raw[1]<=23&&+raw[2]<=59){let h=+raw[1];if(h>=1&&h<=7)h+=12;else if(h===12)h=12;time=String(h).padStart(2,'0')+':'+raw[2];}}
     if(!time)return;
-    const titleTokens=rowTokens.filter(w=>w.bbox.x0>=35&&w.bbox.x0<Math.min(620,W*.42)&&
+    const titleTokens=rowTokens.filter(w=>w.bbox.x0>=35&&w.bbox.x0<Math.min(620,W*.46)&&
       !/^(Boost|Photo|Video|Reel|Story|Post|AM|PM)$/i.test(w.txt)&&
-      !/^\d{1,2}[:.]\d{2}(?:[AaPp](?:\.?[Mm]?)?)?$/i.test(w.txt));
+      !/^\d{1,2}[:.]\d{2}(?:[AaPp](?:\.?[Mm]?)?)?[,;.]?$/i.test(w.txt));
     let title=cleanTitle(titleTokens.map(w=>w.txt).join(' ')).replace(/\s+/g,' ').trim().replace(/\s*(\.{3,}|…)+\s*$/,'…');
     const dateMatch=line.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?\.?[\s,.-]*([A-Za-z]{3,9})[\s,.-]*(\d{1,2})\b/i);
     const monthDayMatch=line.match(/\b([A-Za-z]{3,9})\s+(\d{1,2})\b/i);
-    const month=MON[((dateMatch?dateMatch[2]:monthDayMatch?.[1])||'').slice(0,3).toLowerCase()],day=+(dateMatch?dateMatch[3]:monthDayMatch?.[2]);
+    const month=MON[((dateMatch?dateMatch[2]:monthDayMatch?.[1])||'').slice(0,3).toLowerCase()];
+    const day=+(dateMatch?dateMatch[3]:monthDayMatch?.[2]);
     const date=(dateMatch?wdDate(dateMatch[1],day):null)||(month&&day?ymd(null,month,day):null)||$('day').value||today();
-    rows.push({anchor,title,date,time,cy:anchor.cy,status:date<today()?'published':'scheduled',platforms:detectMetaRowPlatforms(img,Math.max(0,anchor.cy-H*.045),Math.min(H,anchor.cy+H*.045)),titleRight:titleTokens.length?Math.max(...titleTokens.map(w=>w.bbox.x1)):460});
+    rows.push({anchor,title,date,time,cy:anchor.cy,status:date<today()?'published':'scheduled',
+      platforms:detectMetaRowPlatforms(img,Math.max(0,anchor.cy-H*.055),Math.min(H,anchor.cy+H*.055)),
+      titleRight:titleTokens.length?Math.max(...titleTokens.map(w=>w.bbox.x1)):460});
   });
   rows.sort((a,b)=>a.cy-b.cy);
   if(!rows.length)return [];
   rows.forEach(r=>{if(r.title.length<4){const sibling=rows.find(x=>x!==r&&x.date===r.date&&x.time===r.time&&x.title.length>=4);r.title=sibling?sibling.title:'Scheduled social media post';}});
   return rows.map((r,i)=>{
-    const prev=rows[i-1]?.cy,next=rows[i+1]?.cy,step=rows.length>1?(rows[1].cy-rows[0].cy):H*.12;
-    const top=Math.max(0,prev===undefined?r.cy-step*.48:(prev+r.cy)/2),bottom=Math.min(H,next===undefined?r.cy+step*.48:(r.cy+next)/2);
-    const cropRight=Math.min(W,Math.max(Math.min(W,520),Math.min(760,(r.titleRight||460)+72))),padY=Math.max(8,Math.round((bottom-top)*.10));
+    const prev=rows[i-1]?.cy,next=rows[i+1]?.cy;
+    const step=rows.length>1?(rows[1].cy-rows[0].cy):H*.12;
+    const top=Math.max(0,prev===undefined?r.cy-step*.48:(prev+r.cy)/2);
+    const bottom=Math.min(H,next===undefined?r.cy+step*.48:(r.cy+next)/2);
+    const cropRight=Math.min(W,Math.max(Math.min(W,520),Math.min(760,(r.titleRight||460)+72)));
+    const padY=Math.max(8,Math.round((bottom-top)*.10));
     const cropTop=Math.max(0,top-padY),cropBottom=Math.min(H,bottom+padY);
-    return {on:true,title:r.title,date:r.date,time:r.time,cat:'posting',status:r.status||'scheduled',url:'',postId:'',platforms:r.platforms,
-      notes:'Imported as a separate scheduled row from Meta Business Suite. Verify the detected time and platform before saving. Facebook and Instagram cross-posts remain separate records.',
-      thumb:crop(img,0,cropTop,cropRight,Math.max(1,cropBottom-cropTop),1400),sourceThumb:crop(img,0,0,W,H,2200)};
+    return {on:true,title:r.title,date:r.date,time:r.time,cat:'posting',status:r.status||'scheduled',
+      url:'',postId:'',platforms:r.platforms,
+      notes:'Detected as an individual Meta Business Suite scheduled-post row. Confirm date, time and platform before saving.',
+      thumb:crop(img,0,cropTop,cropRight,Math.max(1,cropBottom-cropTop),1400),
+      sourceThumb:crop(img,0,0,W,H,2200)};
   });
 }
 async function readOne(file, prog){
