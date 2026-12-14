@@ -2005,11 +2005,13 @@ function parseBusinessSuiteRows(words,img){
     let stamp=anchor.txt;
     if(!/[AaPp]/.test(stamp)){
       if(/^(AM?|PM?)$/i.test(next||''))stamp+=next;
+      else if(/^P/i.test(next||'')&&anchor.bbox&&rowTokens[at+1].bbox.x0-anchor.bbox.x1<55)stamp+='PM';
+      else if(/^A/i.test(next||'')&&anchor.bbox&&rowTokens[at+1].bbox.x0-anchor.bbox.x1<55)stamp+='AM';
       else if(/^(AM?|PM?)$/i.test(prev||''))stamp=prev+stamp;
       else {const nearby=line.match(/\b(AM|PM)\b/i);if(nearby)stamp+=nearby[1];}
     }
     let time=timeOf(stamp);
-    if(!time){const raw=stamp.match(/(\d{1,2})[:.](\d{2})/);if(raw&&+raw[1]<=23&&+raw[2]<=59)time=String(+raw[1]).padStart(2,'0')+':'+raw[2];}
+    if(!time){const raw=stamp.match(/(\d{1,2})[:.](\d{2})/);if(raw&&+raw[1]<=23&&+raw[2]<=59){let h=+raw[1];if(h>=1&&h<=7)h+=12;else if(h===12)h=12;time=String(h).padStart(2,'0')+':'+raw[2];}}
     if(!time)return;
     const titleTokens=rowTokens.filter(w=>w.bbox.x0>=35&&w.bbox.x0<Math.min(620,W*.42)&&
       !/^(Boost|Photo|Video|Reel|Story|Post|AM|PM)$/i.test(w.txt)&&
