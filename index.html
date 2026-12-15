@@ -862,6 +862,53 @@ button.ok{background:#16865d!important}
 .lead-detail-grid label:last-child{grid-column:1/-1}
 @media(max-width:760px){.lead-hero-row,.lead-section-head{align-items:flex-start;flex-direction:column}.lead-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.lead-kpi:last-child{grid-column:1/-1}.lead-report-grid{grid-template-columns:1fr}.lead-filters{grid-template-columns:1fr 1fr}.lead-filters input{grid-column:1/-1}.lead-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}.lead-row .lead-stage-select,.lead-row .lead-owner{grid-column:auto}.lead-row .lead-arrow{display:none}.lead-detail-grid{grid-template-columns:1fr}.lead-detail-grid label:last-child{grid-column:auto}.lead-actions{width:100%}.lead-actions button{flex:1}}
 
+
+/* CONTENT OPERATIONS COMMAND CENTER — compact operational redesign */
+#v-overview{max-width:1480px;margin:0 auto;padding-bottom:48px}
+#v-overview .sh-home{margin:0 0 18px;padding:22px 26px;border:1px solid rgba(25,105,75,.13);border-radius:22px;background:linear-gradient(115deg,#ffffff 0%,#f5fbf7 58%,#e9f6ee 100%);box-shadow:0 12px 34px rgba(8,42,28,.09);color:#173b2b}
+#v-overview .sh-home:after{right:-80px;top:-145px;width:300px;height:300px;border-color:rgba(28,143,92,.12);box-shadow:0 0 0 25px rgba(28,143,92,.035),0 0 0 55px rgba(28,143,92,.025)}
+#v-overview .sh-home-topline,#v-overview .sh-home-main{display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;z-index:1}
+#v-overview .sh-eyebrow{color:#287451;font-size:10px;letter-spacing:.16em}
+#v-overview .sh-live{background:#1caa70;box-shadow:0 0 0 4px rgba(28,170,112,.12)}
+#v-overview .sh-home-date{font-size:11px;color:#71877b;font-weight:650}
+#v-overview .sh-home-main{margin-top:13px}
+#v-overview .sh-home h1{margin:0 0 5px;color:#173b2b;font-size:clamp(25px,3vw,34px);letter-spacing:-.045em}
+#v-overview .sh-subtitle{max-width:620px;color:#61766a;font-size:13px}
+#v-overview .sh-home-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+#v-overview .sh-home-action{border:1px solid #176d4b;border-radius:10px;background:#176d4b;color:white;padding:10px 14px;font-size:12px;font-weight:750;box-shadow:0 5px 14px rgba(23,109,75,.16)}
+#v-overview .sh-home-action.secondary{background:white;color:#245c43;border-color:#d5e6dc;box-shadow:none}
+#v-overview .sh-homegrid,#v-overview .sh-home-bottom{display:none}
+#v-overview .ops-cockpit{margin:0 0 18px}
+#v-overview .ops-head{padding:0 2px 12px;align-items:end}
+#v-overview .ops-head h2{color:#f0faf4;font-size:19px;letter-spacing:-.025em}
+#v-overview .ops-head .meta{color:#b0c8bb}
+#v-overview .ops-head .sh-eyebrow{color:#79d6a7}
+#v-overview .ops-head button{border-color:rgba(210,238,222,.25);background:rgba(255,255,255,.08);color:#e7f5ec}
+#v-overview .ops-kpis{gap:12px}
+#v-overview .ops-kpi{min-height:116px;padding:17px 18px;border:1px solid rgba(206,236,218,.8);border-radius:16px;background:linear-gradient(145deg,#fff,#f5faf6);box-shadow:0 8px 22px rgba(4,28,18,.12);transition:transform .22s ease,box-shadow .22s ease}
+#v-overview .ops-kpi:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(4,28,18,.17)}
+#v-overview .ops-kpi span{color:#668072;font-size:11px;font-weight:700}
+#v-overview .ops-kpi b{margin:8px 0 4px;color:#183d2c;font-size:32px;letter-spacing:-.05em}
+#v-overview .ops-kpi small{color:#84978c;font-size:11px}
+#v-overview .ops-panels{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:14px}
+#v-overview .ops-panels .card{padding:19px 20px;border:1px solid rgba(206,236,218,.8);border-radius:17px;background:#fff;box-shadow:0 8px 22px rgba(4,28,18,.10)}
+#v-overview .ops-panels h3{color:#1d4432;font-size:15px}
+#v-overview .ops-bar-row{color:#60796b}
+#v-overview .ops-bar-track{background:#eaf1ec}
+#v-overview .ops-bar-track i{background:linear-gradient(90deg,#1c8057,#8ab79a)}
+#v-overview .ops-alert{border-color:#e5eee8;background:#f8fbf9}
+#v-overview .ops-alert span{color:#294b39}
+#v-overview .ops-alert small{color:#82958a}
+#v-overview .batch-planner{margin-top:18px;border:1px solid rgba(206,236,218,.8);border-radius:18px;background:#fff;box-shadow:0 8px 22px rgba(4,28,18,.09)}
+#v-overview .batch-head h2{color:#1d4432}
+#v-overview .batch-kicker{color:#34835e}
+#v-overview #tip,#v-overview #risk{margin:12px 0}
+#v-overview .two{gap:14px}
+#v-overview .two>.card,#v-overview>.card{border:1px solid rgba(206,236,218,.8);border-radius:17px;background:#fff;box-shadow:0 8px 22px rgba(4,28,18,.09)}
+#v-overview .two h2,#v-overview>.card h2{color:#1d4432}
+@media(max-width:760px){#v-overview .sh-home{padding:18px}#v-overview .sh-home-topline,#v-overview .sh-home-main{align-items:flex-start;flex-direction:column;gap:10px}#v-overview .ops-head{align-items:flex-start;flex-direction:column}#v-overview .ops-panels{grid-template-columns:1fr}#v-overview .ops-kpi{min-height:100px;padding:13px}#v-overview .ops-kpi b{font-size:27px}}
+@media(prefers-reduced-motion:reduce){#v-overview .ops-kpi{transition:none}}
+
 </style>
 <link rel="stylesheet" href="3d-dashboard.css?v=5">
 <link rel="stylesheet" href="crm-v10.css?v=2">
@@ -943,21 +990,14 @@ h1,h2,h3{color:#172c23!important}
 
   <section class="view on" id="v-overview">
     <div class="sh-home">
-      <div class="sh-eyebrow"><i class="sh-live"></i> CONTENT OPERATIONS · DAILY OVERVIEW</div>
-      <h1 id="shGreeting">Welcome back.</h1>
-      <div class="sh-subtitle" id="shDate">Manage your social content, publishing schedule, activities and performance reports.</div>
-      <div class="sh-homegrid">
+      <div class="sh-home-topline"><div class="sh-eyebrow"><i class="sh-live"></i> AHBA DEVELOPMENT / CONTENT OPERATIONS</div><div class="sh-home-date" id="shDate">Daily operations overview</div></div>
+      <div class="sh-home-main"><div><h1 id="shGreeting">Good morning.</h1><div class="sh-subtitle">Your publishing desk. Review priorities, upcoming posts and team activity.</div></div><div class="sh-home-actions"><button class="sh-home-action" onclick="showView('add')">＋ Create content</button><button class="sh-home-action secondary" onclick="showView('quests')">Open activity register →</button></div></div>
+      <div class="sh-homegrid" aria-hidden="true">
         <div class="sh-home-stat"><span>Today’s activities</span><b id="shQuestCount">—</b><small id="shQuestHint">Loading missions</small></div>
         <div class="sh-home-stat"><span>Published today</span><b id="shDoneCount">—</b><small id="shDoneHint">Completed or published</small></div>
         <div class="sh-home-stat"><span>Needs attention</span><b id="shOpenCount">—</b><small id="shOpenHint">Missions remaining</small></div>
       </div>
-      <div class="sh-home-bottom">
-        <div class="sh-home-progress">
-          <div class="sh-home-progresshead"><span>TODAY’S COMPLETION</span><b id="shProgressText">0%</b></div>
-          <div class="sh-home-track" role="progressbar" aria-label="Daily mission progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="shProgressBar"><i id="shProgressFill"></i></div>
-        </div>
-        <div class="sh-home-actions"><button class="sh-home-action" onclick="showView('quests')">VIEW ACTIVITY LOG →</button><button class="sh-home-action secondary" onclick="showView('add')">＋ ADD CONTENT</button><button class="sh-home-action secondary" onclick="showView('hunter');setSub('model')">VIEW REPORTS</button></div>
-      </div>
+      <div class="sh-home-bottom" aria-hidden="true"><div class="sh-home-progress"><div class="sh-home-progresshead"><span>TODAY’S COMPLETION</span><b id="shProgressText">0%</b></div><div class="sh-home-track" role="progressbar" aria-label="Daily mission progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="shProgressBar"><i id="shProgressFill"></i></div></div></div>
     </div>
     <div class="card pcard hide" id="pcard" aria-hidden="true">
     <div class="avframe" id="avframe"><div class="pframe hide" id="pframe"><img id="pimg" alt="Your uploaded portrait"></div><svg id="avBust" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Your hunter avatar"></svg></div>
