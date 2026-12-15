@@ -2625,7 +2625,7 @@ applyTheme(); applyMotion(); setPhase(1); initAnim();
 if (/iphone|ipad/i.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches) && localStorage.getItem('tipx') !== '1')
   $('tip').innerHTML = '<div class="warn"><span><b>Install on iPhone.</b> In Safari tap Share, then Add to Home Screen, and open the app from there. Alerts only work that way.</span><button class="sec" onclick="localStorage.setItem(\'tipx\',\'1\'); this.closest(\'.warn\').remove()">Got it</button></div>';
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => reg = r).catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=17',{updateViaCache:'none'}).then(r => { reg = r; r.update().catch(() => {}); }).catch(() => {});
 </script>
 <script src="3d-dashboard.js?v=4" defer></script>
 </body>
