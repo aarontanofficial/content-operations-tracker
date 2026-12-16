@@ -3,6 +3,21 @@
  const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const tz='Asia/Manila', dateNow=()=>new Date().toLocaleDateString('en-CA',{timeZone:tz}), add=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)},fmt=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-PH',{day:'numeric',month:'short',timeZone:'UTC'}),time=t=>t?String(t).slice(0,5):'Time TBC';
  const done=s=>s==='published'||s==='completed', label=s=>({'pending':'Pending','prepared':'Prepared','scheduled':'Scheduled','published':'Published','completed':'Completed'}[s]||s);
+ const sparks=[
+  {tag:'COMMUNITY',text:'Turn a frequently asked neighbourhood question into a quick “Did you know?” post. Keep the answer useful, friendly and easy to share.'},
+  {tag:'SKY TRIVIA',text:'Create a 3-question internet trivia challenge. Make the last question a fun curveball and invite people to comment their score.'},
+  {tag:'MYTH VS FACT',text:'Pick one common Wi-Fi misconception and turn it into a simple myth-versus-fact carousel.'},
+  {tag:'BARANGAY SPOTLIGHT',text:'Feature a local moment, event or small business. Ask the community to tag someone who should be featured next.'},
+  {tag:'QUICK ENGAGEMENT',text:'Post a this-or-that question about everyday internet habits. Keep the choices playful and ask people to explain their pick.'},
+  {tag:'WEATHER CHECK',text:'Make a friendly local weather reminder with one practical tip people can use today.'},
+  {tag:'PROMO IDEA',text:'Explain one subscription benefit in plain language, then pair it with a relatable everyday situation.'},
+  {tag:'WEEKEND RECAP',text:'Share a short weekly highlight: one useful tip, one community moment and one thing to look forward to.'}
+ ];
+ let sparkIndex=0;
+ function showSpark(i){sparkIndex=(i+sparks.length)%sparks.length;const item=sparks[sparkIndex],el=$('#ccSparkText'),tag=$('#ccSparkTag');if(el){el.textContent=item.text;el.classList.remove('spark-pop');void el.offsetWidth;el.classList.add('spark-pop');}if(tag)tag.textContent=item.tag;}
+ window.ahbaNextSpark=()=>showSpark(sparkIndex+1);
+ window.ahbaCopySpark=async()=>{const item=sparks[sparkIndex];try{await navigator.clipboard.writeText(item.text);const b=document.querySelector('.cc-spark-copy');if(b){b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy idea',1500);}}catch(e){const el=$('#ccSparkText');if(el){const r=document.createRange();r.selectNodeContents(el);const s=window.getSelection();s.removeAllRanges();s.addRange(r);}}};
+ const daySeed=()=>{const s=dateNow();return [...s].reduce((a,c)=>a+c.charCodeAt(0),0)%sparks.length};
  let lastRows=[],mounted=false,loadToken=0;
  function mount(){
   const view=$('#v-overview');if(!view)return;
@@ -22,6 +37,11 @@
     <article class="cc-kpi"><div class="cc-kpi-top"><span>Needs attention</span><i class="cc-kpi-icon">!</i></div><strong id="ccAttention">—</strong><small id="ccAttentionNote">Overdue + pending</small></article>
     <article class="cc-kpi"><div class="cc-kpi-top"><span>Publish rate · 30 days</span><i class="cc-kpi-icon">◎</i></div><strong id="ccRate">—</strong><small>Published ÷ tracked content</small></article>
    </section>
+
+   <section class="cc-fun-row">
+    <article class="cc-spark-card"><div class="cc-fun-card-top"><span class="cc-fun-icon">✦</span><span class="cc-fun-kicker">CREATIVE SPARK</span><span class="cc-fun-pill" id="ccSparkTag">DAILY IDEA</span></div><h2>Need a little inspiration?</h2><p id="ccSparkText">Loading a fresh idea…</p><div class="cc-spark-actions"><button class="cc-spark-shuffle" onclick="window.ahbaNextSpark()">↻ Another idea</button><button class="cc-spark-copy" onclick="window.ahbaCopySpark()">Copy idea</button></div><span class="cc-spark-foot">A tiny nudge for your next post. Make it yours.</span></article>
+    <article class="cc-rhythm-card"><div class="cc-fun-card-top"><span class="cc-fun-icon rhythm">✺</span><span class="cc-fun-kicker">YOUR MOMENTUM</span><span class="cc-fun-pill green">LIVE STATS</span></div><div class="cc-streak-line"><strong id="ccStreak">0</strong><span>day publishing streak</span></div><p id="ccStreakNote">Every post is a little win.</p><div class="cc-week-compare"><div class="cc-week-label"><span>This week</span><b id="ccWeekCount">0</b></div><div class="cc-week-track"><i id="ccWeekCurrentBar"></i></div><div class="cc-week-label previous"><span>Previous 7 days</span><b id="ccWeekPrevious">0</b></div><div class="cc-week-track previous"><i id="ccWeekPreviousBar"></i></div></div><div class="cc-week-delta" id="ccWeekDelta">Your publishing rhythm starts here.</div></article>
+   </section>
    <section class="cc-grid-main">
     <article class="cc-panel"><div class="cc-panel-head"><div><h2>Publishing activity</h2><p>Confirmed posts across the last seven days</p></div><span class="cc-period">LAST 7 DAYS</span></div><div class="cc-chart" id="ccChart"></div><div class="cc-chart-footer"><span id="ccChartSummary">Waiting for data</span><b id="ccChartPeak"></b></div></article>
     <article class="cc-panel"><div class="cc-panel-head"><div><h2>Workflow pipeline</h2><p>All tracked content records</p></div><span class="cc-period">ALL TIME</span></div><div class="cc-pipeline" id="ccPipeline"></div><div class="cc-chart-footer"><span>Total tracked records</span><b id="ccTotal">—</b></div></article>
@@ -39,6 +59,7 @@
   document.querySelectorAll('#tabs .tab').forEach(b=>{const k=b.dataset.v;const names={overview:'Overview',quests:'Tasks',add:'Content',album:'Media',reports:'Reports',hunter:'Settings'};const l=b.querySelector('.lbl');if(l)l.textContent=names[k]||l.textContent;b.setAttribute('aria-label',names[k]||k)});
   $('#ccDate').textContent=new Date().toLocaleDateString('en-PH',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:tz});
   $('#ccGreeting').textContent='Your content command center.';
+  showSpark(daySeed());
   mounted=true;
  }
  function render(rows){
