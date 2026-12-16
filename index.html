@@ -1014,7 +1014,7 @@ h1,h2,h3{color:#172c23!important}
 @media(max-width:640px){#main{margin:0!important;padding:16px 13px 100px!important}#tabs.tabs{inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px!important;width:auto!important;height:66px!important;max-height:66px!important;flex-direction:row!important;align-items:center!important;justify-content:space-around!important;padding:6px!important;border-radius:19px!important;background:linear-gradient(135deg,#174f3b,#103d2d)!important}#tabs.tabs:before,#tabs.tabs:after{display:none!important}#tabs .tab{flex:1 1 0!important;width:auto!important;min-width:0!important;height:50px!important;min-height:50px!important;justify-content:center!important;gap:3px!important;padding:3px!important;flex-direction:column!important}#tabs .tab .lbl{font-size:9px!important}.cc-orbit-stage{display:none!important}}
 @media(prefers-reduced-motion:reduce){#opsExecutive *,#tabs *, .view.on{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="crm-v12.css?v=3">
+<link rel="stylesheet" href="crm-v12.css?v=4">
 <!-- V12 critical styles: inline so the redesigned shell is applied with the document -->
 <style id="crm-v12-critical">
 /* AHBA Content Operations — V12 editorial command workspace
@@ -1208,6 +1208,58 @@ body #v-quests,body #v-leads,body #v-add,body #v-reports,body #v-album{color:#17
  body #tabs.tabs .tab svg{width:18px!important;height:18px!important}
 }
 @media(prefers-reduced-motion:reduce){body #main .view.on{animation:none!important}}
+</style>
+
+<style id="ahba-dashboard-override-v15">
+/* V15: render the real dashboard markup; the old V12 rules targeted a nonexistent #opsExecutive. */
+:root{--dash-ink:#17251e;--dash-muted:#52645a;--dash-green:#176b4b;--dash-line:#dfe8e2;--dash-paper:#fff;}
+html,body{background:#f3f6f3!important;color:var(--dash-ink)!important}
+body{background:radial-gradient(ellipse at 88% 0%,rgba(213,235,219,.48),transparent 34%),#f3f6f3!important;color:var(--dash-ink)!important}
+#main{max-width:none!important;margin:0 0 0 252px!important;padding:30px clamp(22px,3.2vw,52px) 76px!important}
+#tabs.tabs{position:fixed!important;inset:0 auto 0 0!important;transform:none!important;width:252px!important;height:100dvh!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;padding:28px 16px!important;border:0!important;border-radius:0!important;background:linear-gradient(180deg,#174f3b,#103d2d 62%,#0b3023)!important;z-index:999!important}
+#tabs.tabs:before{content:"AHBA";display:block;padding:8px 12px 3px;color:#fff;font-size:20px;font-weight:900;letter-spacing:.1em}
+#tabs.tabs:after{content:"CONTENT OPERATIONS";display:block;padding:0 12px 27px;color:#b7d4c2;font-size:9px;font-weight:850;letter-spacing:.2em;border-bottom:1px solid rgba(255,255,255,.16);margin-bottom:13px}
+#tabs .tab{flex:0 0 48px!important;width:100%!important;min-height:48px!important;justify-content:flex-start!important;gap:13px!important;padding:0 14px!important;color:#d0e1d6!important;background:transparent!important;border:1px solid transparent!important;border-radius:12px!important;box-shadow:none!important}
+#tabs .tab .lbl{display:inline!important;margin:0!important;font-size:13px!important;font-weight:700!important}
+#tabs .tab.on{color:#fff!important;background:rgba(255,255,255,.15)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:inset 3px 0 #b7e4c7!important}
+.view{max-width:1600px!important;margin:0 auto!important}
+/* Keep the existing working overview, rather than hiding it for a missing component. */
+#v-overview>.sh-home,#v-overview>#opsCockpit{display:block!important;visibility:visible!important;}
+#v-overview>.pcard{display:none!important}
+#v-overview>.sh-home{margin:0 0 18px!important;padding:26px!important;background:linear-gradient(115deg,#fff,#f3faf5 65%,#e8f4eb)!important;border:1px solid var(--dash-line)!important;border-radius:22px!important;box-shadow:0 12px 32px rgba(25,76,48,.07)!important;color:var(--dash-ink)!important}
+#v-overview .sh-home h1,#v-overview .sh-home h2,#v-overview .sh-home h3{color:#17251e!important}
+#v-overview .sh-eyebrow{color:#176b4b!important;font-weight:800!important;letter-spacing:.12em!important}
+#v-overview .sh-subtitle,#v-overview .sh-home-date{color:#52645a!important}
+#v-overview .sh-home-stat{background:#fff!important;border:1px solid #dfe8e2!important;border-radius:15px!important;box-shadow:0 5px 18px rgba(20,55,38,.045)!important}
+#v-overview .sh-home-stat span,#v-overview .sh-home-stat small{color:#52645a!important}
+#v-overview .sh-home-stat b{color:#17251e!important}
+#v-overview #opsCockpit{display:block!important;margin-top:18px!important;color:var(--dash-ink)!important}
+#opsCockpit .ops-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;margin:0 0 15px!important}
+#opsCockpit .ops-head h2,#opsCockpit h3{color:#17251e!important}
+#opsCockpit .ops-head .meta{color:#52645a!important}
+#opsCockpit .ops-kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important;margin:0 0 15px!important}
+#opsCockpit .ops-kpi,#opsCockpit .card{background:#fff!important;color:#17251e!important;border:1px solid #dfe8e2!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(24,55,39,.055)!important}
+#opsCockpit .ops-kpi{padding:18px!important;min-height:118px!important}
+#opsCockpit .ops-kpi span,#opsCockpit .ops-kpi small{display:block!important;color:#52645a!important}
+#opsCockpit .ops-kpi b{display:block!important;color:#17251e!important;font-size:32px!important;line-height:1.2!important;margin:9px 0 4px!important}
+#opsCockpit .ops-panels{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+#opsCockpit .ops-panels>.card{padding:20px!important;margin:0!important}
+#opsCockpit .ops-panels *{color:inherit}
+#opsCockpit .ops-panels h3{color:#17251e!important}
+#opsCockpit .ops-panels .meta,#opsCockpit .ops-panels small{color:#52645a!important}
+#v-overview .card,#v-overview .glass,#v-overview .tile{background:#fff!important;color:#17251e!important;border:1px solid #dfe8e2!important}
+#v-overview .meta,#v-overview small,#v-overview .muted{color:#52645a!important}
+#v-overview h1,#v-overview h2,#v-overview h3,#v-overview p,#v-overview label,#v-overview span{ text-shadow:none!important }
+#v-overview button:not(.sec){color:#fff!important}
+#v-overview button.sec{background:#f3f7f4!important;color:#244b35!important;border:1px solid #d9e5dc!important}
+/* Global legibility: dark text on light work surfaces and form controls. */
+.view:not(#v-overview) .card,.view:not(#v-overview) .glass,.view:not(#v-overview) .tile,.view:not(#v-overview) .task,.view:not(#v-overview) .draft{color:#17251e!important}
+.view:not(#v-overview) .meta,.view:not(#v-overview) small,.view:not(#v-overview) .muted{color:#52645a!important}
+input,select,textarea{background:#fff!important;color:#17251e!important;border-color:#d5e0d8!important}
+input::placeholder,textarea::placeholder{color:#68796f!important;opacity:1!important}
+@media(max-width:1050px){#opsCockpit .ops-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:850px){#main{margin:0!important;padding:18px 14px 104px!important}#tabs.tabs{inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px!important;width:auto!important;height:68px!important;max-height:68px!important;flex-direction:row!important;align-items:center!important;justify-content:space-around!important;gap:2px!important;padding:6px!important;border-radius:19px!important}#tabs.tabs:before,#tabs.tabs:after{display:none!important}#tabs .tab{flex:1 1 0!important;width:auto!important;min-width:0!important;height:52px!important;min-height:52px!important;justify-content:center!important;gap:3px!important;padding:3px!important;flex-direction:column!important}#tabs .tab .lbl{display:block!important;font-size:9px!important;line-height:1.1!important}#opsCockpit .ops-panels{grid-template-columns:1fr!important}}
+@media(max-width:560px){#v-overview>.sh-home{padding:17px!important}#opsCockpit .ops-head{align-items:flex-start!important;flex-direction:column!important}#opsCockpit .ops-kpis{gap:8px!important}#opsCockpit .ops-kpi{padding:12px!important;min-height:100px!important}#opsCockpit .ops-kpi b{font-size:27px!important}}
 </style>
 </head>
 <body>
@@ -2877,7 +2929,7 @@ applyTheme(); applyMotion(); setPhase(1); initAnim();
 if (/iphone|ipad/i.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches) && localStorage.getItem('tipx') !== '1')
   $('tip').innerHTML = '<div class="warn"><span><b>Install on iPhone.</b> In Safari tap Share, then Add to Home Screen, and open the app from there. Alerts only work that way.</span><button class="sec" onclick="localStorage.setItem(\'tipx\',\'1\'); this.closest(\'.warn\').remove()">Got it</button></div>';
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=21',{updateViaCache:'none'}).then(r => { reg = r; r.update().catch(() => {}); }).catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=22',{updateViaCache:'none'}).then(r => { reg = r; r.update().catch(() => {}); }).catch(() => {});
 </script>
 <script src="3d-dashboard.js?v=7" defer></script>
 </body>
