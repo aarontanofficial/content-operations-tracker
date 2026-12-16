@@ -1299,6 +1299,15 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
 @media(max-width:850px){body #main,body main#main{margin:0!important;padding:18px 14px 104px!important}body #app nav#tabs.tabs,body nav#tabs.tabs{inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px!important;left:10px!important;right:10px!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:none!important;height:68px!important;max-height:68px!important;flex-direction:row!important;align-items:center!important;justify-content:space-around!important;gap:2px!important;padding:6px!important;border-radius:19px!important;background:linear-gradient(135deg,#174f3b,#103d2d)!important;box-shadow:0 12px 35px rgba(12,48,32,.25)!important}body nav#tabs.tabs:before,body nav#tabs.tabs:after{display:none!important}body nav#tabs.tabs .tab{flex:1 1 0!important;width:auto!important;height:52px!important;min-height:52px!important;justify-content:center!important;gap:3px!important;padding:3px!important;flex-direction:column!important}body nav#tabs.tabs .tab .lbl{display:block!important;font-size:9px!important;line-height:1.1!important}}
 @media(max-width:560px){body #main,body main#main{padding:13px 10px 100px!important}}
 </style>
+
+<style id="ahba-sidebar-label-fix-v1">
+/* Sidebar buttons have one visible label only; suppress any legacy pseudo-labels. */
+#tabs .tab::before,#tabs .tab::after{content:none!important;display:none!important}
+#tabs .tab .lbl{display:inline!important;white-space:nowrap!important}
+</style>
+<script id="ahba-sidebar-label-fix-script">
+(()=>{const fix=()=>{const nav=document.getElementById('tabs');if(!nav)return;nav.querySelectorAll('.tab').forEach(btn=>{const labels=btn.querySelectorAll('.lbl');if(labels.length){const first=labels[0];let value=(first.textContent||'').trim().replace(/\s+/g,' ');if(value.length>1&&value.length%2===0&&value.slice(0,value.length/2)===value.slice(value.length/2))value=value.slice(0,value.length/2);first.textContent=value;for(let i=1;i<labels.length;i++)labels[i].remove();}btn.querySelectorAll('::before,::after');});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix,{once:true});else fix();const nav=document.getElementById('tabs');if(nav)new MutationObserver(fix).observe(nav,{childList:true,subtree:true,characterData:true});})();
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -2967,7 +2976,7 @@ applyTheme(); applyMotion(); setPhase(1); initAnim();
 if (/iphone|ipad/i.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches) && localStorage.getItem('tipx') !== '1')
   $('tip').innerHTML = '<div class="warn"><span><b>Install on iPhone.</b> In Safari tap Share, then Add to Home Screen, and open the app from there. Alerts only work that way.</span><button class="sec" onclick="localStorage.setItem(\'tipx\',\'1\'); this.closest(\'.warn\').remove()">Got it</button></div>';
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=24',{updateViaCache:'none'}).then(r => { reg = r; r.update().catch(() => {}); }).catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=25',{updateViaCache:'none'}).then(r => { reg = r; r.update().catch(() => {}); }).catch(() => {});
 </script>
 <script src="3d-dashboard.js?v=8" defer></script>
 </body>
