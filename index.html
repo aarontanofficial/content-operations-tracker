@@ -1538,14 +1538,14 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
         <div class="card">
           <h2>Quick add from screenshots</h2>
           <div class="drop" id="drop">
-            <div>Upload a Meta Business Suite content-list or calendar screenshot. The reader extracts visible post titles and scheduled dates. Review each detected record before saving.</div>
+            <div>Upload a Meta Business Suite scheduling or publication screenshot. Match each screenshot to its existing content record; the original title stays unchanged. Verify the date, platform and status before saving.</div>
             <div class="row" style="margin-top:8px;justify-content:center"><button class="sec" onclick="document.getElementById('shotFile').click()">Attach images</button></div>
             <input id="shotFile" type="file" accept="image/*" multiple class="hide" onchange="readShots(this.files); this.value=''">
             <img id="shotImg" class="hide" alt="">
             <p id="shotMsg" class="meta"></p>
           </div>
         </div>
-        <div class="card hide" id="draftCard"><h2>Detected tasks</h2><div id="drafts"></div>
+        <div class="card hide" id="draftCard"><h2>Reconcile screenshot evidence</h2><p class="meta">Choose an existing content record or explicitly create a new one. Unmatched screenshots are not saved until reviewed. A past date never proves publication.</p><div id="drafts"></div>
           <div class="row" style="margin-top:10px"><button onclick="saveDrafts()">Save selected</button><button class="sec" onclick="clearDrafts()">Discard all</button></div><p id="dmsg" class="err"></p></div>
         <div class="card add-entry-card">
           <div class="form-heading"><div><div class="sh-eyebrow">CONTENT WORKSPACE / ENTRY</div><h2 id="formTitle">Add content activity</h2><p class="meta">Create a planned task, record a published Facebook post, or log completed work.</p></div><span class="badge">NEW RECORD</span></div>
@@ -1556,7 +1556,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
           <div class="row"><div><label for="cat">Category <em>*</em></label><select id="cat"><option value="posting">Social Media Content</option><option value="trivia">SKY Internet Trivia</option><option value="barangay">Barangay Saturation Event</option></select></div><div><label for="status">Current status <em>*</em></label><select id="status"></select><small class="field-hint" id="statusHint">Pending — work has not started yet.</small></div></div>
           <div class="add-step"><span>02</span><div><b>When did it happen?</b><small>For published content, enter the actual publication date—not the date you planned it.</small></div></div>
           <div class="row"><div><label for="tdate">Activity / publication date <em>*</em></label><input id="tdate" type="date" required></div><div><label for="ttime">Scheduled / publication time</label><input id="ttime" type="time"><small class="field-hint">Optional. Use the actual time if known.</small></div></div>
-          <div class="date-shortcuts" aria-label="Date shortcuts"><button type="button" class="sec" onclick="setEntryDate(0)">Today</button><button type="button" class="sec" onclick="setEntryDate(-1)">Yesterday</button><button type="button" class="sec" onclick="setEntryDate(1)">Tomorrow</button></div>
+          <div class="row"><div><label for="preparationDate">Preparation date (separate from posting date)</label><input id="preparationDate" type="date"></div><div><label for="scheduledDate">Scheduled date (if confirmed)</label><input id="scheduledDate" type="date"></div></div><div class="date-shortcuts" aria-label="Date shortcuts"><button type="button" class="sec" onclick="setEntryDate(0)">Today</button><button type="button" class="sec" onclick="setEntryDate(-1)">Yesterday</button><button type="button" class="sec" onclick="setEntryDate(1)">Tomorrow</button></div>
           <div class="add-step"><span>03</span><div><b>Attach proof and details</b><small>Link the live post when available. Add notes that help explain the accomplishment.</small></div></div>
           <div class="add-step"><span>04</span><div><b>Publishing platforms</b><small>Select every platform used for this same content. It remains one accomplishment record.</small></div></div>
 <div class="platform-picker">
@@ -1691,8 +1691,8 @@ const CAT = {posting:'Social Media Content',trivia:'SKY Internet Trivia',baranga
 const XP = {prepared:5, scheduled:10, completed:20, published:30}, DONE = ['published','completed'];
 const PLATFORM_NAMES={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok'};
 const SOCIAL_META_PREFIX='[[COT_SOCIAL_V1]]';
-function socialMetaFromNotes(notes,legacyUrl){const raw=String(notes||'');if(raw.startsWith(SOCIAL_META_PREFIX)){const start=SOCIAL_META_PREFIX.length;const actual=raw.indexOf('\n',start),escaped=raw.indexOf('\\n',start);const cut=actual>=0?actual:escaped;const sep=actual>=0?1:2;const json=cut>=0?raw.slice(start,cut):raw.slice(start);try{const m=JSON.parse(json);return {platforms:Array.isArray(m.platforms)?m.platforms.filter(x=>PLATFORM_NAMES[x]):[],links:{...(m.links||{})},notes:cut>=0?raw.slice(cut+sep):''};}catch(e){}}return {platforms:legacyUrl?['facebook']:[],links:legacyUrl?{facebook:legacyUrl}:{},notes:raw};}
-function socialNotes(human,platforms,links){const meta={platforms:[...new Set((platforms||[]).filter(x=>PLATFORM_NAMES[x]))],links:Object.fromEntries(Object.entries(links||{}).filter(([k,v])=>PLATFORM_NAMES[k]&&String(v||'').trim()))};return SOCIAL_META_PREFIX+JSON.stringify(meta)+'\n'+String(human||'');}
+function socialMetaFromNotes(notes,legacyUrl){const raw=String(notes||'');if(raw.startsWith(SOCIAL_META_PREFIX)){const start=SOCIAL_META_PREFIX.length;const actual=raw.indexOf('\n',start),escaped=raw.indexOf('\\n',start);const cut=actual>=0?actual:escaped;const sep=actual>=0?1:2;const json=cut>=0?raw.slice(start,cut):raw.slice(start);try{const m=JSON.parse(json);return {platforms:Array.isArray(m.platforms)?m.platforms.filter(x=>PLATFORM_NAMES[x]):[],links:{...(m.links||{})},tracking:m.tracking||{},notes:cut>=0?raw.slice(cut+sep):''};}catch(e){}}return {platforms:legacyUrl?['facebook']:[],links:legacyUrl?{facebook:legacyUrl}:{},notes:raw};}
+function socialNotes(human,platforms,links,tracking={}){const meta={platforms:[...new Set((platforms||[]).filter(x=>PLATFORM_NAMES[x]))],links:Object.fromEntries(Object.entries(links||{}).filter(([k,v])=>PLATFORM_NAMES[k]&&String(v||'').trim()))};if(Object.keys(tracking).length)meta.tracking=tracking;return SOCIAL_META_PREFIX+JSON.stringify(meta)+'\n'+String(human||'');}
 function selectedPlatforms(){return ['facebook','instagram','tiktok'].filter(p=>$('plat-'+p)?.checked);}
 function setPlatformFields(platforms,links={}){['facebook','instagram','tiktok'].forEach(p=>{const el=$('plat-'+p);if(el)el.checked=(platforms||[]).includes(p);});$('url').value=links.facebook||'';$('igUrl').value=links.instagram||'';$('ttUrl').value=links.tiktok||'';}
 function platformLinksFromForm(){return {facebook:$('url').value.trim(),instagram:$('igUrl').value.trim(),tiktok:$('ttUrl').value.trim()};}
@@ -2081,7 +2081,9 @@ function render(){
       <div class="t">${esc(t.title)}</div>
       <div class="meta"><span class="badge s-${t.status}">${STATUS[t.status]}</span> ${esc(CAT[t.category])}${t.scheduled_time?' · '+t.scheduled_time.slice(0,5):''}${XP[t.status]?'<span class="rw">+'+XP[t.status]+' XP · +'+XP[t.status]+' gold</span>':''}</div>
       ${t.fb_url?linkRow(t.fb_url):''}
-      ${t.notes?'<div class="meta">'+esc(t.notes)+'</div>':''}
+      ${t.notes?'<div class="meta">'+esc(socialMetaFromNotes(t.notes,t.fb_url).notes)+'</div>':''}
+      ${trackingSummary(socialMetaFromNotes(t.notes,t.fb_url))?'<div class="meta">'+esc(trackingSummary(socialMetaFromNotes(t.notes,t.fb_url)))+'</div>':''}
+      ${trackingEvidence(socialMetaFromNotes(t.notes,t.fb_url))}
       ${t.post_id?'<div class="pid">Post ID: '+esc(t.post_id)+'</div>':''}
       ${t.image_thumb?'<img class="qimg" src="'+esc(t.image_thumb)+'" alt="Screenshot" onclick="zoomImg(this.src)">':''}
       <div class="row" style="margin-top:6px">
@@ -2110,7 +2112,9 @@ async function saveTask(mode='done'){
  if(savingTask)return;
  const platforms=selectedPlatforms(),links=platformLinksFromForm();
  const invalid=Object.entries(links).find(([p,u])=>u&&!(u.startsWith('http://')||u.startsWith('https://')));
- const row={title:$('title').value.trim(),category:$('cat').value,status:$('status').value,task_date:$('tdate').value,scheduled_time:$('ttime').value||null,fb_url:links.facebook||null,notes:socialNotes($('notes').value.trim(),platforms,links),updated_at:new Date().toISOString()};
+ const prior=tasks.find(x=>String(x.id)===$('tid').value);const tracking=prior?importedTracking(prior):{channels:{},evidence:[]};
+ const prep=$('preparationDate').value; if(prep)tracking.preparationDate=prep;else if(!tracking.preparationDate&&$('status').value==='prepared')tracking.preparationDate=$('tdate').value;
+ const row={title:$('title').value.trim(),category:$('cat').value,status:$('status').value,task_date:$('tdate').value,scheduled_time:$('ttime').value||null,fb_url:links.facebook||null,notes:socialNotes($('notes').value.trim(),platforms,links,tracking),updated_at:new Date().toISOString()};
  if(shotThumb)row.image_thumb=shotThumb;
  if(!row.title){$('formMsg').textContent='Please enter the actual content title or activity name.';$('title').focus();return;}
  if(!platforms.length){$('formMsg').textContent='Select at least one publishing platform.';return;}
@@ -2118,7 +2122,10 @@ async function saveTask(mode='done'){
  if(!row.task_date){$('formMsg').textContent='Please choose the activity or publication date.';$('tdate').focus();return;}
  if(row.fb_url&&!/^https?:\/\//i.test(row.fb_url)){$('formMsg').textContent='Enter a complete URL beginning with http:// or https://.';$('url').focus();return;}
  const id=$('tid').value;
- if(row.status==='published'&&!Object.values(links).some(Boolean)&&!confirm('This record is marked Published — confirmed, but no platform post link is attached. Save it anyway?'))return;
+ if(row.status==='published'&&row.task_date>today()){$('formMsg').textContent='A future date cannot be published.';return;}
+ if(row.status==='published'&&prior?.status!=='published'&&!Object.values(links).some(Boolean)&&!(tracking.evidence||[]).some(e=>e.status==='published')){$('formMsg').textContent='Attach a verified live post URL or use screenshot reconciliation to save publication proof.';return;}
+ if(row.status==='published'&&prior?.status!=='published'&&!confirm('Confirm that every selected platform is actually published and that you have verified publication evidence. A scheduled date is not proof.'))return;
+ for(const p of platforms){const c={...(tracking.channels[p]||{})};if(!prior||prior.status!==row.status||!c.status)c.status=row.status;const sd=$('scheduledDate').value||(row.status==='scheduled'?row.task_date:'');if(sd&&(!c.scheduledDate||row.status==='scheduled')){c.scheduledDate=sd;if(row.status==='scheduled')c.scheduledTime=row.scheduled_time;}if(row.status==='published'&&(!c.publishedDate||prior?.status!==row.status)){c.publishedDate=row.task_date;c.publishedTime=row.scheduled_time;}tracking.channels[p]=c;}row.notes=socialNotes($('notes').value.trim(),platforms,links,tracking);
  if(!id){
    const {data:matches,error:checkError}=await sb.from('tasks').select('id,title,task_date').eq('task_date',row.task_date).ilike('title',row.title).limit(5);
    if(checkError){$('formMsg').textContent='Could not check for duplicate records: '+checkError.message;return;}
@@ -2143,12 +2150,12 @@ function editTask(id){
   const t = tasks.find(x => x.id === id); if (!t) return;
   $('tid').value = t.id; $('title').value = t.title; $('cat').value = t.category; $('status').value = t.status;
   $('tdate').value = t.task_date; $('ttime').value = t.scheduled_time ? t.scheduled_time.slice(0,5) : '';
-  const sm=socialMetaFromNotes(t.notes,t.fb_url); setPlatformFields(sm.platforms.length?sm.platforms:(t.fb_url?['facebook']:[]),sm.links); $('notes').value=sm.notes; $('formTitle').textContent = 'Edit content activity'; updateStatusHint(); shotThumb = null; const im = $('shotImg'); if (t.image_thumb) { im.src = t.image_thumb; im.classList.remove('hide'); } else im.classList.add('hide');
+  const sm=socialMetaFromNotes(t.notes,t.fb_url),tr=importedTracking(t);$('preparationDate').value=tr.preparationDate||'';$('scheduledDate').value=Object.values(tr.channels).find(c=>c.scheduledDate)?.scheduledDate||''; setPlatformFields(sm.platforms.length?sm.platforms:(t.fb_url?['facebook']:[]),sm.links); $('notes').value=sm.notes; $('formTitle').textContent = 'Edit content activity'; updateStatusHint(); shotThumb = null; const im = $('shotImg'); if (t.image_thumb) { im.src = t.image_thumb; im.classList.remove('hide'); } else im.classList.add('hide');
   showView('add'); updatePreview();
 }
 function zoomImg(src){ const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:40;background:#000d;display:grid;place-items:center;cursor:zoom-out;padding:12px'; o.innerHTML = `<img src="${esc(src)}" style="max-width:100%;max-height:100%;border-radius:8px" alt="Screenshot">`; o.onclick = () => o.remove(); document.body.appendChild(o); }
-function resetForm(){ ['tid','title','ttime','url','igUrl','ttUrl','notes'].forEach(i => $(i).value=''); setPlatformFields(['facebook'],{}); $('tdate').value=$('day').value||today(); $('status').value='pending'; $('cat').value='posting'; $('formTitle').textContent='Add content activity'; $('shotImg').classList.add('hide'); $('shotMsg').textContent=''; $('formMsg').textContent=''; shotThumb=null; updateStatusHint(); updatePreview(); }
-async function setStatus(id, s){ await sb.from('tasks').update({status:s, updated_at:new Date().toISOString()}).eq('id', id); load(); }
+function resetForm(){ ['tid','title','ttime','url','igUrl','ttUrl','notes','preparationDate','scheduledDate'].forEach(i => $(i).value=''); setPlatformFields(['facebook'],{}); $('tdate').value=$('day').value||today(); $('status').value='pending'; $('cat').value='posting'; $('formTitle').textContent='Add content activity'; $('shotImg').classList.add('hide'); $('shotMsg').textContent=''; $('formMsg').textContent=''; shotThumb=null; updateStatusHint(); updatePreview(); }
+async function setStatus(id, s){const t=tasks.find(r=>String(r.id)===String(id));if(!t||t.status===s)return;if(s==='scheduled'||s==='published'||t.status==='scheduled'||t.status==='published'){editTask(id);$('status').value=s;updateStatusHint();updatePreview();$('formMsg').textContent='Verify the actual date, platform and evidence before saving the status change.';return;}const tr=importedTracking(t);if(s==='prepared'&&!tr.preparationDate)tr.preparationDate=t.task_date;const sm=socialMetaFromNotes(t.notes,t.fb_url);for(const p of sm.platforms)tr.channels[p]={...(tr.channels[p]||{}),status:s};const {error}=await sb.from('tasks').update({status:s,notes:socialNotes(sm.notes,sm.platforms,sm.links,tr),updated_at:new Date().toISOString()}).eq('id',id);if(error)toast(error.message);load();}
 async function delTask(id){ if (confirm('Delete this quest?')) { await sb.from('tasks').delete().eq('id', id); load(); } }
 
 /* Game layer: XP, level, streak and gold are computed from your recorded tasks. */
@@ -2276,13 +2283,13 @@ async function report(){
  $('repHeading').textContent=({summary:'Period accomplishment summary',published:'Published content report',tasks:'Task & activity register'})[type];
  $('repMeta').textContent=a+' to '+b+' · '+rows.length+' record(s) · '+(cat==='all'?'All categories':CAT[cat])+' · '+(st==='all'?'All statuses':STATUS[st]);
  const summary='';
- const body=rows.map(t=>{const sm=socialMetaFromNotes(t.notes,t.fb_url),links=sm.links;return '<tr><td>'+esc(t.task_date)+'</td><td>'+esc(t.scheduled_time?t.scheduled_time.slice(0,5):'—')+'</td><td>'+esc(CAT[t.category]||t.category||'—')+'</td><td><b>'+esc(t.title)+'</b>'+(sm.notes?'<small>'+esc(sm.notes)+'</small>':'')+'</td><td>'+esc(STATUS[t.status]||t.status)+'</td><td>'+esc(platformSummary(sm.platforms))+'</td><td>'+['facebook','instagram','tiktok'].map(p=>links[p]?'<a href="'+esc(links[p])+'" target="_blank" rel="noopener">'+PLATFORM_NAMES[p]+'</a>':'—').join(' · ')+'</td></tr>';}).join('');
+ const body=rows.map(t=>{const sm=socialMetaFromNotes(t.notes,t.fb_url),links=sm.links;return '<tr><td>'+esc(t.task_date)+'</td><td>'+esc(t.scheduled_time?t.scheduled_time.slice(0,5):'—')+'</td><td>'+esc(CAT[t.category]||t.category||'—')+'</td><td><b>'+esc(t.title)+'</b>'+(sm.notes?'<small>'+esc(sm.notes)+'</small>':'')+(trackingSummary(sm)?'<small>'+esc(trackingSummary(sm))+'</small>':'')+'</td><td>'+esc(STATUS[t.status]||t.status)+'</td><td>'+esc(platformSummary(sm.platforms))+'</td><td>'+['facebook','instagram','tiktok'].map(p=>links[p]?'<a href="'+esc(links[p])+'" target="_blank" rel="noopener">'+PLATFORM_NAMES[p]+'</a>':'—').join(' · ')+'</td></tr>';}).join('');
  $('rep').classList.remove('presentation-only');if($('reportViewBtn'))$('reportViewBtn').textContent='Presentation view';$('rep').innerHTML=executiveReportHtml(rows,a,b,type)+(rows.length?'<div class="er-detail-heading"><div><span>SUPPORTING DETAIL</span><h3>Detailed content register</h3></div><small>'+rows.length+' records · full audit trail</small></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Time</th><th>Category</th><th>Title / accomplishment</th><th>Status</th><th>Platforms</th><th>Post links</th></tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="report-empty">No detailed records match these filters. Try a wider date range.</div>');
 }
 function exportCsv(){
  if(!reportData.length){toast('Generate a report with matching records first.');return;}
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const csv=['Date,Time,Category,Title,Status,Platforms,Facebook URL,Instagram URL,TikTok URL,Notes',...reportData.map(t=>{const sm=socialMetaFromNotes(t.notes,t.fb_url);return [t.task_date,t.scheduled_time?.slice(0,5),CAT[t.category]||t.category,t.title,STATUS[t.status]||t.status,platformSummary(sm.platforms),sm.links.facebook||'',sm.links.instagram||'',sm.links.tiktok||'',sm.notes].map(q).join(',');})].join('\\r\\n');
+ const csv=['Date,Time,Category,Title,Status,Platforms,Facebook URL,Instagram URL,TikTok URL,Notes,Preparation and platform dates',...reportData.map(t=>{const sm=socialMetaFromNotes(t.notes,t.fb_url);return [t.task_date,t.scheduled_time?.slice(0,5),CAT[t.category]||t.category,t.title,STATUS[t.status]||t.status,platformSummary(sm.platforms),sm.links.facebook||'',sm.links.instagram||'',sm.links.tiktok||'',sm.notes,trackingSummary(sm)].map(q).join(',');})].join('\\r\\n');
  const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='AHBA_'+$('repType').value+'_report_'+reportBounds.a+'_to_'+reportBounds.b+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function exportPdf(){if(!reportData.length){toast('Generate a report with matching records first.');return;}window.print();}
@@ -2419,7 +2426,7 @@ function parseText(text){
   if (title) out.title = title.slice(0, 90);
   if (pool.length) out.notes = ('From screenshot: ' + pool.slice(0, 5).join(' ')).slice(0, 300);
   out.cat = /trivia/i.test(t) ? 'trivia' : /barangay|saturation|coverage|on-?site|brgy/i.test(t) ? 'barangay' : 'posting';
-  out.status = (/publish now|\bscheduled\b/i.test(t) || out.est) ? 'scheduled' : 'pending'; // never auto Published or Completed
+  out.status = (/\bscheduled\b/i.test(t) || out.est) ? 'scheduled' : 'pending'; // never auto Published or Completed
   return out;
 }
 function findMarkers(words){
@@ -2540,7 +2547,7 @@ function parseBusinessSuiteRows(words,img){
     const month=MON[((dateMatch?dateMatch[2]:monthDayMatch?.[1])||'').slice(0,3).toLowerCase()];
     const day=+(dateMatch?dateMatch[3]:monthDayMatch?.[2]);
     const date=(dateMatch?wdDate(dateMatch[1],day):null)||(month&&day?ymd(null,month,day):null)||$('day').value||today();
-    rows.push({anchor,title,date,time,cy:anchor.cy,status:date<today()?'published':'scheduled',
+    rows.push({anchor,title,date,time,cy:anchor.cy,status:'scheduled',
       platforms:detectMetaRowPlatforms(img,Math.max(0,anchor.cy-H*.055),Math.min(H,anchor.cy+H*.055)),
       titleRight:titleTokens.length?Math.max(...titleTokens.map(w=>w.bbox.x1)):460});
   });
@@ -2622,57 +2629,102 @@ function hashDistance(a,b){
   if(!a || !b || a.length!==b.length) return 999;
   let n=0; for(let i=0;i<a.length;i++) if(a[i]!==b[i]) n++; return n;
 }
-async function markDuplicateDrafts(){
-  const msg=$('shotMsg');
-  let saved=[];
-  try {
-    const {data,error}=await sb.from('tasks').select('id,title,task_date,scheduled_time,image_thumb,post_id').limit(1500);
-    if(error) throw error;
-    saved=data||[];
-  } catch(e) {
-    msg.textContent='Screenshot scan finished, but saved-quest duplicate checking was unavailable. Review drafts carefully before saving.';
+
+let importRecords=[], savingDrafts=false;
+async function getImportRecords(){
+  const rows=[];
+  for(let start=0;;start+=200){
+    const {data,error}=await sb.from('tasks').select('id,title,category,status,task_date,scheduled_time,notes,fb_url,post_id,updated_at').order('id').range(start,start+199);
+    if(error)throw error;
+    rows.push(...(data||[]));
+    if(!data||data.length<200)return rows;
   }
-  const savedHashes=[];
-  for(const row of saved){
-    if(row.image_thumb) try { savedHashes.push({...row, hash:await imageDHash(row.image_thumb)}); } catch(e){}
-  }
-  const seen=[];
-  for(const d of drafts){
-    d.duplicate=false; d.duplicateReason='';
-    const pid=(d.postId||'').trim();
-    if(pid && saved.some(x=>(x.post_id||'').trim()===pid)){
-      d.duplicate=true; d.duplicateReason='Same Facebook Post ID already saved';
-      continue;
-    }
-    let hash='';
-    if(d.thumb) try { hash=await imageDHash(d.thumb); } catch(e){}
-    if(!hash) { seen.push({d,hash}); continue; }
-    const sameSaved=saved.find(x=>x.task_date===d.date && (x.scheduled_time||'')===(d.time||'') && importedTitleOverlap(x.title,d.title));
-    const sameDraft=seen.find(x=>x.d.date===d.date && (x.d.time||'')===(d.time||'') && importedTitleOverlap(x.d.title,d.title));
-    if(sameSaved || sameDraft){
-      d.duplicate=true;
-      d.duplicateReason=sameSaved?'Same title and schedule already saved':'Same title and schedule detected in another screenshot';
-    }
-    seen.push({d,hash});
-  }
-  const count=drafts.filter(d=>d.duplicate).length;
-  if(count) msg.textContent += (msg.textContent ? ' ' : '') + count+' possible duplicate(s) were flagged for review. All drafts remain selected unless you uncheck them.';
 }
 function normalizeImportedTitle(value){
- return String(value||'').toLowerCase().replace(/\[[^\]]*\]/g,' ').replace(/…|\.{2,}/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+  return String(value||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 }
-function importedTitleOverlap(a,b){
- const x=normalizeImportedTitle(a),y=normalizeImportedTitle(b);
- if(!x||!y)return false;
- if(x===y)return true;
- const shorter=x.length<=y.length?x:y,longer=x.length>y.length?x:y;
- // Meta truncates titles at the same point on its platform rows; tolerate minor OCR tail differences.
- return shorter.length>=14 && longer.startsWith(shorter.slice(0,Math.min(shorter.length,Math.max(14,Math.floor(shorter.length*.78)))));
+function recordTitles(row){
+  const sm=socialMetaFromNotes(row.notes,row.fb_url);
+  const aliases=Array.from(sm.notes.matchAll(/\bAlias(?:es)?:\s*([^\n.]+)/gi)).flatMap(m=>m[1].split(/[;|/]/));
+  return [row.title,...aliases,...(sm.tracking?.aliases||[])].map(normalizeImportedTitle).filter(Boolean);
 }
-function mergeImportedDrafts(incoming){
- // Do not silently collapse same-title/same-time rows: Meta lists Facebook and Instagram
- // cross-posts separately. The review UI can flag possible duplicates without deleting them.
- return (incoming||[]).map((d,i)=>({...d,key:d.key||('import-'+Date.now()+'-'+i)}));
+function matchScore(d,row){
+  const sm=socialMetaFromNotes(row.notes,row.fb_url), pid=String(d.postId||'').trim();
+  if(pid&&(String(row.post_id||'')===pid||Object.values(sm.tracking?.channels||{}).some(c=>c.postId===pid)))return 100;
+  const urls=[d.url,d.igUrl,d.ttUrl].filter(Boolean);
+  if(urls.some(u=>Object.values(sm.links||{}).includes(u)))return 100;
+  const x=normalizeImportedTitle(d.ocrTitle??d.title);
+  if(x.length<8)return 0;
+  return Math.max(0,...recordTitles(row).map(y=>x===y?90:(Math.min(x.length,y.length)>=14&&(x.includes(y)||y.startsWith(x)))?65:0));
+}
+function classifyDraft(d,rows){
+  const ranked=rows.map(r=>({r,score:matchScore(d,r)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  const best=ranked[0];
+  return {matchId:best&&best.score>=90&&(!ranked[1]||ranked[1].score<best.score)?String(best.r.id):'',suggestions:ranked.map(x=>String(x.r.id))};
+}
+async function markDuplicateDrafts(){
+  const msg=$('shotMsg');
+  try{
+    importRecords=await getImportRecords();
+    for(const d of drafts){
+      if(d.reviewInitialized)continue;
+      d.ocrTitle=d.title; d.reviewInitialized=true;d.verified=false;d.on=false;
+      const match=classifyDraft(d,importRecords);
+      d.matchId=match.matchId;d.suggestions=match.suggestions;
+      if(d.matchId){const r=importRecords.find(x=>String(x.id)===d.matchId);d.title=r.title;d.cat=r.category;d.on=true;}
+    }
+    msg.textContent=drafts.length+' detected item(s). Confirm the existing record, platform, date and status. Unmatched items require review.';
+  }catch(e){importRecords=[];for(const d of drafts){d.on=false;d.verified=false;}msg.textContent='Could not load existing records: '+e.message+'. Do not save until the records can be checked.';}
+}
+function mergeImportedDrafts(incoming){return (incoming||[]).map((d,i)=>({...d,key:d.key||('import-'+Date.now()+'-'+i)}));}
+function importedTracking(row){
+  const sm=socialMetaFromNotes(row.notes,row.fb_url),t=sm.tracking||{};
+  const channels={...(t.channels||{})};
+  for(const p of sm.platforms)if(!channels[p])channels[p]={status:row.status==='scheduled'||row.status==='published'?row.status:row.status==='prepared'?'prepared':'pending',...(row.status==='scheduled'?{scheduledDate:row.task_date,scheduledTime:row.scheduled_time}:row.status==='published'?{publishedDate:row.task_date,publishedTime:row.scheduled_time}:{})};
+  return {...t,preparationDate:t.preparationDate|| (row.status==='prepared'?row.task_date:'') ,channels,evidence:[...(t.evidence||[])]};
+}
+function buildReconciledRow(row,d){
+  const sm=row?socialMetaFromNotes(row.notes,row.fb_url):{platforms:[],links:{},notes:''};
+  const tracking=row?importedTracking(row):{preparationDate:'',channels:{},evidence:[]};
+  const platforms=[...new Set([...sm.platforms,...d.platforms])],links={...sm.links};
+  for(const [p,u] of Object.entries({facebook:d.url,instagram:d.igUrl,tiktok:d.ttUrl}))if(String(u||'').trim())links[p]=u.trim();
+  const stamp={date:d.date,time:d.time||'',status:d.status,platforms:[...d.platforms].sort(),postId:String(d.postId||'').trim(),ocrTitle:d.ocrTitle||'',screenshot:d.sourceThumb||d.thumb||''};
+  if(!tracking.evidence.some(e=>e.date===stamp.date&&e.time===stamp.time&&e.status===stamp.status&&JSON.stringify(e.platforms)===JSON.stringify(stamp.platforms)&&e.screenshot===stamp.screenshot))tracking.evidence.push(stamp);
+  for(const p of d.platforms){
+    const c={...(tracking.channels[p]||{})};
+    if(stamp.postId&&!c.postId)c.postId=stamp.postId;
+    if(d.status==='scheduled'&&c.status!=='published'){c.status='scheduled';c.scheduledDate=d.date;c.scheduledTime=d.time||'';}
+    if(d.status==='published'&&(!c.publishedDate||c.status!=='published')){c.status='published';c.publishedDate=d.date;c.publishedTime=d.time||'';}
+    if(!c.status)c.status=d.status;
+    tracking.channels[p]=c;
+  }
+  const states=platforms.map(p=>tracking.channels[p]?.status||'pending');
+  const status=states.every(x=>x==='published')?'published':states.some(x=>x==='scheduled')?'scheduled':states.some(x=>x==='prepared'||x==='published')?'prepared':'pending';
+  const dates=platforms.map(p=>tracking.channels[p]).filter(Boolean);
+  const chosen=(status==='published'?dates.filter(c=>c.publishedDate).sort((a,b)=>(b.publishedDate+(b.publishedTime||'')).localeCompare(a.publishedDate+(a.publishedTime||'')))[0]:status==='scheduled'?dates.filter(c=>c.status==='scheduled'&&c.scheduledDate).sort((a,b)=>(a.scheduledDate+(a.scheduledTime||'')).localeCompare(b.scheduledDate+(b.scheduledTime||'')))[0]:null);
+  const task_date=(status==='published'?chosen?.publishedDate:chosen?.scheduledDate)||tracking.preparationDate||row?.task_date||d.date;
+  const scheduled_time=(status==='published'?chosen?.publishedTime:chosen?.scheduledTime)||null;
+  const patch={title:row?.title||d.title.trim(),category:row?.category||d.cat,status,task_date,scheduled_time,fb_url:links.facebook||null,notes:socialNotes(sm.notes,platforms,links,tracking),updated_at:new Date().toISOString()};
+  if(!row){patch.post_id=stamp.postId||null;patch.image_thumb=d.thumb||null;}
+  return patch;
+}
+function trackingSummary(sm){
+  const t=sm.tracking||{},parts=[];
+  if(t.preparationDate)parts.push('Prepared: '+t.preparationDate);
+  for(const [p,c] of Object.entries(t.channels||{})){
+    const label=PLATFORM_NAMES[p]||p;
+    parts.push(label+': '+(STATUS[c.status]||c.status)+(c.scheduledDate?' · Scheduled '+c.scheduledDate+(c.scheduledTime?' '+String(c.scheduledTime).slice(0,5):''):'')+(c.publishedDate?' · Published '+c.publishedDate+(c.publishedTime?' '+String(c.publishedTime).slice(0,5):''):''));
+  }
+  return parts.join(' | ');
+}
+function trackingEvidence(sm){
+  const items=sm.tracking?.evidence||[];
+  return items.length?'<details><summary>'+items.length+' screenshot evidence item(s)</summary>'+items.map(e=>'<div class="meta">'+esc(e.date+' '+e.time+' · '+(STATUS[e.status]||e.status)+' · '+platformSummary(e.platforms))+'</div>'+(/^data:image\/(?:jpeg|png|webp);base64,/.test(e.screenshot||'')?'<img class="qimg" loading="lazy" src="'+esc(e.screenshot)+'" alt="Saved screenshot evidence" onclick="zoomImg(this.src)">':'')).join('')+'</details>':'';
+}
+function importTargetOptions(d,query=''){
+  const preferred=new Set(d.suggestions||[]);
+  const q=String(query).toLowerCase().trim();const rows=importRecords.filter(r=>!q||String(r.id)===d.matchId||r.title.toLowerCase().includes(q)||recordTitles(r).some(t=>t.includes(normalizeImportedTitle(q)))).sort((a,b)=>Number(preferred.has(String(b.id)))-Number(preferred.has(String(a.id)))||String(b.task_date).localeCompare(String(a.task_date))||a.title.localeCompare(b.title));
+  return '<option value="">Choose existing content…</option><option value="__new" '+(d.matchId==='__new'?'selected':'')+'>Create new content (only if not already tracked)</option>'+rows.map(r=>'<option value="'+esc(r.id)+'" '+(String(r.id)===d.matchId?'selected':'')+'>'+esc(r.title+' · '+r.task_date+' · '+(STATUS[r.status]||r.status)+(preferred.has(String(r.id))?' · possible match':''))+'</option>').join('');
 }
 async function readShots(list){
   const files = [...(list || [])].filter(f => f.type.startsWith('image/')), st = $('shotMsg'); if (!files.length) return;
@@ -2685,7 +2737,7 @@ async function readShots(list){
   if (added) st.textContent = `Found ${added} content draft(s). Checking for duplicates…`;
   await markDuplicateDrafts();
   drafts.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))); renderDrafts();
-  if (added && !drafts.some(d=>d.duplicate)) st.textContent = `Found ${added} content draft(s). No likely duplicates found. Review and save selected.`;
+  
 }
 const opts = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${v}</option>`).join('');
 function showDraftPreview(index){
@@ -2707,37 +2759,64 @@ function renderDrafts(){
       <span class="draft-thumb-label">POST ${String(i+1).padStart(2,'0')}</span>
     </div>
     <div class="f">
-      ${d.duplicate ? `<div class="meta" style="color:var(--gold);font-weight:700">Possible duplicate — ${esc(d.duplicateReason)}</div>` : ''}
+      <div class="meta">Detected text: ${esc(d.ocrTitle||d.title||"Unreadable")}</div>
       <div class="draft-actions"><strong>Post ${i+1}</strong><span class="meta">${d.date ? esc(d.date) : 'Date not detected'}${d.time ? ' · '+esc(fmt12(d.time)) : ''}</span></div>
-      <input data-i="${i}" data-k="title" value="${esc(d.title)}" placeholder="Quest title">
+      <label>Find content<input type="search" data-i="${i}" data-k="targetSearch" placeholder="Search actual title or alias"></label><label>Match to master content record<select data-i="${i}" data-k="matchId">${importTargetOptions(d)}</select></label><label>Actual poster title<input data-i="${i}" data-k="title" value="${esc(d.matchId?d.title:"")}" placeholder="Enter actual poster title for new content" ${d.matchId!=="__new"?"readonly":""}></label>
       <div class="row"><input type="date" data-i="${i}" data-k="date" value="${esc(d.date)}"><input type="time" data-i="${i}" data-k="time" value="${esc(d.time || '')}"></div>
-      <div class="row"><select data-i="${i}" data-k="cat">${opts(CAT, d.cat)}</select><select data-i="${i}" data-k="status">${opts(STATUS, d.status)}</select></div>
+      <div class="row"><select data-i="${i}" data-k="cat">${opts(CAT, d.cat)}</select><select data-i="${i}" data-k="status">${opts({pending:"Needs review",scheduled:"Scheduled — verified",published:"Published — verified"},d.status)}</select></div>
       <div class="draft-platforms"><small>Platforms for this post</small>${['facebook','instagram','tiktok'].map(p=>'<label><input type="checkbox" data-i="'+i+'" data-platform="'+p+'" '+((d.platforms||[]).includes(p)?'checked':'')+'> <span class="platform-dot '+(p==='facebook'?'fb':p==='instagram'?'ig':'tt')+'">'+(p==='facebook'?'f':p==='instagram'?'◎':'♪')+'</span> '+PLATFORM_NAMES[p]+'</label>').join('')}</div>
       <input data-i="${i}" data-k="postId" value="${esc(d.postId || '')}" placeholder="Post ID (optional)">
       <input data-i="${i}" data-k="url" value="${esc(d.url || '')}" placeholder="Facebook link (optional)">
       <input data-i="${i}" data-k="igUrl" value="${esc(d.igUrl || '')}" placeholder="Instagram link (optional)">
       <input data-i="${i}" data-k="ttUrl" value="${esc(d.ttUrl || '')}" placeholder="TikTok link (optional)">
-      ${d.est ? `<div class="meta">Time estimated from "in ${esc(d.est)}". Confirm it in Business Suite.</div>` : ''}
+      <label class="meta"><input type="checkbox" data-i="${i}" data-k="verified" ${d.verified?"checked":""}> I checked the screenshot and confirm this record, date, platform and status. Published requires actual publication proof.</label>${d.est ? `<div class="meta">Time estimated from "in ${esc(d.est)}". Confirm it in Business Suite.</div>` : ''}
       ${d.notes ? `<details><summary>Read extracted screenshot text</summary><div class="ocrtext">${esc(d.notes.replace(/^From screenshot:\\s*/,''))}</div></details>` : ''}
     </div>
   </article>`).join('');
   showDraftPreview(activeDraftPreview);
 }
-['input', 'change'].forEach(ev => $('drafts').addEventListener(ev, e => { const i=e.target.dataset.i,k=e.target.dataset.k,p=e.target.dataset.platform;if(i===undefined)return;if(p){const d=drafts[+i];d.platforms=d.platforms||['facebook'];d.platforms=e.target.checked?[...new Set([...d.platforms,p])]:d.platforms.filter(x=>x!==p);return;}if(!k)return;drafts[+i][k]=e.target.type==='checkbox'?e.target.checked:e.target.value;}));
+['input', 'change'].forEach(ev => $('drafts').addEventListener(ev, e => { const i=e.target.dataset.i,k=e.target.dataset.k,p=e.target.dataset.platform;if(i===undefined)return;if(p){const d=drafts[+i];d.platforms=d.platforms||['facebook'];d.platforms=e.target.checked?[...new Set([...d.platforms,p])]:d.platforms.filter(x=>x!==p);d.verified=false;const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;return;}if(!k)return;const d=drafts[+i];if(k==='targetSearch'){const select=$('drafts').querySelector('[data-i="'+i+'"][data-k="matchId"]');if(select)select.innerHTML=importTargetOptions(d,e.target.value);return;}if(k==='matchId'){if(ev!=='change')return;d.matchId=e.target.value;const r=importRecords.find(x=>String(x.id)===d.matchId);d.title=r?r.title:'';if(r)d.cat=r.category;d.on=!!d.matchId;d.verified=false;renderDrafts();return;}d[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(!['on','verified'].includes(k))d.verified=false;if(k!=='verified'&&k!=='on'){const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;}}));
 $('drafts').addEventListener('click', e => { const b=e.target.closest('[data-preview]'); if(!b)return; showDraftPreview(+b.dataset.preview); renderDrafts(); });
 function clearDrafts(){ drafts = []; renderDrafts(); $('shotMsg').textContent = ''; $('dmsg').textContent = ''; }
 async function saveDrafts(){
-  const sel = drafts.filter(d => d.on), msg = $('dmsg'); msg.textContent = '';
-  if (!sel.length) { msg.textContent = 'Tick at least one draft.'; return; }
-  if (sel.some(d => !d.date)) { msg.textContent = 'Every selected draft needs a date.'; return; }
-  const ids = sel.map(d => (d.postId || '').trim()).filter(Boolean), dup = new Set();
-  if (ids.length) { const {data} = await sb.from('tasks').select('post_id').in('post_id', ids); (data || []).forEach(x => dup.add(x.post_id)); }
-  const todo = sel.filter(d => !((d.postId || '').trim() && dup.has(d.postId.trim())));
-  const rows = todo.map(d => {const platforms=d.platforms||[],links={facebook:(d.url||'').trim(),instagram:(d.igUrl||'').trim(),tiktok:(d.ttUrl||'').trim()},status=d.date<today()?'published':d.status;return {title:(d.title||'').trim()||('Post'+(d.time?' at '+d.time:'')),category:d.cat,status,task_date:d.date,scheduled_time:d.time||null,fb_url:links.facebook||null,notes:socialNotes(d.notes||'',platforms,links),post_id:(d.postId||'').trim()||null,image_thumb:d.thumb||null};});
-  if (!rows.length) { msg.textContent = 'Those posts are already saved (same Post ID).'; return; }
-  const {error} = await sb.from('tasks').insert(rows); if (error) { msg.textContent = error.message; return; }
-  const skipped = sel.length - rows.length; drafts = drafts.filter(d => !d.on); renderDrafts(); $('shotMsg').textContent = '';
-  $('day').value = rows[0].task_date; load(); showView('quests'); toast(`${rows.length} quest(s) saved` + (skipped ? `, ${skipped} duplicate skipped` : ''));
+  if(savingDrafts)return;
+  const sel=drafts.filter(d=>d.on),msg=$('dmsg');
+  msg.textContent='';
+  if(!sel.length){msg.textContent='Select a reviewed screenshot first.';return;}
+  for(const d of sel){
+    if(!d.matchId||!d.title.trim()||!d.date||!d.platforms?.length||!d.verified||!['scheduled','published'].includes(d.status)){
+      msg.textContent='Each selected item needs a matched record or new actual title, date, platform, verified status and confirmation.';return;
+    }
+    if(d.status==='published'&&(d.date>today()||(!d.sourceThumb&&!d.thumb&&!d.url&&!d.igUrl&&!d.ttUrl))){msg.textContent='Published requires past or current publication evidence, not a future schedule.';return;}
+    if([d.url,d.igUrl,d.ttUrl].some(u=>u&&!/^https?:\/\//i.test(u))){msg.textContent='Post URLs must begin with https:// or http://.';return;}
+  }
+  savingDrafts=true;
+  let saved=0,lastDate='';
+  try{
+    let current=await getImportRecords();const createdHere=new Set();
+    for(const d of sel){
+      let row=current.find(r=>String(r.id)===d.matchId);
+      if(d.matchId!=='__new'&&!row)throw Error('The selected record is no longer available. Refresh and match again.');
+      if(!row){
+        const exact=current.filter(r=>recordTitles(r).includes(normalizeImportedTitle(d.title))||matchScore(d,r)===100);
+        if(exact.length>1)throw Error('Several existing records match '+d.title+'. Select the correct master record.');
+        if(exact.length===1){if(createdHere.has(exact[0].id))row=exact[0];else throw Error('An existing record matches '+d.title+'. Select that master record instead of creating another.');}
+      }
+      const patch=buildReconciledRow(row,d);
+      let query=row?sb.from('tasks').update(patch).eq('id',row.id):sb.from('tasks').insert(patch);
+      if(row&&row.updated_at)query=query.eq('updated_at',row.updated_at);
+      const {data,error}=await query.select('id,title,category,status,task_date,scheduled_time,notes,fb_url,post_id,updated_at').single();
+      if(error||!data)throw Error(error?.message||'Record changed elsewhere; reload and review before retrying.');
+      if(!row)createdHere.add(data.id);current=current.filter(r=>r.id!==data.id).concat(data);
+      importRecords=current;
+      d.saved=true;d.on=false;saved++;lastDate=data.task_date;
+    }
+    drafts=drafts.filter(d=>!d.saved);renderDrafts();
+    $('shotMsg').textContent=saved+' screenshot item(s) reconciled. Original titles preserved.';
+    if(lastDate)$('day').value=lastDate;
+    await load();toast(saved+' screenshot item(s) reconciled');
+  }catch(e){drafts=drafts.filter(d=>!d.saved);renderDrafts();msg.textContent=(saved?saved+' item(s) saved. ':'')+'Stopped: '+e.message;}
+  finally{savingDrafts=false;}
 }
 document.addEventListener('paste', e => {
   const fs = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
