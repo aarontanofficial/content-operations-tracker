@@ -966,6 +966,90 @@ button.sec{background:#fff;color:#315640;border:1px solid #dce6de;box-shadow:non
 @media(max-width:760px){main{padding:16px 13px 100px}.card,.glass{padding:14px;border-radius:14px}.tabs{width:calc(100% - 20px);bottom:calc(8px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* Compact, no-scroll desktop Overview. Planning tools live under Tasks. */
+#v-overview .overview-shell{max-width:1480px;display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+#v-overview .overview-hero{min-height:0;padding:15px 22px;margin:0;border-radius:17px;gap:16px}
+#v-overview .overview-hero h1{font-size:clamp(25px,2.3vw,34px);margin:7px 0 5px}
+#v-overview .overview-hero p{font-size:12px;line-height:1.35;max-width:560px}
+#v-overview .overview-eyebrow{font-size:9px}
+#v-overview .overview-hero-actions{margin-top:10px;gap:7px}
+#v-overview .overview-hero-actions button{min-height:32px;padding:6px 11px;font-size:11px;border-radius:9px}
+#v-overview .overview-hero-side{min-width:150px;padding:11px 13px;border-radius:12px}
+#v-overview .overview-hero-side>span{font-size:8px}
+#v-overview .overview-hero-side strong{font-size:12px;margin:5px 0 2px}
+#v-overview .overview-hero-side small{font-size:10px}
+#v-overview .overview-section-heading{margin:0 2px 0;align-items:center}
+#v-overview .overview-section-heading>div>span{font-size:8px}
+#v-overview .overview-section-heading h2{font-size:16px;margin:2px 0 0}
+#v-overview .overview-section-heading p{font-size:10px}
+#v-overview .overview-kpis{gap:9px;margin:0}
+#v-overview .overview-kpi{min-height:0;padding:10px 13px;border-radius:13px}
+#v-overview .overview-kpi-top{font-size:10px}
+#v-overview .overview-icon{width:23px;height:23px;border-radius:7px;font-size:11px}
+#v-overview .overview-kpi>strong{font-size:25px;margin:3px 0 0}
+#v-overview .overview-kpi>small{font-size:9px}
+#v-overview .overview-main-grid{grid-template-columns:minmax(0,1.1fr) minmax(270px,.9fr);gap:9px;margin:0}
+#v-overview .overview-panel{padding:12px 14px;border-radius:14px}
+#v-overview .overview-panel-head{margin-bottom:7px;gap:8px}
+#v-overview .overview-panel-head>div>span{font-size:8px}
+#v-overview .overview-panel-head h2{font-size:14px;margin:2px 0}
+#v-overview .overview-panel-head p{font-size:10px}
+#v-overview .overview-text-action{font-size:10px;min-height:24px;padding:2px 0}
+#v-overview .ops-bar-row{grid-template-columns:62px minmax(0,1fr) 20px;gap:7px;margin:7px 0;font-size:10px}
+#v-overview .ops-bar-track{height:6px}
+#v-overview .ops-bars>.meta{font-size:9px;margin:5px 0 0}
+#v-overview .ops-alert{grid-template-columns:58px minmax(0,1fr);gap:2px 7px;padding:6px 0}
+#v-overview .ops-alert>b{font-size:8px;padding:3px 5px}
+#v-overview .ops-alert span{font-size:10px;line-height:1.2}
+#v-overview .ops-alert small{font-size:8px}
+#v-overview .overview-attention-foot{font-size:8px;padding:5px 7px;margin-top:5px}
+#v-overview .overview-progress{margin:0}
+#v-overview .overview-progress .content-progress-summary{gap:6px;margin:0 0 6px}
+#v-overview .overview-progress .content-progress-summary>div{padding:7px 9px;border-radius:9px;font-size:9px}
+#v-overview .overview-progress .content-progress-summary b{font-size:19px;margin-top:1px}
+#v-overview .content-progress-track{height:6px;margin:5px 0 7px}
+#v-overview .content-stage-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#v-overview .content-stage{padding:7px 8px;border-radius:9px}
+#v-overview .content-stage-top{font-size:9px}
+#v-overview .content-stage-top b{font-size:14px}
+#v-overview .content-stage-track{height:4px;margin:5px 0}
+#v-overview .content-stage small{font-size:8px;line-height:1.2}
+#v-overview .content-progress-foot{font-size:8px;margin:6px 0 0}
+#v-overview .overview-legacy-data{display:none!important}
+#v-overview #batchPlanner{display:none!important}
+.task-planning-wrap{margin:18px 0 110px}
+.task-planning-heading{margin:20px 0 8px}
+.task-planning-heading span{font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--aura)}
+.task-planning-heading h2{font-size:20px;margin:3px 0}
+.task-planning-heading p{font-size:12px;color:var(--mut);margin:0}
+#v-quests #batchPlanner{margin:0;background:var(--glass);border:1px solid var(--glassb);border-radius:18px;padding:16px}
+#v-quests #batchPlanner .batch-work{min-width:0}
+@media(min-width:1000px) and (min-height:650px){
+ body:has(#v-overview.on){overflow:hidden}
+ main:has(#v-overview.on){height:100svh;overflow:hidden;padding-top:10px;padding-bottom:82px;max-width:1500px}
+ #v-overview{height:100%;overflow:hidden}
+ #v-overview .overview-shell{height:100%;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:8px}
+ #v-overview .overview-main-grid{min-height:0}
+ #v-overview .overview-main-grid>.overview-panel{min-height:0}
+ #v-overview .overview-progress{min-height:0}
+}
+@media(max-width:999px){
+ #v-overview .overview-main-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #v-overview .overview-hero{padding:14px}
+}
+@media(max-width:640px){
+ #v-overview .overview-main-grid{grid-template-columns:1fr}
+ #v-overview .overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #v-overview .overview-progress .content-progress-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #v-overview .content-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:700px) and (min-width:1000px){
+ #v-overview .overview-hero{padding:9px 16px}
+ #v-overview .overview-kpi{padding:7px 10px}
+ #v-overview .overview-panel{padding:8px 11px}
+ #v-overview .ops-bar-row{margin:5px 0}
+}
 </style>
 <link rel="stylesheet" href="3d-dashboard.css?v=5">
 <link rel="stylesheet" href="crm-v10.css?v=2">
@@ -1536,20 +1620,6 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
         <p class="content-progress-foot" id="ctFootnote">Only records marked Published — confirmed count as published.</p>
       </section>
     </div>
-    <section class="batch-planner" id="batchPlanner">
-      <div class="batch-head"><div><div class="batch-kicker">Daily planning reminder · 4:00 PM Philippine time</div><h2 style="margin:6px 0">Content Planning</h2><p class="meta" style="margin:0">Prepare and schedule the next day's content in one sitting.</p></div><div><div class="hn">Batch readiness</div><strong id="batchCount" style="font-size:26px">0 / 5</strong></div></div>
-      <div class="batch-date-row"><label class="meta" for="batchDate">Target posting date</label><input id="batchDate" type="date" aria-label="Target posting date"><button class="sec" type="button" onclick="setBatchTomorrow()">Tomorrow</button></div>
-      <div class="batch-progress"><i id="batchProgress" style="width:0%"></i></div>
-      <div class="batch-list batch-work-list" id="batchChecklist">
-        <div class="batch-work"><label class="batch-item"><input type="checkbox" data-batch="weather"><span>Weather update poster <b>· Core</b></span></label><input type="time" data-batch-time="weather" aria-label="Weather post time"><textarea data-batch-note="weather" rows="2" placeholder="Weather poster notes / source"></textarea></div>
-        <div class="batch-work"><label class="batch-item"><input type="checkbox" data-batch="trivia1"><span>Internet trivia #1 <b>· Core</b></span></label><input type="time" data-batch-time="trivia1" aria-label="Trivia one post time"><textarea data-batch-note="trivia1" rows="2" placeholder="Topic or caption notes"></textarea></div>
-        <div class="batch-work"><label class="batch-item"><input type="checkbox" data-batch="trivia2"><span>Internet trivia #2 <b>· Core</b></span></label><input type="time" data-batch-time="trivia2" aria-label="Trivia two post time"><textarea data-batch-note="trivia2" rows="2" placeholder="Topic or caption notes"></textarea></div>
-        <div class="batch-work"><label class="batch-item"><input type="checkbox" data-batch="trivia3"><span>Internet trivia #3 <small class="meta">· Optional</small></span></label><input type="time" data-batch-time="trivia3" aria-label="Trivia three post time"><textarea data-batch-note="trivia3" rows="2" placeholder="Optional topic or caption"></textarea></div>
-        <div class="batch-work"><label class="batch-item"><input type="checkbox" data-batch="promo"><span>Subscription promotion / meme <small class="meta">· Optional</small></span></label><input type="time" data-batch-time="promo" aria-label="Promotion post time"><textarea data-batch-note="promo" rows="2" placeholder="Offer, plan or meme idea"></textarea></div>
-      </div>
-      <div class="row" style="margin-top:12px;align-items:center;flex-wrap:wrap"><span class="meta" id="batchHint">Core missions: weather + 2 trivia posts.</span><button class="sec" type="button" onclick="resetBatchChecklist()">Reset this batch</button><button class="sec" type="button" onclick="generateBatchQuests()">Generate quests</button><button type="button" onclick="saveBatchPlan(true)">Save batch plan</button></div>
-    </section>
-
     <div class="overview-legacy-data" aria-hidden="true">
       <div class="sh-home"><div id="shGreeting"></div><div id="shDate"></div><b id="shQuestCount"></b><small id="shQuestHint"></small><b id="shDoneCount"></b><small id="shDoneHint"></small><b id="shOpenCount"></b><small id="shOpenHint"></small><b id="shProgressText"></b><div id="shProgressBar"><i id="shProgressFill"></i></div></div>
       <div class="card pcard hide" id="pcard"><div class="avframe" id="avframe"><div class="pframe hide" id="pframe"><img id="pimg" alt="Your uploaded portrait"></div><svg id="avBust" viewBox="0 0 400 420" aria-label="Hunter avatar"></svg></div><div class="pinfo"><div id="formNo"></div><div id="hname"></div><b id="rank"></b><span id="formName"></span><div id="lv"></div><div class="bar"><i id="xpbar"></i></div><div id="xptxt"></div><b id="streak"></b><span id="best"></span><b class="goldv">0</b></div><button id="pRemove"></button><button id="pUpload"></button><div id="pStatus"></div></div>
@@ -1581,6 +1651,22 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
         <div class="cc-legend"><span><i class="cc-dot complete"></i> Completed</span><span><i class="cc-dot scheduled"></i> Scheduled / prepared</span><span><i class="cc-dot pending"></i> Pending</span></div>
         <div class="cc-foot">Hover over a date to see its activities. Select a date to filter the register.</div>
       </aside>
+    </div>
+    <div class="task-planning-wrap">
+      <div class="task-planning-heading"><div><span>DAILY CONTENT WORKFLOW</span><h2>Batch planning</h2><p>Plan tomorrow's content without crowding your Overview.</p></div></div>
+      <section class="batch-planner" id="batchPlanner">
+      <div class="batch-head"><div><div class="batch-kicker">Daily planning reminder · 4:00 PM Philippine time</div><h2 style="margin:6px 0">Content Planning</h2><p class="meta" style="margin:0">Prepare and schedule the next day's content in one sitting.</p></div><div><div class="hn">Batch readiness</div><strong id="batchCount" style="font-size:26px">0 / 5</strong></div></div>
+      <div class="batch-date-row"><label class="meta" for="batchDate">Target posting date</label><input id="batchDate" type="date" aria-label="Target posting date"><button class="sec" type="button" onclick="setBatchTomorrow()">Tomorrow</button></div>
+      <div class="batch-progress"><i id="batchProgress" style="width:0%"></i></div>
+      <div class="batch-list batch-work-list" id="batchChecklist">
+        <div class="batch-work"><label class="batch-item"><input type="checkbox" data-batch="weather"><span>Weather update poster <b>· Core</b></span></label><input type="time" data-batch-time="weather" aria-label="Weather post time"><textarea data-batch-note="weather" rows="2" placeholder="Weather poster notes / source"></textarea></div>
+        <div class="batch-work"><label class="batch-item"><input type="checkbox" data-batch="trivia1"><span>Internet trivia #1 <b>· Core</b></span></label><input type="time" data-batch-time="trivia1" aria-label="Trivia one post time"><textarea data-batch-note="trivia1" rows="2" placeholder="Topic or caption notes"></textarea></div>
+        <div class="batch-work"><label class="batch-item"><input type="checkbox" data-batch="trivia2"><span>Internet trivia #2 <b>· Core</b></span></label><input type="time" data-batch-time="trivia2" aria-label="Trivia two post time"><textarea data-batch-note="trivia2" rows="2" placeholder="Topic or caption notes"></textarea></div>
+        <div class="batch-work"><label class="batch-item"><input type="checkbox" data-batch="trivia3"><span>Internet trivia #3 <small class="meta">· Optional</small></span></label><input type="time" data-batch-time="trivia3" aria-label="Trivia three post time"><textarea data-batch-note="trivia3" rows="2" placeholder="Optional topic or caption"></textarea></div>
+        <div class="batch-work"><label class="batch-item"><input type="checkbox" data-batch="promo"><span>Subscription promotion / meme <small class="meta">· Optional</small></span></label><input type="time" data-batch-time="promo" aria-label="Promotion post time"><textarea data-batch-note="promo" rows="2" placeholder="Offer, plan or meme idea"></textarea></div>
+      </div>
+      <div class="row" style="margin-top:12px;align-items:center;flex-wrap:wrap"><span class="meta" id="batchHint">Core missions: weather + 2 trivia posts.</span><button class="sec" type="button" onclick="resetBatchChecklist()">Reset this batch</button><button class="sec" type="button" onclick="generateBatchQuests()">Generate quests</button><button type="button" onclick="saveBatchPlan(true)">Save batch plan</button></div>
+    </section>
     </div>
   </section>
 
