@@ -1308,6 +1308,85 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
 <script id="ahba-sidebar-label-fix-script">
 (()=>{const fix=()=>{const nav=document.getElementById('tabs');if(!nav)return;nav.querySelectorAll('.tab').forEach(btn=>{const labels=btn.querySelectorAll('.lbl');if(labels.length){const first=labels[0];let value=(first.textContent||'').trim().replace(/\s+/g,' ');if(value.length>1&&value.length%2===0&&value.slice(0,value.length/2)===value.slice(value.length/2))value=value.slice(0,value.length/2);first.textContent=value;for(let i=1;i<labels.length;i++)labels[i].remove();}btn.querySelectorAll('::before,::after');});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix,{once:true});else fix();const nav=document.getElementById('tabs');if(nav)new MutationObserver(fix).observe(nav,{childList:true,subtree:true,characterData:true});})();
 </script>
+
+<style id="executive-report-v17">
+/* V17 — board-ready management briefing, generated from the selected saved records. */
+#v-reports .report-output{padding:clamp(16px,2.4vw,28px)!important}
+#v-reports .report-head{margin:4px 0 20px!important;align-items:end!important}
+#v-reports .report-head h1{font-size:clamp(28px,3vw,38px)!important;letter-spacing:-.045em!important;color:#183b2a!important}
+#v-reports .report-controls{background:#fff!important;border:1px solid #e1e9e3!important;box-shadow:0 4px 16px rgba(18,55,35,.045)!important}
+#v-reports .report-actions{gap:8px!important}
+#v-reports .report-actions button,#v-reports .report-export button{min-height:40px!important}
+#v-reports .er-report{display:grid;gap:14px;margin:4px 0 24px;color:#1d3025}
+#v-reports .er-hero{position:relative;display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden;padding:clamp(20px,3vw,32px);border:1px solid #dce9df;border-radius:19px;background:linear-gradient(115deg,#fff 0%,#f5faf6 62%,#eaf5ed 100%)}
+#v-reports .er-hero:after{content:"";position:absolute;width:250px;height:250px;right:-115px;top:-145px;border:1px solid #d4e7d9;border-radius:50%;box-shadow:0 0 0 22px rgba(38,119,72,.025),0 0 0 48px rgba(38,119,72,.02);pointer-events:none}
+#v-reports .er-kicker,#v-reports .er-panel-head>div>span,#v-reports .er-detail-heading>div>span{display:block;color:#24734d;font-size:10px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+#v-reports .er-hero h2{margin:10px 0 6px!important;color:#173d2a!important;font-size:clamp(25px,3vw,35px)!important;letter-spacing:-.04em!important}
+#v-reports .er-hero p{margin:0 0 6px;color:#536b5c;font-size:14px}
+#v-reports .er-hero p b{color:#183b2a}
+#v-reports .er-hero small{color:#77877c;font-size:11px}
+#v-reports .er-hero-mark{position:relative;z-index:1;flex:none;display:grid;gap:2px;justify-items:end;padding:15px 18px;border:1px solid #d8e8dc;border-radius:14px;background:rgba(255,255,255,.76);color:#236b48}
+#v-reports .er-hero-mark span,#v-reports .er-hero-mark small{font-size:9px;font-weight:800;letter-spacing:.13em}
+#v-reports .er-hero-mark b{font-size:25px;letter-spacing:.08em}
+#v-reports .er-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#v-reports .er-kpi{min-width:0;padding:15px;border:1px solid #e1e9e3;border-radius:14px;background:#fff;box-shadow:0 4px 15px rgba(18,55,35,.035)}
+#v-reports .er-kpi>span,#v-reports .er-kpi>small{display:block;color:#718078;font-size:11px;line-height:1.35}
+#v-reports .er-kpi>span{font-weight:750;min-height:30px}
+#v-reports .er-kpi strong{display:block;margin:8px 0 5px;color:#1b3828;font-size:clamp(24px,2.5vw,31px);line-height:1}
+#v-reports .er-kpi.published{border-top:3px solid #27865a}
+#v-reports .er-kpi.pipeline{border-top:3px solid #4b8ac7}
+#v-reports .er-kpi.pending{border-top:3px solid #d39a36}
+#v-reports .er-kpi.completed{border-top:3px solid #83958a}
+#v-reports .er-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#v-reports .er-panel{min-width:0;padding:18px;border:1px solid #e1e9e3;border-radius:15px;background:#fff;box-shadow:0 4px 15px rgba(18,55,35,.035)}
+#v-reports .er-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+#v-reports .er-panel-head h3{margin:4px 0 0!important;color:#1d3828!important;font-size:16px!important;letter-spacing:-.02em!important;text-transform:none!important}
+#v-reports .er-panel-head>b{color:#64766a;font-size:12px}
+#v-reports .er-bar-row{display:grid;grid-template-columns:minmax(95px,1.1fr) minmax(50px,2fr) 26px;align-items:center;gap:9px;margin:12px 0;color:#52665a;font-size:12px}
+#v-reports .er-bar-row>span{overflow-wrap:anywhere}
+#v-reports .er-bar-row>b{text-align:right;color:#213c2b;font-size:12px}
+#v-reports .er-track{height:9px;overflow:hidden;border-radius:99px;background:#edf2ee}
+#v-reports .er-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#176b4b,#82b99a)}
+#v-reports .er-footnote{margin:12px 0 0;color:#78877d;font-size:11px;line-height:1.5}
+#v-reports .er-status-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+#v-reports .er-status-item{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px;border:1px solid #e8eee9;border-radius:11px;background:#f9fbf9}
+#v-reports .er-status-item>div b,#v-reports .er-status-item>div small{display:block}
+#v-reports .er-status-item>div b{color:#1d3828;font-size:20px}
+#v-reports .er-status-item>div small{color:#718078;font-size:10px;line-height:1.25}
+#v-reports .er-status-item em{color:#7b8a80;font-size:10px;font-style:normal}
+#v-reports .er-status-dot{width:8px;height:8px;border-radius:50%;background:#9aa79f}
+#v-reports .er-status-dot.published{background:#21865a}#v-reports .er-status-dot.prepared{background:#4a8ec7}#v-reports .er-status-dot.scheduled{background:#b88a31}#v-reports .er-status-dot.pending{background:#d18b2e}#v-reports .er-status-dot.completed{background:#7d9184}
+#v-reports .er-notes ul{display:grid;gap:8px;margin:0;padding-left:19px;color:#435b4b;font-size:13px;line-height:1.5}
+#v-reports .er-notes li::marker{color:#268153}
+#v-reports .er-empty{margin:8px 0;color:#829087;font-size:12px}
+#v-reports .er-detail-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 10px;padding:0 2px}
+#v-reports .er-detail-heading h3{margin:4px 0 0!important;color:#1d3828!important;font-size:17px!important;text-transform:none!important;letter-spacing:-.02em!important}
+#v-reports .er-detail-heading>small{color:#78877d;font-size:11px}
+#v-reports #rep.presentation-only .er-detail-heading,#v-reports #rep.presentation-only .report-table-wrap{display:none!important}
+#v-reports .report-table-wrap{border-color:#e1e9e3!important;border-radius:12px!important}
+#v-reports .report-table{min-width:780px!important}
+#v-reports .report-table th{background:#f1f6f2!important;color:#506458!important}
+#v-reports .report-table td{color:#263b2d!important}
+#v-reports .report-table td b{color:#193d2a!important}
+@media(max-width:1100px){#v-reports .er-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#v-reports .er-status-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#v-reports .er-grid{grid-template-columns:1fr}#v-reports .er-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#v-reports .er-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#v-reports .er-hero{align-items:flex-start}#v-reports .er-hero-mark{display:none}}
+@media(max-width:420px){#v-reports .er-status-item{grid-template-columns:8px minmax(0,1fr)}#v-reports .er-status-item em{display:none}}
+@media print{
+ @page{size:A4 landscape;margin:12mm}
+ html,body{background:#fff!important;color:#17251e!important}
+ #v-reports .er-report{gap:8px!important;margin:0!important}
+ #v-reports .er-hero{padding:16px!important;border-radius:10px!important;break-inside:avoid}
+ #v-reports .er-hero-mark{display:grid!important}
+ #v-reports .er-kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important}
+ #v-reports .er-kpi,#v-reports .er-panel{padding:10px!important;box-shadow:none!important;break-inside:avoid}
+ #v-reports .er-kpi strong{font-size:22px!important}
+ #v-reports .er-grid{grid-template-columns:1fr 1fr!important;gap:8px!important}
+ #v-reports .er-status-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #v-reports .er-detail-heading{margin-top:14px!important}
+ #v-reports .report-table{min-width:0!important;font-size:8pt!important}
+ #v-reports .report-table th,#v-reports .report-table td{padding:5px!important}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -1511,7 +1590,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
       </div>
       <div class="row report-actions"><button onclick="report()">Generate report</button><button class="sec" onclick="setReportPeriod('month')">This month</button><button class="sec" onclick="setReportPeriod('week')">This week</button><button class="sec" onclick="setReportPeriod('day')">Today</button><button class="sec" onclick="resetReportFilters()">Reset</button></div>
     </div>
-    <div class="card report-output"><div class="row report-export"><div><h2 id="repHeading">Report preview</h2><p class="meta" id="repMeta">Select filters and generate a report.</p></div><div><button class="sec" onclick="exportCsv()">Export CSV</button><button onclick="exportPdf()">Print / Save PDF</button></div></div>
+    <div class="card report-output"><div class="row report-export"><div><h2 id="repHeading">Report preview</h2><p class="meta" id="repMeta">Select filters and generate a report.</p></div><div><button class="sec" id="reportViewBtn" onclick="toggleReportPresentation()">Presentation view</button><button class="sec" onclick="exportCsv()">Export CSV</button><button onclick="exportPdf()">Print / Save PDF</button></div></div>
       <div id="rep" style="margin-top:16px"><div class="report-empty">Your report preview will appear here.</div></div>
       <p class="meta report-note">Only records marked Published — confirmed count as published. Facebook reach and engagement are not fetched automatically.</p>
     </div>
@@ -2150,6 +2229,42 @@ function setReportPeriod(kind){
  $('repStart').value=fmt(a);$('repEnd').value=fmt(b);
 }
 function resetReportFilters(){ $('repType').value='summary';$('repCategory').value='all';$('repStatus').value='all';setReportPeriod('month');reportData=[];$('rep').innerHTML='<div class="report-empty">Filters reset. Generate a report to preview records.</div>';$('repHeading').textContent='Report preview';$('repMeta').textContent='Select filters and generate a report.'; }
+function toggleReportPresentation(){
+ const root=$('rep');if(!root)return;
+ const only=root.classList.toggle('presentation-only');
+ const btn=$('reportViewBtn');if(btn)btn.textContent=only?'Show detailed register':'Presentation view';
+}
+function executiveReportHtml(rows,a,b,type){
+ const count=k=>rows.filter(t=>t.status===k).length;
+ const total=rows.length,published=count('published'),prepared=count('prepared'),scheduled=count('scheduled'),pending=count('pending'),completed=count('completed');
+ const active=prepared+scheduled,open=pending+prepared+scheduled;
+ const fmt=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?new Date(y,m-1,d).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):String(s||'—');};
+ const pct=n=>total?Math.round(n/total*100):0;
+ const kpi=(label,value,sub,tone)=>'<article class="er-kpi '+tone+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+sub+'</small></article>';
+ const categories=Object.entries(CAT).map(([key,label])=>({label,count:rows.filter(t=>t.category===key).length})).filter(x=>x.count);
+ const categoryBars=categories.length?categories.sort((x,y)=>y.count-x.count).map(x=>'<div class="er-bar-row"><span>'+esc(x.label)+'</span><div class="er-track"><i style="width:'+pct(x.count)+'%"></i></div><b>'+x.count+'</b></div>').join(''):'<p class="er-empty">No category data in this period.</p>';
+ const platformCounts={facebook:0,instagram:0,tiktok:0,unassigned:0};
+ rows.forEach(t=>{const sm=socialMetaFromNotes(t.notes,t.fb_url);let any=false;(sm.platforms||[]).forEach(p=>{if(p in platformCounts){platformCounts[p]++;any=true;}});if(!any)platformCounts.unassigned++;});
+ const platformBars=[['Facebook',platformCounts.facebook],['Instagram',platformCounts.instagram],['TikTok',platformCounts.tiktok],['No platform recorded',platformCounts.unassigned]].filter(x=>x[1]).map(([label,n])=>'<div class="er-bar-row"><span>'+label+'</span><div class="er-track"><i style="width:'+pct(n)+'%"></i></div><b>'+n+'</b></div>').join('')||'<p class="er-empty">No platform data in this period.</p>';
+ const linkedPublished=rows.filter(t=>t.status==='published'&&Object.values(socialMetaFromNotes(t.notes,t.fb_url).links||{}).some(Boolean)).length;
+ const notes=[];
+ notes.push(published?published+' record(s) are marked Published — confirmed.':'No records are marked Published — confirmed in this reporting period.');
+ if(active)notes.push(active+' record(s) remain in the prepared or scheduled pipeline.');
+ if(pending)notes.push(pending+' record(s) remain Pending and may require preparation.');
+ if(completed)notes.push(completed+' activity record(s) are marked Completed and are counted separately from published posts.');
+ const noLink=published-linkedPublished;if(noLink)notes.push(noLink+' confirmed published record(s) have no social post URL attached.');
+ if(!total)notes.push('No saved records match the selected filters. Widen the date range or adjust the filters.');
+ const title=type==='published'?'Published content briefing':type==='tasks'?'Activity register briefing':'Content delivery briefing';
+ const status=[['Published — confirmed',published,'published'],['Prepared',prepared,'prepared'],['Scheduled',scheduled,'scheduled'],['Pending',pending,'pending'],['Completed',completed,'completed']];
+ return '<section class="er-report" aria-label="Executive content report">'+
+ '<header class="er-hero"><div><div class="er-kicker">MANAGEMENT BRIEF · SKY TRUFIBER BY AHBA DEVELOPMENT</div><h2>'+title+'</h2><p>Reporting period: <b>'+fmt(a)+' – '+fmt(b)+'</b></p><small>Generated '+new Date().toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'})+'</small></div><div class="er-hero-mark"><span>CONTENT</span><b>REPORT</b><small>INTERNAL MANAGEMENT VIEW</small></div></header>'+
+ '<div class="er-kpis">'+kpi('Total records',total,'Saved tracker records','neutral')+kpi('Published — confirmed',published,pct(published)+'% of records','published')+kpi('Prepared + scheduled',active,'In publishing pipeline','pipeline')+kpi('Pending',pending,'Awaiting preparation','pending')+kpi('Completed activities',completed,'Reported separately','completed')+'</div>'+
+ '<div class="er-grid"><section class="er-panel"><div class="er-panel-head"><div><span>CONTENT MIX</span><h3>By category</h3></div><b>'+categories.length+'</b></div>'+categoryBars+'</section>'+
+ '<section class="er-panel"><div class="er-panel-head"><div><span>DISTRIBUTION</span><h3>Platform coverage</h3></div><b>'+Object.values(platformCounts).slice(0,3).reduce((x,y)=>x+y,0)+'</b></div>'+platformBars+'<p class="er-footnote">One content record may be assigned to more than one platform.</p></section></div>'+
+ '<section class="er-panel er-status"><div class="er-panel-head"><div><span>WORKFLOW HEALTH</span><h3>Record status</h3></div><b>'+open+' open / in progress</b></div><div class="er-status-grid">'+status.map(([label,n,cls])=>'<div class="er-status-item"><span class="er-status-dot '+cls+'"></span><div><b>'+n+'</b><small>'+label+'</small></div><em>'+pct(n)+'%</em></div>').join('')+'</div></section>'+
+ '<section class="er-panel er-notes"><div class="er-panel-head"><div><span>MANAGEMENT NOTES</span><h3>What needs attention</h3></div></div><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="er-footnote">Published totals include only records marked “Published — confirmed”. Reach and engagement metrics are not included because they are not automatically connected to this tracker.</p></section>'+
+ '</section>';
+}
 async function report(){
  const a=$('repStart').value,b=$('repEnd').value;if(!a||!b){$('rep').innerHTML='<p class="err">Choose both dates.</p>';return;}if(a>b){$('rep').innerHTML='<p class="err">Start date must be on or before end date.</p>';return;}
  $('rep').innerHTML='<p class="meta">Generating…</p>';
@@ -2160,9 +2275,9 @@ async function report(){
  const rows=reportData,c=k=>rows.filter(t=>t.status===k).length,m=(n,l)=>'<div class="report-metric"><b>'+n+'</b><span>'+l+'</span></div>';
  $('repHeading').textContent=({summary:'Period accomplishment summary',published:'Published content report',tasks:'Task & activity register'})[type];
  $('repMeta').textContent=a+' to '+b+' · '+rows.length+' record(s) · '+(cat==='all'?'All categories':CAT[cat])+' · '+(st==='all'?'All statuses':STATUS[st]);
- const summary=type==='summary'?'<div class="report-metrics">'+m(rows.length,'Total records')+m(c('published'),'Published — confirmed')+m(c('prepared'),'Prepared')+m(c('scheduled'),'Scheduled')+m(c('pending'),'Pending')+m(c('completed'),'Completed')+'</div>':'';
+ const summary='';
  const body=rows.map(t=>{const sm=socialMetaFromNotes(t.notes,t.fb_url),links=sm.links;return '<tr><td>'+esc(t.task_date)+'</td><td>'+esc(t.scheduled_time?t.scheduled_time.slice(0,5):'—')+'</td><td>'+esc(CAT[t.category]||t.category||'—')+'</td><td><b>'+esc(t.title)+'</b>'+(sm.notes?'<small>'+esc(sm.notes)+'</small>':'')+'</td><td>'+esc(STATUS[t.status]||t.status)+'</td><td>'+esc(platformSummary(sm.platforms))+'</td><td>'+['facebook','instagram','tiktok'].map(p=>links[p]?'<a href="'+esc(links[p])+'" target="_blank" rel="noopener">'+PLATFORM_NAMES[p]+'</a>':'—').join(' · ')+'</td></tr>';}).join('');
- $('rep').innerHTML=summary+(rows.length?'<div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Time</th><th>Category</th><th>Title / accomplishment</th><th>Status</th><th>Platforms</th><th>Post links</th></tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="report-empty">No records match these filters. Try a wider date range.</div>');
+ $('rep').classList.remove('presentation-only');if($('reportViewBtn'))$('reportViewBtn').textContent='Presentation view';$('rep').innerHTML=executiveReportHtml(rows,a,b,type)+(rows.length?'<div class="er-detail-heading"><div><span>SUPPORTING DETAIL</span><h3>Detailed content register</h3></div><small>'+rows.length+' records · full audit trail</small></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Time</th><th>Category</th><th>Title / accomplishment</th><th>Status</th><th>Platforms</th><th>Post links</th></tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="report-empty">No detailed records match these filters. Try a wider date range.</div>');
 }
 function exportCsv(){
  if(!reportData.length){toast('Generate a report with matching records first.');return;}
