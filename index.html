@@ -1387,6 +1387,18 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
  #v-reports .report-table th,#v-reports .report-table td{padding:5px!important}
 }
 </style>
+<style>
+/* Overview cleanup: one command center, no duplicate legacy dashboard panels */
+#v-overview>#tip,#v-overview>#risk,#v-overview>.card:not(#pcard),#v-overview>.two{display:none!important}
+#v-overview #contentProgressCard{margin-top:14px;background:#f8fbf9;border:1px solid #dce9e0;box-shadow:none;color:#183b2b}
+#v-overview #contentProgressCard .sh-eyebrow{color:#287451}
+#v-overview #contentProgressCard .meta,#v-overview #contentProgressCard .content-progress-foot{color:#607469}
+#v-overview #contentProgressCard .content-progress-summary>div{background:#fff;border-color:#e1ebe4}
+#v-overview #contentProgressCard .content-progress-summary span{color:#65776c}
+#v-overview #contentProgressCard .content-progress-summary b{color:#183b2b}
+#v-overview #contentProgressCard .content-stage{background:#fff;border-color:#e1ebe4}
+@media(max-width:760px){#v-overview #contentProgressCard .content-progress-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -1443,7 +1455,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
     <button class="go" onclick="showView('hunter'); setSub('custom')">Customize avatar</button>
   </div>
   <section class="ops-cockpit" id="opsCockpit">
-      <div class="ops-head"><div><div class="sh-eyebrow">CONTENT OPERATIONS · COMMAND CENTER</div><h2>Operations overview</h2><p class="meta">Your publishing pipeline at a glance. Focus on what needs action next.</p></div><button class="sec" onclick="showView('reports')">Open reports →</button></div>
+      <div class="ops-head"><div><div class="sh-eyebrow">CONTENT OPERATIONS · COMMAND CENTER</div><h2>Content lifecycle</h2><p class="meta">One view of prepared, scheduled and confirmed published content, plus items needing attention.</p></div><button class="sec" onclick="showView('reports')">Open reports →</button></div>
       <div class="ops-kpis">
         <div class="ops-kpi"><span>In pipeline</span><b id="opsPipeline">—</b><small>Prepared + scheduled</small></div>
         <div class="ops-kpi"><span>Published</span><b id="opsPublished">—</b><small>Confirmed posts</small></div>
@@ -1454,7 +1466,6 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
         <div class="card"><h3>Publishing pipeline</h3><div id="opsPipelineBars" class="ops-bars"><p class="meta">Loading workflow data…</p></div></div>
         <div class="card"><h3>Needs your attention</h3><div id="opsAlerts" class="ops-alerts"><p class="meta">Loading priorities…</p></div></div>
       </div>
-    </section>
     <section class="content-progress-card" id="contentProgressCard" aria-label="Content progress tracker">
       <div class="content-progress-head"><div><div class="sh-eyebrow">CONTENT LIFECYCLE · LIVE TRACKING</div><h2>Content progress tracker</h2><p class="meta">Follow every content item from preparation to confirmed publication.</p></div><button class="sec" type="button" onclick="showView('quests')">Open content register →</button></div>
       <div class="content-progress-summary"><div><span>Tracked content</span><b id="ctTotal">—</b></div><div><span>Published · confirmed</span><b id="ctPublished">—</b></div><div><span>Still in progress</span><b id="ctActive">—</b></div><div><span>Publication progress</span><b id="ctRate">—</b></div></div>
@@ -1462,6 +1473,8 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
       <div class="content-stage-grid" id="contentStageGrid"><p class="meta">Loading content stages…</p></div>
       <p class="content-progress-foot" id="ctFootnote">Only records marked Published — confirmed count as published. Prepared and scheduled items remain in the pipeline.</p>
     </section>
+    </section>
+    
     <section class="batch-planner" id="batchPlanner">
       <div class="batch-head"><div><div class="batch-kicker">Daily planning reminder · 4:00 PM Philippine time</div><h2 style="margin:6px 0">Content Planning</h2><p class="meta" style="margin:0">Prepare and schedule the next day's content in one sitting.</p></div><div><div class="hn">Batch readiness</div><strong id="batchCount" style="font-size:26px">0 / 5</strong></div></div>
       <div class="batch-date-row"><label class="meta" for="batchDate">Target posting date</label><input id="batchDate" type="date" aria-label="Target posting date"><button class="sec" type="button" onclick="setBatchTomorrow()">Tomorrow</button></div>
