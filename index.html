@@ -2946,17 +2946,17 @@ function showDraftPreview(index){
   if (!drafts.length) return;
   activeDraftPreview = Math.max(0, Math.min(index, drafts.length-1));
   const d = drafts[activeDraftPreview], panel = $('pv');
-  $('pvTitle').textContent = 'Original screenshot · detected post ' + (activeDraftPreview+1) + ' of ' + drafts.length;
-  const source=d.sourceThumb||d.thumb;
-  panel.innerHTML = source
-    ? `<div class="draft-preview-meta"><span class="badge">${esc(d.title || 'Untitled post')}</span><span class="meta">${esc(d.date || 'Date not detected')}${d.time ? ' · '+esc(fmt12(d.time)) : ''}</span></div><div class="draft-preview-nav"><button type="button" class="sec" onclick="showDraftPreview(activeDraftPreview-1)" ${activeDraftPreview===0?'disabled':''}>← Previous detected post</button><span class="meta">Post ${activeDraftPreview+1} / ${drafts.length}</span><button type="button" class="sec" onclick="showDraftPreview(activeDraftPreview+1)" ${activeDraftPreview===drafts.length-1?'disabled':''}>Next detected post →</button></div><img class="draft-image-preview" src="${esc(source)}" alt="Original uploaded screenshot" onclick="zoomImg(this.src)">${d.notes ? `<details><summary>Read extracted text</summary><div class="draft-preview-copy">${esc(d.notes.replace(/^From screenshot:\\s*/,''))}</div></details>` : '<p class="meta">Original uploaded screenshot. No separate OCR text was detected for this post.</p>'}`
-    : '<div class="draft-preview-empty">No image is attached to this detected item.</div>';
+  $('pvTitle').textContent = 'Detected post crop · ' + (activeDraftPreview+1) + ' of ' + drafts.length;
+  const cropImage=d.thumb||d.sourceThumb;
+  panel.innerHTML = cropImage
+    ? `<div class="draft-preview-meta"><span class="badge">${esc(d.title || 'Untitled post')}</span><span class="meta">${esc(d.date || 'Date not detected')}${d.time ? ' · '+esc(fmt12(d.time)) : ''}</span></div><div class="draft-preview-nav"><button type="button" class="sec" onclick="showDraftPreview(activeDraftPreview-1)" ${activeDraftPreview===0?'disabled':''}>← Previous detected post</button><span class="meta">Post ${activeDraftPreview+1} / ${drafts.length}</span><button type="button" class="sec" onclick="showDraftPreview(activeDraftPreview+1)">Next detected post →</button></div><img class="draft-image-preview" src="${esc(cropImage)}" alt="Cropped Meta row for detected post ${activeDraftPreview+1}" onclick="zoomImg(this.src)"><div class="meta">This is the individual detected row crop. The original full screenshot remains attached as evidence.</div>${d.notes ? `<details><summary>Read extracted text</summary><div class="draft-preview-copy">${esc(d.notes.replace(/^From screenshot:\\s*/,''))}</div></details>` : ''}`
+    : '<div class="draft-preview-empty">No crop was generated for this detected item.</div>';
 }
 function renderDrafts(){
   $('draftCard').classList.toggle('hide', !drafts.length);
   $('drafts').innerHTML = drafts.map((d, i) => `<article class="draft">
     <label class="draft-select"><input type="checkbox" data-i="${i}" data-k="on" ${d.on ? 'checked' : ''} aria-label="Include post ${i+1}"></label>
-    <div class="draft-thumbbox draft-indexbox"><span class="draft-thumb-label">POST ${String(i+1).padStart(2,'0')}</span><button type="button" class="sec draft-open ${i===activeDraftPreview?'on':''}" data-preview="${i}">View original screenshot</button></div>
+    <div class="draft-thumbbox draft-indexbox">${d.thumb ? `<img class="draft-thumb" src="${esc(d.thumb)}" alt="Detected row crop for post ${i+1}" loading="lazy">` : '<div class="draft-thumb-empty">No crop</div>'}<span class="draft-thumb-label">POST ${String(i+1).padStart(2,'0')}</span><button type="button" class="sec draft-open ${i===activeDraftPreview?'on':''}" data-preview="${i}">View cropped post</button></div>
     <div class="f">
       <div class="meta">OCR title: <strong>${esc(d.ocrTitle||d.title||"No clear title detected")}</strong></div>
       <div class="draft-actions"><strong>Post ${i+1}</strong><span class="meta">${d.date ? esc(d.date) : 'Date not detected'}${d.time ? ' · '+esc(fmt12(d.time)) : ''}</span></div>
