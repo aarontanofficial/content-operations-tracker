@@ -2714,7 +2714,7 @@ function parseBusinessSuiteRows(words,img){
   }
   // Fallback to OCR time anchors only if the screenshot has no detectable table rules.
   if(!bands.length){
-    const anchors=tokens.filter(w=>/^\\d{1,2}[:.]\\d{2}(?:[AaPp](?:\\.?[Mm]?)?)?$/i.test(w.txt.replace(/^[^\\d]+|[^\\w]+$/g,''))).sort((a,b)=>a.cy-b.cy);
+    const anchors=tokens.filter(w=>/^\d{1,2}[:.]\d{2}(?:[AaPp](?:\.?[Mm]?)?)?$/i.test(w.txt.replace(/^[^\d]+|[^\w]+$/g,''))).sort((a,b)=>a.cy-b.cy);
     anchors.forEach(w=>{if(!bands.some(b=>Math.abs((b.top+b.bottom)/2-w.cy)<Math.max(10,H*.014)))bands.push({top:Math.max(0,w.cy-H*.055),bottom:Math.min(H,w.cy+H*.055)});});
   }
   bands.sort((a,b)=>a.top-b.top);
@@ -2722,16 +2722,16 @@ function parseBusinessSuiteRows(words,img){
   bands.forEach((band,index)=>{
     const rowTokens=tokens.filter(w=>w.cy>=band.top&&w.cy<band.bottom);
     if(!rowTokens.length)return;
-    const timeToken=rowTokens.find(w=>/^\\d{1,2}[:.]\\d{2}(?:[AaPp](?:\\.?[Mm]?)?)?[,;.]?$/i.test(w.txt.replace(/^[^\\d]+|[^\\w]+$/g,'')));
+    const timeToken=rowTokens.find(w=>/^\d{1,2}[:.]\d{2}(?:[AaPp](?:\.?[Mm]?)?)?[,;.]?$/i.test(w.txt.replace(/^[^\d]+|[^\w]+$/g,'')));
     let time=timeToken?timeOf(timeToken.txt.replace(/[,;.]$/,'')):'';
-    if(!time&&timeToken){const m=timeToken.txt.match(/^(\\d{1,2})[:.](\\d{2})([AaPp])?/);if(m){let h=+m[1];if(m[3]){if(/p/i.test(m[3])&&h<12)h+=12;if(/a/i.test(m[3])&&h===12)h=0;}else if(h>=1&&h<=7)h+=12;time=String(h).padStart(2,'0')+':'+m[2];}}
+    if(!time&&timeToken){const m=timeToken.txt.match(/^(\d{1,2})[:.](\d{2})([AaPp])?/);if(m){let h=+m[1];if(m[3]){if(/p/i.test(m[3])&&h<12)h+=12;if(/a/i.test(m[3])&&h===12)h=0;}else if(h>=1&&h<=7)h+=12;time=String(h).padStart(2,'0')+':'+m[2];}}
     const line=rowTokens.map(w=>w.txt).join(' ');
     const titleTokens=rowTokens.filter(w=>w.bbox.x0>=35&&w.bbox.x0<Math.min(430,W*.34)&&
       !/^(Boost|Photo|Video|Reel|Story|Post|AM|PM)$/i.test(w.txt)&&
-      !/^\\d{1,2}[:.]\\d{2}(?:[AaPp](?:\\.?[Mm]?)?)?[,;.]?$/i.test(w.txt));
-    let title=cleanTitle(titleTokens.map(w=>w.txt).join(' ')).replace(/\\s+/g,' ').trim().replace(/\\s*(\\.{3,}|…)+\\s*$/,'…');
-    const dateMatch=line.match(/\\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?\\.?[\\s,.-]*([A-Za-z]{3,9})[\\s,.-]*(\\d{1,2})\\b/i);
-    const monthDayMatch=line.match(/\\b([A-Za-z]{3,9})\\s+(\\d{1,2})\\b/i);
+      !/^\d{1,2}[:.]\d{2}(?:[AaPp](?:\.?[Mm]?)?)?[,;.]?$/i.test(w.txt));
+    let title=cleanTitle(titleTokens.map(w=>w.txt).join(' ')).replace(/\s+/g,' ').trim().replace(/\s*(\.{3,}|…)+\s*$/,'…');
+    const dateMatch=line.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?\.?[\s,.-]*([A-Za-z]{3,9})[\s,.-]*(\d{1,2})\b/i);
+    const monthDayMatch=line.match(/\b([A-Za-z]{3,9})\s+(\d{1,2})\b/i);
     const month=MON[((dateMatch?dateMatch[2]:monthDayMatch?.[1])||'').slice(0,3).toLowerCase()];
     const day=+(dateMatch?dateMatch[3]:monthDayMatch?.[2]);
     const date=(dateMatch?wdDate(dateMatch[1],day):null)||(month&&day?ymd(null,month,day):null)||$('day').value||today();
