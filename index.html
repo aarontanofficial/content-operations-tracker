@@ -2943,17 +2943,33 @@ function importTargetOptions(d,query=''){
   return '<option value="">Choose existing content…</option><option value="__new" '+(d.matchId==='__new'?'selected':'')+'>Create new content (only if not already tracked)</option>'+rows.map(r=>'<option value="'+esc(r.id)+'" '+(String(r.id)===d.matchId?'selected':'')+'>'+esc(r.title+' · '+r.task_date+' · '+(STATUS[r.status]||r.status)+(preferred.has(String(r.id))?' · possible match':''))+'</option>').join('');
 }
 async function readShots(list){
-  const files = [...(list || [])].filter(f => f.type.startsWith('image/')), st = $('shotMsg'); if (!files.length) return;
-  if (!window.Tesseract) { st.textContent = 'The text reader did not load. Check your connection and reload the page.'; return; }
-  let added = 0;
-  for (let i = 0; i < files.length; i++) {
-    const tag = `Reading image ${i + 1} of ${files.length}`; st.textContent = tag + '… (the first one takes longer)';
-    try { const ds = await readOne(files[i], p => st.textContent = `${tag}… ${p}%`); const unique=mergeImportedDrafts(ds); drafts.push(...unique); added += unique.length; } catch (e) { st.textContent = 'Could not read an image: ' + e.message; }
+  const files=[...(list||[])].filter(f=>f.type&&f.type.startsWith('image/')),st=$('shotMsg');
+  if(!files.length)return;
+  if(!window.Tesseract){st.textContent='The text reader did not load. Check your connection and reload the page.';return;}
+  let added=0;const failures=[];
+  for(let i=0;i<files.length;i++){
+    const tag=`Reading image ${i+1} of ${files.length}`;
+    st.textContent=tag+'… (the first one takes longer)';
+    try{
+      const ds=await readOne(files[i],p=>st.textContent=`${tag}… ${p}%`);
+      if(!Array.isArray(ds)||!ds.length)throw new Error('The image reader returned no rows. The screenshot could not be segmented.');
+      // Keep every detected Meta table row as its own placement. Do not merge
+      // Facebook and Instagram rows: each platform row is a separate placement.
+      drafts.push(...ds);
+      added+=ds.length;
+    }catch(e){
+      failures.push(files[i].name+': '+(e&&e.message?e.message:String(e)));
+    }
   }
-  if (added) st.textContent = `Found ${added} content draft(s). Checking for duplicates…`;
+  if(!added){
+    st.textContent='Screenshot reading failed. No placements were added. '+(failures.join(' | ')||'No rows were returned by the image reader.');
+    renderDrafts();
+    return;
+  }
   await markDuplicateDrafts();
-  drafts.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))); renderDrafts();
-  
+  drafts.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  renderDrafts();
+  st.textContent=added+' placement row(s) detected'+(failures.length?'; '+failures.length+' image(s) failed':'')+'. '+drafts.length+' total placement(s) ready for review.';
 }
 const opts = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${v}</option>`).join('');
 function showDraftPreview(index){
