@@ -433,6 +433,10 @@ label{display:block;font-size:12px;font-weight:700;color:#9aabba;margin:8px 0 3p
 @media(max-width:760px){.report-grid{grid-template-columns:1fr 1fr}.report-export{display:block}.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.form-heading{display:block}}
 @media(max-width:440px){.report-grid{grid-template-columns:1fr}}
 @media print{body{background:#fff!important;color:#111!important}body *{visibility:hidden!important}#v-reports,#v-reports *{visibility:visible!important}#v-reports{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;padding:0!important}#v-reports .report-controls,#v-reports .report-export button,.report-note{display:none!important}#v-reports .card{background:#fff!important;color:#111!important;border:0!important;box-shadow:none!important}#repHeading,#repMeta{color:#111!important}.report-metric{background:#f4f6f8!important;border:1px solid #ddd!important}.report-metric b,.report-metric span,.report-table td,.report-table th{color:#111!important}.report-table th{background:#eee!important}.report-table-wrap{overflow:visible!important}.report-table{min-width:0!important;font-size:9pt!important}.report-table th,.report-table td{padding:6px!important}a{color:#111!important;text-decoration:none!important}}
+/* Screenshot intake: one original screenshot preview, no duplicate crop thumbnails. */
+#v-add .draft-indexbox{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;min-width:108px;padding:10px;border:1px solid var(--glassb);border-radius:10px;background:var(--glass2)}
+#v-add .draft-indexbox .draft-thumb-label{position:static}
+#v-add .draft-image-preview{max-height:58vh!important;object-fit:contain!important}
 /* Add workspace polish */
 .add-entry-card{padding:22px!important}
 .add-step{display:flex;align-items:center;gap:12px;margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--glassb)}
@@ -2926,20 +2930,17 @@ function showDraftPreview(index){
   if (!drafts.length) return;
   activeDraftPreview = Math.max(0, Math.min(index, drafts.length-1));
   const d = drafts[activeDraftPreview], panel = $('pv');
-  $('pvTitle').textContent = 'Attachment preview · ' + (activeDraftPreview+1) + ' of ' + drafts.length;
-  panel.innerHTML = d.thumb
-    ? `<div class="draft-preview-meta"><span class="badge">${esc(d.title || 'Untitled post')}</span><span class="meta">${esc(d.date || 'Date not detected')}${d.time ? ' · '+esc(fmt12(d.time)) : ''}</span></div><div class="draft-preview-nav"><button type="button" class="sec" onclick="showDraftPreview(activeDraftPreview-1)" ${activeDraftPreview===0?'disabled':''}>← Previous</button><span class="meta">Image ${activeDraftPreview+1} / ${drafts.length}</span><button type="button" class="sec" onclick="showDraftPreview(activeDraftPreview+1)" ${activeDraftPreview===drafts.length-1?'disabled':''}>Next →</button></div><div class="draft-preview-strip" aria-label="All detected attachments">${drafts.map((x,i)=>`<button type="button" class="${i===activeDraftPreview?'on':''}" onclick="showDraftPreview(${i})" title="Open post ${i+1}"><img src="${esc(x.thumb || x.sourceThumb || '')}" alt=""><span>Post ${i+1}</span></button>`).join('')}</div><img class="draft-image-preview" src="${esc(d.thumb)}" alt="Selected post image" onclick="zoomImg(this.src)"><div class="draft-preview-nav"><button type="button" class="sec" onclick="this.closest('#pv').querySelector('img').src='${esc(d.sourceThumb || d.thumb)}'">View original screenshot</button><button type="button" class="sec" onclick="this.closest('#pv').querySelector('img').src='${esc(d.thumb)}'">View detected crop</button></div>${d.notes ? `<details open><summary>Detected text · read content</summary><div class="draft-preview-copy">${esc(d.notes.replace(/^From screenshot:\\s*/,''))}</div></details>` : '<p class="meta">Image preview. No separate OCR text was detected for this post.</p>'}`
+  $('pvTitle').textContent = 'Original screenshot · detected post ' + (activeDraftPreview+1) + ' of ' + drafts.length;
+  const source=d.sourceThumb||d.thumb;
+  panel.innerHTML = source
+    ? `<div class="draft-preview-meta"><span class="badge">${esc(d.title || 'Untitled post')}</span><span class="meta">${esc(d.date || 'Date not detected')}${d.time ? ' · '+esc(fmt12(d.time)) : ''}</span></div><div class="draft-preview-nav"><button type="button" class="sec" onclick="showDraftPreview(activeDraftPreview-1)" ${activeDraftPreview===0?'disabled':''}>← Previous detected post</button><span class="meta">Post ${activeDraftPreview+1} / ${drafts.length}</span><button type="button" class="sec" onclick="showDraftPreview(activeDraftPreview+1)" ${activeDraftPreview===drafts.length-1?'disabled':''}>Next detected post →</button></div><img class="draft-image-preview" src="${esc(source)}" alt="Original uploaded screenshot" onclick="zoomImg(this.src)">${d.notes ? `<details><summary>Read extracted text</summary><div class="draft-preview-copy">${esc(d.notes.replace(/^From screenshot:\\s*/,''))}</div></details>` : '<p class="meta">Original uploaded screenshot. No separate OCR text was detected for this post.</p>'}`
     : '<div class="draft-preview-empty">No image is attached to this detected item.</div>';
 }
 function renderDrafts(){
   $('draftCard').classList.toggle('hide', !drafts.length);
   $('drafts').innerHTML = drafts.map((d, i) => `<article class="draft">
     <label class="draft-select"><input type="checkbox" data-i="${i}" data-k="on" ${d.on ? 'checked' : ''} aria-label="Include post ${i+1}"></label>
-    <div class="draft-thumbbox">
-      ${d.thumb ? `<img class="draft-thumb" src="${esc(d.thumb)}" alt="Screenshot crop for post ${i+1}" onclick="zoomImg(this.src)" loading="lazy">` : '<div class="draft-thumb-empty">No preview</div>'}
-      <button type="button" class="sec draft-open ${i===activeDraftPreview?'on':''}" data-preview="${i}">Enlarge preview</button>
-      <span class="draft-thumb-label">POST ${String(i+1).padStart(2,'0')}</span>
-    </div>
+    <div class="draft-thumbbox draft-indexbox"><span class="draft-thumb-label">POST ${String(i+1).padStart(2,'0')}</span><button type="button" class="sec draft-open ${i===activeDraftPreview?'on':''}" data-preview="${i}">View original screenshot</button></div>
     <div class="f">
       <div class="meta">OCR title: <strong>${esc(d.ocrTitle||d.title||"No clear title detected")}</strong></div>
       <div class="draft-actions"><strong>Post ${i+1}</strong><span class="meta">${d.date ? esc(d.date) : 'Date not detected'}${d.time ? ' · '+esc(fmt12(d.time)) : ''}</span></div>
