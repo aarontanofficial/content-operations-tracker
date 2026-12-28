@@ -1705,7 +1705,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
         <div class="card">
           <h2>Quick add from screenshots</h2>
           <div class="drop" id="drop">
-            <div>Upload a Meta Business Suite scheduling or publication screenshot. Match each screenshot to its existing content record; the original title stays unchanged. Verify the date, platform and status before saving.</div>
+            <div>Upload one Meta Business Suite screenshot. We’ll group Facebook and Instagram rows for the same creative into one content item, keep the original screenshot as evidence, and let you review the title, date and platforms before saving.</div>
             <div class="row" style="margin-top:8px;justify-content:center"><button class="sec" onclick="document.getElementById('shotFile').click()">Attach images</button></div>
             <input id="shotFile" type="file" accept="image/*" multiple class="hide" onchange="readShots(this.files); this.value=''">
             <img id="shotImg" class="hide" alt="">
@@ -2753,11 +2753,31 @@ function parseBusinessSuiteRows(words,img){
       sourceThumb:crop(img,0,0,W,H,2200)};
   });
 }
+function mergeMetaCrossposts(rows){
+  const out=[];
+  const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\\s+/).filter(w=>w.length>2);
+  const similarity=(a,b)=>{
+    const A=new Set(norm(a)),B=new Set(norm(b));
+    if(!A.size||!B.size)return 0;
+    let hit=0;for(const w of A)if(B.has(w))hit++;
+    return hit/Math.min(A.size,B.size);
+  };
+  for(const row of rows){
+    const match=out.find(x=>x.date===row.date&&x.time===row.time&&similarity(x.title,row.title)>=.55);
+    if(!match){out.push({...row,platforms:[...new Set(row.platforms||[])]});continue;}
+    match.platforms=[...new Set([...(match.platforms||[]),...(row.platforms||[])])];
+    if(String(row.title||'').length>String(match.title||'').length)match.title=row.title;
+    match.ocrTitle=match.title;
+    match.sourceThumb=match.sourceThumb||row.sourceThumb;
+    match.notes='Facebook and Instagram entries combined as one cross-post from the same scheduled creative.';
+  }
+  return out;
+}
 async function readOne(file, prog){
   const img = await loadImg(file), W = img.naturalWidth, H = img.naturalHeight, sc = W < 700 ? 3 : W < 1800 ? 2 : 1.5;
   const c = document.createElement('canvas'); c.width = W * sc; c.height = H * sc; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
   const r = await Tesseract.recognize(c, 'eng', {logger: m => { if (m.status === 'recognizing text') prog(Math.round(m.progress * 100)); }});
-  const text = r.data.text || '', words = (r.data.words || []).map(w=>({...w,bbox:{x0:w.bbox.x0/sc,y0:w.bbox.y0/sc,x1:w.bbox.x1/sc,y1:w.bbox.y1/sc}})), listRows = parseBusinessSuiteRows(words,img); if(listRows.length) return listRows; const mk = findMarkers(words), base = {on:true, status:'scheduled', cat:'posting', platforms:[]};
+  const text = r.data.text || '', words = (r.data.words || []).map(w=>({...w,bbox:{x0:w.bbox.x0/sc,y0:w.bbox.y0/sc,x1:w.bbox.x1/sc,y1:w.bbox.y1/sc}})), listRows = parseBusinessSuiteRows(words,img); if(listRows.length) return mergeMetaCrossposts(listRows); const mk = findMarkers(words), base = {on:true, status:'scheduled', cat:'posting', platforms:[]};
   const headers = findDayHeaders(words, sc);
   const dm = text.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?\s*(\d{1,2})\b/i), day = (dm && wdDate(dm[1], +dm[2])) || $('day').value || today();
   if (mk.length >= 2) { // one image crop per detected calendar post
