@@ -2853,32 +2853,46 @@ function matchScore(d,row){
   if(pid&&(String(row.post_id||'')===pid||Object.values(sm.tracking?.channels||{}).some(c=>c.postId===pid)))return 100;
   const urls=[d.url,d.igUrl,d.ttUrl].filter(Boolean);
   if(urls.some(u=>Object.values(sm.links||{}).includes(u)))return 100;
-  const x=normalizeImportedTitle(d.ocrTitle??d.title);
-  if(x.length<8)return 0;
-  return Math.max(0,...recordTitles(row).map(y=>x===y?90:(Math.min(x.length,y.length)>=14&&(x.includes(y)||y.startsWith(x)))?65:0));
+  const raw=normalizeImportedTitle(d.ocrTitle??d.title);
+  if(raw.length<6)return 0;
+  const tokens=v=>new Set(String(v||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\\s+/).filter(w=>w.length>2&&!['sky','trufiber','ahba','development','facebook','instagram','reel','photo','post','thu','dec'].includes(w)));
+  const A=tokens(raw);if(!A.size)return 0;
+  return Math.max(0,...recordTitles(row).map(alias=>{
+    const B=tokens(alias);if(!B.size)return 0;
+    let hit=0;for(const w of A)if(B.has(w))hit++;
+    const containment=hit/Math.min(A.size,B.size),dice=2*hit/(A.size+B.size);
+    const prefix=String(alias).startsWith(raw)||raw.startsWith(String(alias));
+    return prefix&&Math.min(raw.length,String(alias).length)>=8?Math.max(82,containment*100):Math.max(containment*88,dice*100);
+  }));
 }
 function classifyDraft(d,rows){
-  const ranked=rows.map(r=>({r,score:matchScore(d,r)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
-  const best=ranked[0];
-  return {matchId:best&&best.score>=90&&(!ranked[1]||ranked[1].score<best.score)?String(best.r.id):'',suggestions:ranked.map(x=>String(x.r.id))};
+  const ranked=rows.map(r=>({r,score:matchScore(d,r)})).filter(x=>x.score>=52).sort((a,b)=>b.score-a.score);
+  const best=ranked[0],runner=ranked[1];
+  const confident=best&&best.score>=68&&(!runner||best.score-runner.score>=10);
+  return {matchId:confident?String(best.r.id):'',suggestions:ranked.map(x=>String(x.r.id)),bestId:best?String(best.r.id):'',bestScore:best?.score||0,ambiguous:!!best&&!confident};
 }
 async function markDuplicateDrafts(){
   const msg=$('shotMsg');
   try{
     importRecords=await getImportRecords();
+    let matched=0,review=0;
     for(const d of drafts){
       if(d.reviewInitialized)continue;
-      d.ocrTitle=d.title; d.reviewInitialized=true;d.verified=false;d.on=false;
+      d.ocrTitle=d.title;d.reviewInitialized=true;d.verified=false;d.on=false;
       const match=classifyDraft(d,importRecords);
-      d.matchId=match.matchId || (String(d.ocrTitle||'').trim() ? '__new' : '');
-      d.suggestions=match.suggestions;
-      if(match.matchId){const r=importRecords.find(x=>String(x.id)===match.matchId);d.title=r.title;d.cat=r.category;d.on=true;}
-      else d.title=String(d.ocrTitle||'').trim();
+      d.suggestions=match.suggestions;d.matchScore=match.bestScore;
+      d.matchId=match.matchId||'';
+      if(match.matchId){
+        const r=importRecords.find(x=>String(x.id)===match.matchId);
+        d.title=r.title;d.cat=r.category;d.on=true;d.autoMatched=true;matched++;
+      }else{
+        d.title=String(d.ocrTitle||'').trim();d.autoMatched=false;review++;
+        if(match.bestId)d.suggestedMatchId=match.bestId;
+      }
     }
-    msg.textContent=drafts.length+' detected item(s). Confirm the existing record, platform, date and status. Unmatched items require review.';
-  }catch(e){importRecords=[];for(const d of drafts){d.on=false;d.verified=false;}msg.textContent='Could not load existing records: '+e.message+'. Do not save until the records can be checked.';}
+    msg.textContent=drafts.length+' detected placements · '+matched+' automatically matched to existing content · '+review+' need review.';
+  }catch(e){importRecords=[];for(const d of drafts){d.on=false;d.verified=false;}msg.textContent='Could not load existing records: '+e.message+'. Do not save until records can be checked.';}
 }
-function mergeImportedDrafts(incoming){return (incoming||[]).map((d,i)=>({...d,key:d.key||('import-'+Date.now()+'-'+i)}));}
 function importedTracking(row){
   const sm=socialMetaFromNotes(row.notes,row.fb_url),t=sm.tracking||{};
   const channels={...(t.channels||{})};
