@@ -3015,7 +3015,7 @@ async function saveDrafts(){
   if(!sel.length){msg.textContent='Nothing is selected to save. Select the placements you want to reconcile.';return;}
   for(const d of sel){
     if(!d.matchId||!d.title.trim()||!d.date||!d.platforms?.length||!['scheduled','published'].includes(d.status)){
-      msg.textContent='Each selected item needs a matched record or new actual title, date, platform, verified status and confirmation.';return;
+      msg.textContent='Each selected item needs matched content, a title, date, platform and a scheduled or published status.';return;
     }
     if(d.status==='published'&&(d.date>today()||(!d.sourceThumb&&!d.thumb&&!d.url&&!d.igUrl&&!d.ttUrl))){msg.textContent='Published requires past or current publication evidence, not a future schedule.';return;}
     if([d.url,d.igUrl,d.ttUrl].some(u=>u&&!/^https?:\/\//i.test(u))){msg.textContent='Post URLs must begin with https:// or http://.';return;}
