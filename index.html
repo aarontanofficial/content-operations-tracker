@@ -2850,8 +2850,10 @@ async function markDuplicateDrafts(){
       if(d.reviewInitialized)continue;
       d.ocrTitle=d.title; d.reviewInitialized=true;d.verified=false;d.on=false;
       const match=classifyDraft(d,importRecords);
-      d.matchId=match.matchId;d.suggestions=match.suggestions;
-      if(d.matchId){const r=importRecords.find(x=>String(x.id)===d.matchId);d.title=r.title;d.cat=r.category;d.on=true;}
+      d.matchId=match.matchId || (String(d.ocrTitle||'').trim() ? '__new' : '');
+      d.suggestions=match.suggestions;
+      if(match.matchId){const r=importRecords.find(x=>String(x.id)===match.matchId);d.title=r.title;d.cat=r.category;d.on=true;}
+      else d.title=String(d.ocrTitle||'').trim();
     }
     msg.textContent=drafts.length+' detected item(s). Confirm the existing record, platform, date and status. Unmatched items require review.';
   }catch(e){importRecords=[];for(const d of drafts){d.on=false;d.verified=false;}msg.textContent='Could not load existing records: '+e.message+'. Do not save until the records can be checked.';}
@@ -2939,9 +2941,9 @@ function renderDrafts(){
       <span class="draft-thumb-label">POST ${String(i+1).padStart(2,'0')}</span>
     </div>
     <div class="f">
-      <div class="meta">Detected text: ${esc(d.ocrTitle||d.title||"Unreadable")}</div>
+      <div class="meta">OCR title: <strong>${esc(d.ocrTitle||d.title||"No clear title detected")}</strong></div>
       <div class="draft-actions"><strong>Post ${i+1}</strong><span class="meta">${d.date ? esc(d.date) : 'Date not detected'}${d.time ? ' · '+esc(fmt12(d.time)) : ''}</span></div>
-      <label>Find content<input type="search" data-i="${i}" data-k="targetSearch" placeholder="Search actual title or alias"></label><label>Match to master content record<select data-i="${i}" data-k="matchId">${importTargetOptions(d)}</select></label><label>Actual poster title<input data-i="${i}" data-k="title" value="${esc(d.matchId?d.title:"")}" placeholder="Enter actual poster title for new content" ${d.matchId!=="__new"?"readonly":""}></label>
+      <label>Find content<input type="search" data-i="${i}" data-k="targetSearch" placeholder="Search actual title or alias"></label><label>Match to master content record<select data-i="${i}" data-k="matchId">${importTargetOptions(d)}</select></label><label>Detected poster title · edit if needed<input data-i="${i}" data-k="title" value="${esc(d.title||d.ocrTitle||"")}" placeholder="Title will appear here when readable from the screenshot" ${d.matchId&&d.matchId!=="__new"?"readonly":""}></label>
       <div class="row"><input type="date" data-i="${i}" data-k="date" value="${esc(d.date)}"><input type="time" data-i="${i}" data-k="time" value="${esc(d.time || '')}"></div>
       <div class="row"><select data-i="${i}" data-k="cat">${opts(CAT, d.cat)}</select><select data-i="${i}" data-k="status">${opts({pending:"Needs review",scheduled:"Scheduled — verified",published:"Published — verified"},d.status)}</select></div>
       <div class="draft-platforms"><small>Platforms for this post</small>${['facebook','instagram','tiktok'].map(p=>'<label><input type="checkbox" data-i="'+i+'" data-platform="'+p+'" '+((d.platforms||[]).includes(p)?'checked':'')+'> <span class="platform-dot '+(p==='facebook'?'fb':p==='instagram'?'ig':'tt')+'">'+(p==='facebook'?'f':p==='instagram'?'◎':'♪')+'</span> '+PLATFORM_NAMES[p]+'</label>').join('')}</div>
