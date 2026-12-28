@@ -2974,14 +2974,14 @@ function renderDrafts(){
   </article>`).join('');
   showDraftPreview(activeDraftPreview);
 }
-['input', 'change'].forEach(ev => $('drafts').addEventListener(ev, e => { const i=e.target.dataset.i,k=e.target.dataset.k,p=e.target.dataset.platform;if(i===undefined)return;if(p){const d=drafts[+i];d.platforms=d.platforms||['facebook'];d.platforms=e.target.checked?[...new Set([...d.platforms,p])]:d.platforms.filter(x=>x!==p);d.verified=false;const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;return;}if(!k)return;const d=drafts[+i];if(k==='targetSearch'){const select=$('drafts').querySelector('[data-i="'+i+'"][data-k="matchId"]');if(select)select.innerHTML=importTargetOptions(d,e.target.value);return;}if(k==='matchId'){if(ev!=='change')return;d.matchId=e.target.value;const r=importRecords.find(x=>String(x.id)===d.matchId);d.title=r?r.title:'';if(r)d.cat=r.category;d.on=!!d.matchId;d.verified=false;renderDrafts();return;}d[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(!['on','verified'].includes(k))d.verified=false;if(k!=='verified'&&k!=='on'){const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;}}));
+['input', 'change'].forEach(ev => $('drafts').addEventListener(ev, e => { const i=e.target.dataset.i,k=e.target.dataset.k,p=e.target.dataset.platform;if(i===undefined)return;if(p){const d=drafts[+i];d.platforms=d.platforms||['facebook'];d.platforms=e.target.checked?[...new Set([...d.platforms,p])]:d.platforms.filter(x=>x!==p);d.verified=false;const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;return;}if(!k)return;const d=drafts[+i];if(k==='targetSearch'){const select=$('drafts').querySelector('[data-i="'+i+'"][data-k="matchId"]');if(select)select.innerHTML=importTargetOptions(d,e.target.value);return;}if(k==='matchId'){if(ev!=='change')return;d.matchId=e.target.value;const r=importRecords.find(x=>String(x.id)===d.matchId);d.title=r?r.title:'';if(r)d.cat=r.category;d.on=!!d.matchId;d.verified=false;renderDrafts();return;}d[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='verified')d.on=!!e.target.checked;if(!['on','verified'].includes(k))d.verified=false;if(k!=='verified'&&k!=='on'){const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;}}));
 $('drafts').addEventListener('click', e => { const b=e.target.closest('[data-preview]'); if(!b)return; showDraftPreview(+b.dataset.preview); renderDrafts(); });
 function clearDrafts(){ drafts = []; renderDrafts(); $('shotMsg').textContent = ''; $('dmsg').textContent = ''; }
 async function saveDrafts(){
   if(savingDrafts)return;
   const sel=drafts.filter(d=>d.on),msg=$('dmsg');
   msg.textContent='';
-  if(!sel.length){msg.textContent='Select a reviewed screenshot first.';return;}
+  if(!sel.length){msg.textContent='Nothing is selected to save. Tick the left checkbox for each post you want to save, then confirm the review checkbox inside that post.';return;}
   for(const d of sel){
     if(!d.matchId||!d.title.trim()||!d.date||!d.platforms?.length||!d.verified||!['scheduled','published'].includes(d.status)){
       msg.textContent='Each selected item needs a matched record or new actual title, date, platform, verified status and confirmation.';return;
