@@ -2755,22 +2755,20 @@ function parseBusinessSuiteRows(words,img){
 }
 function mergeMetaCrossposts(rows){
   const out=[];
-  const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\\s+/).filter(w=>w.length>2);
-  const similarity=(a,b)=>{
-    const A=new Set(norm(a)),B=new Set(norm(b));
-    if(!A.size||!B.size)return 0;
-    let hit=0;for(const w of A)if(B.has(w))hit++;
-    return hit/Math.min(A.size,B.size);
-  };
+  const toMinutes=v=>{const m=String(v||'').match(/^(\\d{2}):(\\d{2})$/);return m?Number(m[1])*60+Number(m[2]):-9999;};
+  const norm=v=>String(v||'').toLowerCase().replace(/\\b(mon|tue|wed|thu|fri|sat|sun)(day)?\\b.*$/,'').replace(/\\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\\b.*$/,'').replace(/[^a-z0-9]+/g,' ').trim().split(/\\s+/).filter(w=>w.length>2);
+  const similarity=(a,b)=>{const A=new Set(norm(a)),B=new Set(norm(b));if(!A.size||!B.size)return 0;let hit=0;for(const w of A)if(B.has(w))hit++;return hit/Math.min(A.size,B.size);};
   for(const row of rows){
-    const toMinutes=v=>{const m=String(v||'').match(/^(\\d{2}):(\\d{2})$/);return m?Number(m[1])*60+Number(m[2]):-9999;};
-    const match=out.find(x=>x.date===row.date&&Math.abs(toMinutes(x.time)-toMinutes(row.time))<=2&&similarity(x.title,row.title)>=.35);
+    // In Meta Business Suite, a Facebook + Instagram cross-post shares the same scheduled date/time.
+    // Group by that stable schedule key; title OCR can differ between the two platform rows.
+    const match=out.find(x=>x.date===row.date&&Math.abs(toMinutes(x.time)-toMinutes(row.time))<=2);
     if(!match){out.push({...row,platforms:[...new Set(row.platforms||[])]});continue;}
     match.platforms=[...new Set([...(match.platforms||[]),...(row.platforms||[])])];
-    if(String(row.title||'').length>String(match.title||'').length)match.title=row.title;
+    const oldTitle=String(match.title||''),newTitle=String(row.title||'');
+    if(newTitle.length>oldTitle.length&&similarity(oldTitle,newTitle)>=.15)match.title=newTitle;
     match.ocrTitle=match.title;
     match.sourceThumb=match.sourceThumb||row.sourceThumb;
-    match.notes='Facebook and Instagram entries combined as one cross-post from the same scheduled creative.';
+    match.notes='Combined Meta Business Suite platform rows with the same scheduled date and time into one creative. Verify platform selection before saving.';
   }
   return out;
 }
