@@ -1705,7 +1705,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
         <div class="card">
           <h2>Quick add from screenshots</h2>
           <div class="drop" id="drop">
-            <div>Upload one Meta Business Suite screenshot. We’ll group Facebook and Instagram rows for the same creative into one content item, keep the original screenshot as evidence, and let you review the title, date and platforms before saving.</div>
+            <div>Upload one Meta Business Suite screenshot. Each creative should appear once, with Facebook and Instagram combined when cross-posted. We keep the full screenshot as evidence. OCR titles are suggestions—check them before saving.</div>
             <div class="row" style="margin-top:8px;justify-content:center"><button class="sec" onclick="document.getElementById('shotFile').click()">Attach images</button></div>
             <input id="shotFile" type="file" accept="image/*" multiple class="hide" onchange="readShots(this.files); this.value=''">
             <img id="shotImg" class="hide" alt="">
@@ -2708,7 +2708,7 @@ function parseBusinessSuiteRows(words,img){
   const rows=[];
   timeTokens.forEach(anchor=>{
     if(rows.some(r=>Math.abs(r.anchor.cy-anchor.cy)<Math.max(10,H*.014)))return;
-    const band=Math.max(19,H*.035);
+    const band=Math.max(11,H*.022);
     const rowTokens=tokens.filter(w=>Math.abs(w.cy-anchor.cy)<band).sort((a,b)=>a.bbox.x0-b.bbox.x0);
     const line=rowTokens.map(w=>w.txt).join(' ');
     let time=timeOf(anchor.txt);
@@ -2722,7 +2722,7 @@ function parseBusinessSuiteRows(words,img){
       }
     }
     if(!time)return;
-    const titleTokens=rowTokens.filter(w=>w.bbox.x0>=35&&w.bbox.x0<Math.min(620,W*.46)&&
+    const titleTokens=rowTokens.filter(w=>w.bbox.x0>=35&&w.bbox.x0<Math.min(430,W*.34)&&
       !/^(Boost|Photo|Video|Reel|Story|Post|AM|PM)$/i.test(w.txt)&&
       !/^\d{1,2}[:.]\d{2}(?:[AaPp](?:\.?[Mm]?)?)?[,;.]?$/i.test(w.txt));
     let title=cleanTitle(titleTokens.map(w=>w.txt).join(' ')).replace(/\s+/g,' ').trim().replace(/\s*(\.{3,}|…)+\s*$/,'…');
@@ -2763,7 +2763,8 @@ function mergeMetaCrossposts(rows){
     return hit/Math.min(A.size,B.size);
   };
   for(const row of rows){
-    const match=out.find(x=>x.date===row.date&&x.time===row.time&&similarity(x.title,row.title)>=.55);
+    const toMinutes=v=>{const m=String(v||'').match(/^(\\d{2}):(\\d{2})$/);return m?Number(m[1])*60+Number(m[2]):-9999;};
+    const match=out.find(x=>x.date===row.date&&Math.abs(toMinutes(x.time)-toMinutes(row.time))<=2&&similarity(x.title,row.title)>=.35);
     if(!match){out.push({...row,platforms:[...new Set(row.platforms||[])]});continue;}
     match.platforms=[...new Set([...(match.platforms||[]),...(row.platforms||[])])];
     if(String(row.title||'').length>String(match.title||'').length)match.title=row.title;
