@@ -3943,6 +3943,8 @@ async function importRelayPosters(){
    const raw=atob(file.content.replace(/\s/g,'')),bytes=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j);
    const blob=new Blob([bytes],{type:'image/jpeg'}),path=session.user.id+'/relay/2026-12-30/'+p.id+'.jpg';
    if(blob.size===0)throw new Error('Downloaded image is empty: '+p.file);
+   const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()),actualSha=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
+   if(actualSha!==p.sha256)throw new Error('Checksum mismatch for '+p.file+'. The Relay attachment was not imported.');
    const upload=await sb.storage.from('poster-library').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(upload.error)throw upload.error;
    const insert=await sb.from('poster_library').insert({title:p.title,category:p.category,caption:p.caption,campaign_date:p.date,platform:'Facebook Feed',source:'anubis_relay',source_message_id:p.id,relay_path:p.path,relay_sha256:p.sha256,file_name:p.file,storage_path:path,mime_type:'image/jpeg',bytes:blob.size,status:'pending_review',metadata:{relay_repository:'aarontanofficial/anubis-ai-relay',relay_status:'submitted',image_sha256:p.sha256,relay_only:true,scheduled:false,published:false,budget_spent:false}}).select('id').single();
    if(insert.error){await sb.storage.from('poster-library').remove([path]);throw insert.error;}
@@ -3951,7 +3953,7 @@ async function importRelayPosters(){
   msg.textContent='Import complete: '+added+' poster(s) copied into private Supabase Storage; '+skipped+' duplicate(s) skipped. All imported posters are Pending Review.';
   input.value='';await loadPosterLibrary();
  }catch(e){msg.textContent='Import stopped: '+e.message+' '+(added?'Successfully imported '+added+' before the error.':'');}
- finally{btn.disabled=false;}
+ finally{input.value='';btn.disabled=false;}
 }
 document.querySelectorAll('#posterFilters [data-filter]').forEach(b=>b.addEventListener('click',()=>{posterFilter=b.dataset.filter;renderPosterLibrary();}));
 
