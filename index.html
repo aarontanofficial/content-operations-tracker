@@ -1810,6 +1810,22 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
 #v-ai .ai-guardrail b{color:#e6f5ff;margin-right:6px}
 @media(max-width:900px){#v-ai .ai-work-grid{grid-template-columns:1fr}}
 @media(max-width:600px){#v-ai .ai-provider-grid{grid-template-columns:1fr}#v-ai .ai-hero{padding:19px;border-radius:17px}#v-ai .ai-panel{padding:14px}#v-ai .ai-panel-head{align-items:flex-start;flex-direction:column}#v-ai .ai-output-actions{width:100%}}
+
+/* OpenArt local worker panel */
+#v-ai .oa-panel{margin-top:18px}
+#v-ai .oa-connect-row,#v-ai .oa-actions,#v-ai .oa-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#v-ai .oa-connect-row input{flex:1;min-width:220px}
+#v-ai .oa-controls{display:grid;grid-template-columns:1fr 1fr;align-items:end}
+#v-ai .oa-controls>div{min-width:0}
+#v-ai .oa-config{min-height:42px;padding:11px 12px;border-radius:10px;border:1px solid rgba(120,169,204,.2);background:rgba(8,22,39,.6);font-size:12px;color:#b9d2e7}
+#v-ai .oa-preview{margin-top:14px;min-height:100px;border-radius:13px;overflow:hidden;background:#07111f;border:1px solid rgba(120,169,204,.18);display:flex;align-items:center;justify-content:center}
+#v-ai .oa-preview img,#v-ai .oa-preview video{display:block;max-width:100%;max-height:620px;margin:auto}
+#v-ai .oa-history-head{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;color:#d8eafa}
+#v-ai .oa-history{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+#v-ai .oa-history-item{min-width:0;padding:8px;border:1px solid rgba(120,169,204,.17);border-radius:11px;background:rgba(7,20,35,.55);font-size:11px;color:#9db7cf}
+#v-ai .oa-history-item img,#v-ai .oa-history-item video{width:100%;aspect-ratio:4/3;object-fit:contain;background:#030a12;border-radius:7px}
+#v-ai .oa-history-item b{display:block;color:#d9eafa;margin:6px 0 3px;overflow-wrap:anywhere}
+@media(max-width:600px){#v-ai .oa-controls{grid-template-columns:1fr}#v-ai .oa-actions button{flex:1}}
 </style>
 </head>
 <body>
@@ -2067,6 +2083,25 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
           <div class="ai-output-foot"><span id="aiModelLabel">Waiting for a generation</span><span>Review before use</span></div>
         </section>
       </div>
+      <section class="ai-panel oa-panel">
+        <div class="ai-panel-head"><div><span class="ai-step">03 · OPENART PRODUCTION</span><h2>Generate with your Windows PC</h2></div><span id="oaStatus" class="ai-state missing">Worker not connected</span></div>
+        <p class="ai-note">Your PC runs the OpenArt CLI locally. Pair once, prepare a prompt, check the credit quote, then approve each generation.</p>
+        <label for="oaToken">Windows worker pairing token</label>
+        <div class="oa-connect-row"><input id="oaToken" type="password" autocomplete="off" placeholder="Paste the token shown by start-worker.cmd"><button type="button" class="sec" onclick="oaConnect()">Connect</button></div>
+        <div class="oa-controls">
+          <div><label for="oaKind">Media type</label><select id="oaKind" onchange="oaKindChanged()"><option value="image">Image · muse-image-2</option><option value="video">Video · vivix-w1</option></select></div>
+          <div><label>Configuration</label><div class="oa-config" id="oaConfig">Model defaults · 1 output</div></div>
+        </div>
+        <label for="oaPrompt">OpenArt prompt</label>
+        <textarea id="oaPrompt" rows="5" placeholder="Prepare the brief above first, then paste or refine the exact generation prompt here."></textarea>
+        <div class="oa-actions"><button type="button" class="sec" onclick="oaUseBrief()">Use campaign brief</button><button type="button" class="sec" id="oaQuoteBtn" onclick="oaQuote()">Check credit cost</button><button type="button" id="oaGenerateBtn" onclick="oaGenerate()" disabled>Approve & generate</button></div>
+        <p id="oaQuoteInfo" class="ai-message" aria-live="polite">Connect your Windows worker to check the current model quote.</p>
+        <div id="oaPreview" class="oa-preview"><div class="ai-empty"><span>✦</span><b>Your OpenArt result will appear here</b><small>Nothing runs until you approve a quoted job.</small></div></div>
+        <div class="oa-actions"><button type="button" class="sec" id="oaSaveBtn" onclick="oaSave()" disabled>Save to Content Operations</button></div>
+        <p id="oaMessage" class="ai-message" aria-live="polite"></p>
+        <div class="oa-history-head"><b>Saved creative assets</b><button type="button" class="sec" onclick="loadOpenArtAssets()">Refresh</button></div>
+        <div id="oaHistory" class="oa-history"><span class="meta">Saved OpenArt assets linked to your account will appear here.</span></div>
+      </section>
       <div class="ai-guardrail"><b>Approval stays with you.</b> AI outputs are drafts. Check claims, campaign details, logo placement and final creative before saving or scheduling through your normal workflow.</div>
     </div>
   </section>
@@ -2521,7 +2556,7 @@ function aiDownloadImage(){
   if(!aiImageDataUrl)return;
   const a=document.createElement('a');a.href=aiImageDataUrl;a.download='sky-trufiber-ai-poster.png';document.body.appendChild(a);a.click();a.remove();
 }
-function showView(v){ dockDraftPreview(); if (v === 'ai') loadAIStudio(); if (v === 'leads' && !leadLoaded) loadLeads(); if (v === 'album') loadAlbum(); if (v === 'hunter') { document.getElementById('v-hunter').classList.add('on'); renderHunter(); } document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); scrollTo({top:0, behavior:'smooth'}); }
+function showView(v){ dockDraftPreview(); if (v === 'ai') { loadAIStudio(); loadOpenArtAssets(); } if (v === 'leads' && !leadLoaded) loadLeads(); if (v === 'album') loadAlbum(); if (v === 'hunter') { document.getElementById('v-hunter').classList.add('on'); renderHunter(); } document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); scrollTo({top:0, behavior:'smooth'}); }
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showView(b.dataset.v)));
 function welcome(){ return; /* legacy game welcome disabled */
 /*
@@ -3812,6 +3847,72 @@ if (/iphone|ipad/i.test(navigator.userAgent) && !(navigator.standalone || matchM
   $('tip').innerHTML = '<div class="warn"><span><b>Install on iPhone.</b> In Safari tap Share, then Add to Home Screen, and open the app from there. Alerts only work that way.</span><button class="sec" onclick="localStorage.setItem(\'tipx\',\'1\'); this.closest(\'.warn\').remove()">Got it</button></div>';
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=27',{updateViaCache:'none'}).then(r => { reg = r; r.update().catch(() => {}); }).catch(() => {});
+
+/* ===== OpenArt local Windows worker ===== */
+const OA_BASE='http://127.0.0.1:43127';
+let oaQuoteData=null,oaCurrentBlob=null,oaCurrentUrl='',oaCurrentMeta=null;
+function oaToken(){return $('oaToken')?.value.trim()||localStorage.getItem('oaWorkerToken')||'';}
+async function oaRequest(route,options={}){
+  const token=oaToken();if(!token)throw new Error('Paste the Windows worker pairing token first.');
+  const response=await fetch(OA_BASE+route,{...options,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json',...(options.headers||{})}});
+  const type=response.headers.get('content-type')||'';
+  if(!response.ok){let message='Worker request failed ('+response.status+').';if(type.includes('json')){const data=await response.json();message=data.error||message;}throw new Error(message);}
+  return type.includes('json')?response.json():response.blob();
+}
+async function oaConnect(){
+  const status=$('oaStatus'),token=$('oaToken').value.trim();if(!token){$('oaQuoteInfo').textContent='Paste the token printed by the Windows worker.';return;}
+  status.textContent='Connecting…';status.className='ai-state';
+  try{const data=await oaRequest('/status');localStorage.setItem('oaWorkerToken',token);status.textContent='Windows worker connected';status.className='ai-state ready';$('oaQuoteInfo').textContent='OpenArt CLI is responding on your Windows PC. Choose a media type and check its cost.';}
+  catch(e){status.textContent='Not connected';status.className='ai-state missing';$('oaQuoteInfo').textContent=e.message;}
+}
+function oaKindChanged(){oaQuoteData=null;$('oaGenerateBtn').disabled=true;$('oaQuoteInfo').textContent='Check the cost again for this model.';$('oaConfig').textContent='Model defaults · 1 output';}
+function oaUseBrief(){const brief=$('aiBrief').value.trim();if(!brief){$('aiMessage').textContent='Add a campaign brief first.';return;} $('oaPrompt').value=brief;$('oaMessage').textContent='Campaign brief copied into the OpenArt prompt. Refine it before generation.';}
+async function oaQuote(){
+  $('oaQuoteBtn').disabled=true;$('oaQuoteInfo').textContent='Checking OpenArt model cost…';
+  try{const data=await oaRequest('/quote',{method:'POST',body:JSON.stringify({kind:$('oaKind').value})});oaQuoteData=data;$('oaConfig').textContent=data.config;$('oaQuoteInfo').textContent='Quoted cost: '+data.credits+' credits · '+data.model+'. '+data.note+' This quote assumes the displayed default configuration.';$('oaGenerateBtn').disabled=false;}
+  catch(e){oaQuoteData=null;$('oaQuoteInfo').textContent=e.message;$('oaGenerateBtn').disabled=true;}
+  finally{$('oaQuoteBtn').disabled=false;}
+}
+async function oaGenerate(){
+  const prompt=$('oaPrompt').value.trim(),kind=$('oaKind').value;
+  if(!prompt){$('oaMessage').textContent='Enter the exact OpenArt prompt first.';return;}
+  if(!oaQuoteData){$('oaMessage').textContent='Check the cost before generation.';return;}
+  const approved=confirm('Approve this OpenArt generation?\n\nModel: '+oaQuoteData.model+'\nConfiguration: '+oaQuoteData.config+'\nQuoted cost: '+oaQuoteData.credits+' credits\n\nOther configurations may cost differently. This will spend OpenArt credits.');
+  if(!approved)return;
+  $('oaGenerateBtn').disabled=true;$('oaQuoteBtn').disabled=true;$('oaMessage').textContent='Generating on your Windows PC. Keep the worker running and this tab open…';
+  try{
+    const result=await oaRequest('/generate',{method:'POST',body:JSON.stringify({kind,prompt})});
+    const blob=await oaRequest(result.assetUrl,{method:'GET'});
+    if(oaCurrentUrl)URL.revokeObjectURL(oaCurrentUrl);
+    oaCurrentBlob=blob;oaCurrentUrl=URL.createObjectURL(blob);oaCurrentMeta={...result,prompt,kind};
+    const wrap=$('oaPreview');wrap.innerHTML=kind==='video'?'<video controls playsinline></video>':'<img alt="OpenArt generated creative">';wrap.querySelector(kind==='video'?'video':'img').src=oaCurrentUrl;
+    $('oaSaveBtn').disabled=false;$('oaMessage').textContent='Generation complete. Review the result, then save it to your private Content Operations library.';
+    oaQuoteData=null;$('oaQuoteInfo').textContent='Generation finished. Check the cost again before the next job.';
+  }catch(e){$('oaMessage').textContent='OpenArt generation failed: '+e.message;}
+  finally{$('oaGenerateBtn').disabled=true;$('oaQuoteBtn').disabled=false;}
+}
+async function oaSave(){
+  if(!oaCurrentBlob||!oaCurrentMeta)return;
+  $('oaSaveBtn').disabled=true;$('oaMessage').textContent='Saving creative asset to your private account…';
+  let storagePath='';
+  try{
+    const {data:{session}}=await sb.auth.getSession();if(!session?.user)throw new Error('Please sign in again.');
+    const ext=oaCurrentMeta.mimeType==='image/png'?'png':oaCurrentMeta.mimeType==='image/webp'?'webp':oaCurrentMeta.mimeType==='video/mp4'?'mp4':oaCurrentMeta.mimeType==='video/webm'?'webm':'jpg';
+    const id=crypto.randomUUID(),taskId=$('aiTask').value||null;
+    storagePath=session.user.id+'/'+(taskId||'unassigned')+'/'+id+'.'+ext;
+    const upload=await sb.storage.from('creative-assets').upload(storagePath,oaCurrentBlob,{contentType:oaCurrentMeta.mimeType,upsert:false});if(upload.error)throw upload.error;
+    const insert=await sb.from('creative_assets').insert({task_id:taskId,media_type:oaCurrentMeta.kind,model:oaCurrentMeta.model,prompt:oaCurrentMeta.prompt,storage_path:storagePath,mime_type:oaCurrentMeta.mimeType,bytes:oaCurrentMeta.bytes}).select('id').single();
+    if(insert.error){await sb.storage.from('creative-assets').remove([storagePath]);throw insert.error;}
+    $('oaMessage').textContent='Saved to Content Operations'+(taskId?' and linked to the selected task.':'.');await loadOpenArtAssets();
+  }catch(e){$('oaMessage').textContent='Could not save asset: '+e.message;$('oaSaveBtn').disabled=false;}
+}
+async function loadOpenArtAssets(){
+  const host=$('oaHistory');if(!host)return;
+  const {data,error}=await sb.from('creative_assets').select('id,task_id,media_type,model,prompt,storage_path,mime_type,created_at').order('created_at',{ascending:false}).limit(12);
+  if(error){host.textContent=error.message;return;}if(!data?.length){host.innerHTML='<span class="meta">No saved OpenArt assets yet.</span>';return;}
+  const signed=await sb.storage.from('creative-assets').createSignedUrls(data.map(x=>x.storage_path),3600),urls=new Map((signed.data||[]).map(x=>[x.path,x.signedUrl]));
+  host.innerHTML=data.map(x=>{const u=urls.get(x.storage_path);if(!u)return '';const media=x.media_type==='video'?'<video controls preload="metadata" src="'+esc(u)+'"></video>':'<img loading="lazy" src="'+esc(u)+'" alt="Saved AI creative">';return '<article class="oa-history-item">'+media+'<b>'+esc(x.model)+'</b><span>'+esc(x.prompt.slice(0,110))+'</span><div>'+new Date(x.created_at).toLocaleDateString()+(x.task_id?' · Task linked':'')+'</div></article>';}).join('');
+}
 </script>
 <!-- Executive dashboard injector disabled: Overview is now rendered by the compact native view. -->
 </body>
