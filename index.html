@@ -1030,10 +1030,11 @@ button.sec{background:#fff;color:#315640;border:1px solid #dce6de;box-shadow:non
 #v-quests #batchPlanner{margin:0;background:var(--glass);border:1px solid var(--glassb);border-radius:18px;padding:16px}
 #v-quests #batchPlanner .batch-work{min-width:0}
 @media(min-width:1000px) and (min-height:650px){
- body:has(#v-overview.on){overflow:hidden}
- main:has(#v-overview.on){height:100svh;overflow:hidden;padding-top:10px;padding-bottom:82px;max-width:1500px}
- #v-overview{height:100%;overflow:hidden}
- #v-overview .overview-shell{height:100%;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:8px}
+ /* Let Home use the real viewport naturally; never clip content and force browser zoom. */
+ body:has(#v-overview.on){overflow:auto}
+ main:has(#v-overview.on){height:auto;min-height:calc(100svh - 82px);overflow:visible;padding-top:10px;padding-bottom:82px;max-width:1500px}
+ #v-overview{height:auto;min-height:0;overflow:visible}
+ #v-overview .overview-shell{height:auto;grid-template-rows:none;gap:8px}
  #v-overview .overview-main-grid{min-height:0}
  #v-overview .overview-main-grid>.overview-panel{min-height:0}
  #v-overview .overview-progress{min-height:0}
@@ -1096,6 +1097,19 @@ button.sec{background:#fff;color:#315640;border:1px solid #dce6de;box-shadow:non
  #v-overview .overview-kpi>strong{font-size:20px}
  #v-overview .overview-panel{padding:10px}
 }
+
+/* Compact Activity Register header so the task board gets more screen space. */
+#v-quests .quest-command{padding:17px 22px;margin-bottom:12px;border-radius:18px}
+#v-quests .quest-title-row{margin:6px 0 12px;gap:12px}
+#v-quests .quest-title-row h1{font-size:clamp(25px,3vw,34px);margin:4px 0}
+#v-quests .quest-title-row p{font-size:12px;margin:5px 0 0}
+#v-quests .quest-tools{padding:9px 0;gap:10px}
+#v-quests .quest-metrics{gap:8px;margin:10px 0}
+#v-quests .qmetric{padding:9px 12px;border-radius:11px}
+#v-quests .qmetric b{font-size:22px}
+#v-quests .quest-search input{padding:9px 0}
+#v-quests .quest-search span{font-size:19px}
+@media(max-width:650px){#v-quests .quest-command{padding:15px;border-radius:16px}#v-quests .quest-metrics{margin:8px 0}}
 
 /* Task register: spacious cards with a readable full-width evidence image */
 #v-quests #list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
