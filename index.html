@@ -2513,7 +2513,8 @@ async function refreshAIStatus(){
   aiSetProviderStatus('aiGroqStatus',!!data.providers.groq?.configured);
   aiSetProviderStatus('aiGeminiStatus',!!data.providers.gemini?.configured);
   const missing=[];
-  if(!data.providers.clod?.configured)missing.push('CLOD_API_KEY');\n  if(!data.providers.groq?.configured)missing.push('GROQ_API_KEY');
+  if(!data.providers.clod?.configured)missing.push('CLOD_API_KEY');
+  if(!data.providers.groq?.configured)missing.push('GROQ_API_KEY');
   if(!data.providers.gemini?.configured)missing.push('GEMINI_API_KEY');
   $('aiMessage').textContent=missing.length?'Add '+missing.join(' and ')+' in Supabase Edge Function secrets to activate all agents.':'CLōD, Groq and Gemini are connected and ready.';
 }
