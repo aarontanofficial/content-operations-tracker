@@ -1713,7 +1713,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
           </div>
         </div>
         <div class="card hide" id="draftCard"><h2>Reconcile screenshot evidence</h2><p class="meta">Titles are matched automatically to existing content. Confident matches are selected for bulk saving; only uncertain placements need a manual match. A past date never proves publication.</p><div id="drafts"></div>
-          <div class="row" style="margin-top:10px"><button onclick="saveAllMatchedDrafts()">Save all matched</button><button class="sec" onclick="saveDrafts()">Save selected</button><button class="sec" onclick="clearDrafts()">Discard all</button></div><p id="dmsg" class="err"></p></div>
+          <div class="row" style="margin-top:10px"><button onclick="saveAllPlacements()">Save all placements</button><button class="sec" onclick="saveDrafts()">Save selected</button><button class="sec" onclick="clearDrafts()">Discard all</button></div><p id="dmsg" class="err"></p></div>
         <div class="card add-entry-card">
           <div class="form-heading"><div><div class="sh-eyebrow">CONTENT WORKSPACE / ENTRY</div><h2 id="formTitle">Add content activity</h2><p class="meta">Create a planned task, record a published Facebook post, or log completed work.</p></div><span class="badge">NEW RECORD</span></div>
           <div class="add-step"><span>01</span><div><b>What did you work on?</b><small>Use the actual post headline or a clear activity name.</small></div></div>
@@ -2881,12 +2881,12 @@ async function markDuplicateDrafts(){
       d.ocrTitle=d.title;d.reviewInitialized=true;d.verified=false;d.on=false;
       const match=classifyDraft(d,importRecords);
       d.suggestions=match.suggestions;d.matchScore=match.bestScore;
-      d.matchId=match.matchId||'';
+      d.matchId=match.matchId || (String(d.ocrTitle||'').trim() ? '__new' : '');
       if(match.matchId){
         const r=importRecords.find(x=>String(x.id)===match.matchId);
         d.title=r.title;d.cat=r.category;d.on=true;d.autoMatched=true;matched++;
       }else{
-        d.title=String(d.ocrTitle||'').trim();d.autoMatched=false;review++;
+        d.title=String(d.ocrTitle||'').trim();d.autoMatched=false;d.on=!!d.matchId;review++;
         if(match.bestId)d.suggestedMatchId=match.bestId;
       }
     }
@@ -3007,7 +3007,7 @@ function renderDrafts(){
 ['input', 'change'].forEach(ev => $('drafts').addEventListener(ev, e => { const i=e.target.dataset.i,k=e.target.dataset.k,p=e.target.dataset.platform;if(i===undefined)return;if(p){const d=drafts[+i];d.platforms=d.platforms||['facebook'];d.platforms=e.target.checked?[...new Set([...d.platforms,p])]:d.platforms.filter(x=>x!==p);d.verified=false;const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;return;}if(!k)return;const d=drafts[+i];if(k==='targetSearch'){const select=$('drafts').querySelector('[data-i="'+i+'"][data-k="matchId"]');if(select)select.innerHTML=importTargetOptions(d,e.target.value);return;}if(k==='matchId'){if(ev!=='change')return;d.matchId=e.target.value;const r=importRecords.find(x=>String(x.id)===d.matchId);d.title=r?r.title:'';if(r)d.cat=r.category;d.on=!!d.matchId;d.verified=false;renderDrafts();return;}d[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='verified')d.on=!!e.target.checked;if(!['on','verified'].includes(k))d.verified=false;if(k!=='verified'&&k!=='on'){const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;}}));
 $('drafts').addEventListener('click', e => { const b=e.target.closest('[data-preview]'); if(!b)return; showDraftPreview(+b.dataset.preview); renderDrafts(); });
 function clearDrafts(){ drafts = []; renderDrafts(); $('shotMsg').textContent = ''; $('dmsg').textContent = ''; }
-function saveAllMatchedDrafts(){const matched=drafts.filter(d=>!d.saved&&d.autoMatched&&d.matchId);if(!matched.length){$('dmsg').textContent='No confident automatic matches are ready to save. Only uncertain placements need a content match.';return;}drafts.forEach(d=>{if(matched.includes(d))d.on=true;});saveDrafts();}
+function saveAllPlacements(){const pending=drafts.filter(d=>!d.saved);if(!pending.length){$('dmsg').textContent='No screenshot placements to save.';return;}pending.forEach(d=>{if(!d.matchId)d.matchId='__new';d.on=true;});saveDrafts();}
 async function saveDrafts(){
   if(savingDrafts)return;
   const sel=drafts.filter(d=>d.on),msg=$('dmsg');
