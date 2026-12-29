@@ -2529,7 +2529,15 @@ async function aiGenerate(mode){
   const wrap=$('aiImageWrap');wrap.innerHTML='<div class="ai-empty"><span>✦</span><b>Generating your creative…</b><small>Please keep this tab open.</small></div>';
   try{
     const {data,error}=await sb.functions.invoke('content-ai',{body:{provider,mode,role,brief,taskTitle:taskSel?.value?taskTitle:'',action:'generate'}});
-    if(error)throw new Error(data?.error||error.message||'AI request failed.');
+    if(error){
+      let detail=data?.error||data?.message||'';
+      const response=error?.context;
+      if(!detail&&response&&typeof response.clone==='function'){
+        try{const payload=await response.clone().json();detail=payload?.error||payload?.message||'';}catch{}
+      }
+      const status=response?.status||data?.status;
+      throw new Error((detail||error.message||'AI request failed.')+(status?' (HTTP '+status+')':''));
+    }
     if(data?.error)throw new Error(data.error);
     $('aiOutput').textContent=data?.text|| (mode==='poster'?'Poster image generated.':'No text returned.');
     $('aiCopyBtn').disabled=!data?.text;
