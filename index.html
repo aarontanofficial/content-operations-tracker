@@ -2053,10 +2053,9 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
         <div class="poster-counts"><span><b id="posterPending">0</b>Pending</span><span><b id="posterApproved">0</b>Approved</span><span><b id="posterRejected">0</b>Rejected</span></div>
       </header>
       <section class="card poster-import">
-        <div class="poster-section-head"><div><h2>Import from ANUBIS Relay</h2><p class="meta">Read-only access to the private Relay repository. Your GitHub token is used only in this browser session and is never saved.</p></div><span class="badge">Manual trigger · no auto-publish</span></div>
-        <label for="relayToken">GitHub fine-grained token · Contents: Read-only</label>
-        <div class="row"><input id="relayToken" type="password" autocomplete="off" placeholder="Paste temporary GitHub token"><button id="relayImportBtn" onclick="importRelayPosters()">Import 5 December 30 posters</button></div>
-        <p class="meta" id="relayImportMsg">The import checks duplicate message IDs, copies each actual JPG into private Supabase Storage, and creates a Pending Review record.</p>
+        <div class="poster-section-head"><div><h2>Automatic Relay Sync</h2><p class="meta">When Company ChatGPT submits a campaign message to ANUBIS Relay, the background delivery pipeline imports its actual image into this private Poster Library.</p></div><span class="badge">Automatic · Pending Review</span></div>
+        <p class="meta">No GitHub token or manual import is needed here. Use Refresh to check for newly received posters. Imported campaigns are never published or scheduled automatically.</p>
+        <p class="meta" id="relayImportMsg">Waiting for Relay submissions. New images are copied into permanent Supabase Storage after the Relay delivery event.</p>
       </section>
       <div class="poster-toolbar"><div class="cats" id="posterFilters"><button class="cat on" data-filter="all">All</button><button class="cat" data-filter="pending_review">Pending review</button><button class="cat" data-filter="approved">Approved</button><button class="cat" data-filter="rejected">Rejected</button></div><button class="sec" onclick="loadPosterLibrary()">Refresh</button></div>
       <div id="posterGrid" class="poster-grid"><div class="card meta">Loading poster library…</div></div>
@@ -3888,13 +3887,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=27',
 
 
 // ===== Poster Library · private Supabase Storage + explicit Relay import =====
-const RELAY_POSTER_BATCH = [
- {id:'MSG-20261229-DEC30-01-AF3D0005F5',title:'Araw ni Rizal: Patuloy Tayong Matuto',category:'Seasonal & Community Content',date:'2026-12-30',file:'01_Araw_ni_Rizal_Patuloy_Tayong_Matuto.jpg',path:'assets/prepared/2026-12-30/MSG-20261229-DEC30-01-AF3D0005F5/01_Araw_ni_Rizal_Patuloy_Tayong_Matuto.jpg',sha256:'ef7f6a762feb35940b37f311a63d59f69bdbfa20ce93568ae6b851383af3ca69',caption:'Ngayong Araw ni Rizal, alalahanin natin ang halaga ng pag-aaral, pagbabasa at pagmamahal sa bayan.\n\nMagbasa. Magsaliksik. Magbahagi ng kaalaman. Maging daan nawa ang ating koneksyon sa mas makabuluhang pagkatuto. 💙\n\n#KasamaMoAngSKYTruFiber #SKYTruFiber #AHBADevelopment #ArawNiRizal'},
- {id:'MSG-20261229-DEC30-02-87372038E7',title:'Bago I-share, I-check Muna!',category:'Digital Life & Online Safety',date:'2026-12-30',file:'02_Bago_Ishare_Icheck_Muna.jpg',path:'assets/prepared/2026-12-30/MSG-20261229-DEC30-02-87372038E7/02_Bago_Ishare_Icheck_Muna.jpg',sha256:'2025385c030e09677808af099f9d530cd7bc77444a9ee6572f8405b88340760a',caption:'May nakita kang nakaka-engganyong post? Bago i-share sa group chat, i-check muna! 📱\n\n✅ Basahin ang buong post.\n✅ Hanapin ang orihinal na source.\n✅ Tingnan ang petsa.\n\nKung hindi sigurado, huwag muna i-share. Maging responsable sa pagbabahagi ng impormasyon, SKY Kapamilya!\n\n#KasamaMoAngSKYTruFiber #SKYTruFiber #AHBADevelopment #DigitalLife #OnlineSafety'},
- {id:'MSG-20261229-DEC30-03-93F5F418C8',title:'Ano ang Browser Cache?',category:'SKY Internet Trivia',date:'2026-12-30',file:'03_Ano_ang_Browser_Cache.jpg',path:'assets/prepared/2026-12-30/MSG-20261229-DEC30-03-93F5F418C8/03_Ano_ang_Browser_Cache.jpg',sha256:'7af8292e546d71f7617b85f52e05c57c7c84c86643b273a70e0dd70141aedcf5',caption:'Napansin mo bang minsan mas mabilis mag-load ang website kapag binuksan mo ulit? 🤔\n\nSa unang bisita, kumukuha ang browser ng files. Sa susunod na bisita, maaari nitong gamitin muli ang ilang naka-save na files kung puwede pa itong gamitin.\n\nIto ang browser cache. Kaya minsan mas mabilis ang pag-load! Hindi lahat ng page o file ay pare-parehong naka-cache.\n\n#KasamaMoAngSKYTruFiber #SKYTruFiber #AHBADevelopment #InternetTrivia #BrowserCache'},
- {id:'MSG-20261229-DEC30-04-ADC4875703',title:'May Error sa Screen? I-save ang Error Message!',category:'Subscriber Guide',date:'2026-12-30',file:'04_May_Error_sa_Screen.jpg',path:'assets/prepared/2026-12-30/MSG-20261229-DEC30-04-ADC4875703/04_May_Error_sa_Screen.jpg',sha256:'7a56acc62593871840c35fa11b93576af64372cecd39703325eb602e86778930',caption:'May error message habang gumagamit ng internet? Makakatulong ang malinaw na detalye sa pag-review ng concern mo.\n\n✅ I-screenshot ang error.\n✅ Itala ang petsa at oras.\n✅ I-send sa official CSR sa private chat.\n\nTakpan muna ang sensitibong detalye. Huwag i-post ang private information sa comments. Hindi lahat ng error ay sanhi ng internet connection; i-check muna ang concern.\n\n#KasamaMoAngSKYTruFiber #SKYTruFiber #AHBADevelopment #SubscriberGuide'},
- {id:'MSG-20261229-DEC30-05-2C1EF3024B',title:'Team Subtitles o Team Dubbing?',category:'Entertainment & Engagement',date:'2026-12-30',file:'05_Team_Subtitles_o_Team_Dubbing.jpg',path:'assets/prepared/2026-12-30/MSG-20261229-DEC30-05-2C1EF3024B/05_Team_Subtitles_o_Team_Dubbing.jpg',sha256:'0e012b6237da86efe223475a808094e8400315e676143403eb72414558ebfded',caption:'Movie time, SKY Kapamilya! 🍿🎬\n\nIkaw, alin ang mas gusto mo?\n👍 LIKE — Subtitles\n❤️ LOVE — Dubbing\n\nReact na! Iba-iba man ang trip, masaya pa rin ang bonding sa bahay.\n\n#KasamaMoAngSKYTruFiber #SKYTruFiber #AHBADevelopment #SKYKapamilya #MovieTime'}
-];
 let posterRows=[],posterFilter='all';
 function posterEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadPosterLibrary(){
@@ -3926,35 +3918,7 @@ async function openPosterPreview(id){
  const r=posterRows.find(x=>x.id===id);if(!r)return;const {data,error}=await sb.storage.from('poster-library').createSignedUrl(r.storage_path,600);if(error||!data?.signedUrl){toast('Could not open poster image.');return;}
  const o=document.createElement('div');o.className='modal';o.innerHTML='<div class="mbox" style="max-width:760px"><img src="'+posterEsc(data.signedUrl)+'" alt="'+posterEsc(r.title)+'" style="width:100%;max-height:78vh;object-fit:contain;border-radius:12px"><div class="row"><button class="sec" id="closePoster">Close</button><a class="meta" href="'+posterEsc(data.signedUrl)+'" target="_blank" rel="noopener">Open original</a></div></div>';document.body.appendChild(o);o.querySelector('#closePoster').onclick=()=>o.remove();
 }
-async function importRelayPosters(){
- const input=$('relayToken'),msg=$('relayImportMsg'),btn=$('relayImportBtn'),token=input.value.trim();
- if(!token){msg.textContent='Paste a temporary fine-grained GitHub token with Contents: Read-only access to aarontanofficial/anubis-ai-relay.';input.focus();return;}
- btn.disabled=true;let added=0,skipped=0;
- try{
-  const {data:{session}}=await sb.auth.getSession();if(!session?.user)throw new Error('Sign in to Content Operations first.');
-  for(let i=0;i<RELAY_POSTER_BATCH.length;i++){
-   const p=RELAY_POSTER_BATCH[i];msg.textContent='Checking Relay attachment '+(i+1)+' of '+RELAY_POSTER_BATCH.length+'…';
-   const exists=await sb.from('poster_library').select('id').eq('source_message_id',p.id).maybeSingle();
-   if(exists.error)throw exists.error;if(exists.data){skipped++;continue;}
-   const api='https://api.github.com/repos/aarontanofficial/anubis-ai-relay/contents/'+p.path.split('/').map(encodeURIComponent).join('/');
-   const response=await fetch(api,{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
-   if(!response.ok)throw new Error('GitHub could not read '+p.file+' ('+response.status+'). Check that the token has Contents: Read-only access to the private Relay repository.');
-   const file=await response.json();if(file.type!=='file'||!file.content)throw new Error('Relay did not return image bytes for '+p.file+'.');
-   const raw=atob(file.content.replace(/\s/g,'')),bytes=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j);
-   const blob=new Blob([bytes],{type:'image/jpeg'}),path=session.user.id+'/relay/2026-12-30/'+p.id+'.jpg';
-   if(blob.size===0)throw new Error('Downloaded image is empty: '+p.file);
-   const digest=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()),actualSha=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
-   if(actualSha!==p.sha256)throw new Error('Checksum mismatch for '+p.file+'. The Relay attachment was not imported.');
-   const upload=await sb.storage.from('poster-library').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(upload.error)throw upload.error;
-   const insert=await sb.from('poster_library').insert({title:p.title,category:p.category,caption:p.caption,campaign_date:p.date,platform:'Facebook Feed',source:'anubis_relay',source_message_id:p.id,relay_path:p.path,relay_sha256:p.sha256,file_name:p.file,storage_path:path,mime_type:'image/jpeg',bytes:blob.size,status:'pending_review',metadata:{relay_repository:'aarontanofficial/anubis-ai-relay',relay_status:'submitted',image_sha256:p.sha256,relay_only:true,scheduled:false,published:false,budget_spent:false}}).select('id').single();
-   if(insert.error){await sb.storage.from('poster-library').remove([path]);throw insert.error;}
-   added++;
-  }
-  msg.textContent='Import complete: '+added+' poster(s) copied into private Supabase Storage; '+skipped+' duplicate(s) skipped. All imported posters are Pending Review.';
-  input.value='';await loadPosterLibrary();
- }catch(e){msg.textContent='Import stopped: '+e.message+' '+(added?'Successfully imported '+added+' before the error.':'');}
- finally{input.value='';btn.disabled=false;}
-}
+
 document.querySelectorAll('#posterFilters [data-filter]').forEach(b=>b.addEventListener('click',()=>{posterFilter=b.dataset.filter;renderPosterLibrary();}));
 
 /* ===== OpenArt local Windows worker ===== */
