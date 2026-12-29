@@ -1739,6 +1739,19 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
 }
 
 </style>
+
+<style id="draft-preview-toggle-style">
+#v-add .draft-preview-panel{align-self:start;position:sticky;top:16px;min-width:0}
+#v-add .draft-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#v-add .draft-preview-heading h2{margin:0;min-width:0}
+#v-add .draft-preview-heading button{flex:none;margin:0}
+#v-add .draft-preview-panel.is-minimized{padding:12px 16px}
+#v-add .draft-preview-panel.is-minimized #pv{display:none}
+#v-add .draft-preview-panel.is-minimized .draft-preview-heading{margin:0}
+#v-add .draft-preview-panel.is-expanded{grid-column:1/-1;position:relative;top:auto}
+#v-add .draft-preview-panel.is-expanded .draft-image-preview{max-height:78vh!important}
+@media(max-width:900px){#v-add .draft-preview-panel{position:relative;top:auto}#v-add .draft-preview-panel.is-expanded{grid-column:auto}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -1921,7 +1934,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
           <p class="field-hint">Tip: scheduled posts are not counted as published until you change the status to “Published — confirmed”.</p>
         </div>
       </div>
-      <div class="card draft-preview-panel" style="align-self:start;position:sticky;top:16px"><h2 id="pvTitle">Content preview</h2><div id="pv"><div class="draft-preview-empty">Attach a screenshot to view it here in a larger preview.</div></div></div>
+      <div class="card draft-preview-panel is-minimized" id="draftPreviewPanel"><div class="draft-preview-heading"><h2 id="pvTitle">Content preview</h2><button type="button" class="sec" id="draftPreviewToggle" onclick="toggleDraftPreview()">Maximize crop</button></div><div id="pv"><div class="draft-preview-empty">Attach a screenshot to view it here in a larger preview.</div></div></div>
     </div>
   </section>
 
@@ -3150,6 +3163,13 @@ async function readShots(list){
   st.textContent=added+' placement row(s) detected'+(failures.length?'; '+failures.length+' image(s) failed':'')+'. '+drafts.length+' total placement(s) ready for review.';
 }
 const opts = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${v}</option>`).join('');
+function toggleDraftPreview(){
+  const panel=$('draftPreviewPanel'),button=$('draftPreviewToggle');
+  if(!panel||!button)return;
+  const minimized=panel.classList.toggle('is-minimized');
+  panel.classList.toggle('is-expanded',!minimized);
+  button.textContent=minimized?'Maximize crop':'Minimize crop';
+}
 function showDraftPreview(index){
   if (!drafts.length) return;
   activeDraftPreview = Math.max(0, Math.min(index, drafts.length-1));
