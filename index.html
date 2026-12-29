@@ -2913,22 +2913,21 @@ async function markDuplicateDrafts(){
   const msg=$('shotMsg');
   try{
     importRecords=await getImportRecords();
-    let matched=0,review=0;
+    let suggested=0,review=0;
     for(const d of drafts){
       if(d.reviewInitialized)continue;
       d.ocrTitle=d.title;d.reviewInitialized=true;d.verified=false;d.on=false;
       const match=classifyDraft(d,importRecords);
       d.suggestions=match.suggestions;d.matchScore=match.bestScore;
-      d.matchId=match.matchId || (String(d.ocrTitle||'').trim() ? '__new' : '');
-      if(match.matchId){
-        const r=importRecords.find(x=>String(x.id)===match.matchId);
-        d.title=r.title;d.cat=r.category;d.on=true;d.autoMatched=true;matched++;
-      }else{
-        d.title=String(d.ocrTitle||'').trim();d.autoMatched=false;d.on=!!d.matchId;review++;
-        if(match.bestId)d.suggestedMatchId=match.bestId;
-      }
+      // OCR is only a hint: suggest a likely master record, but never silently
+      // replace the detected title or approve a placement from OCR alone.
+      d.matchId=match.bestId || (String(d.ocrTitle||'').trim() ? '__new' : '');
+      d.title=String(d.ocrTitle||'').trim();
+      d.autoMatched=false;
+      if(match.bestId){d.suggestedMatchId=match.bestId;suggested++;}
+      review++;
     }
-    msg.textContent=drafts.length+' detected placements · '+matched+' automatically matched to existing content · '+review+' need review.';
+    msg.textContent=drafts.length+' detected placements · '+suggested+' possible existing-content matches suggested · all placements await your confirmation.';
   }catch(e){importRecords=[];for(const d of drafts){d.on=false;d.verified=false;}msg.textContent='Could not load existing records: '+e.message+'. Do not save until records can be checked.';}
 }
 function importedTracking(row){
