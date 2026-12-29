@@ -1055,6 +1055,48 @@ button.sec{background:#fff;color:#315640;border:1px solid #dce6de;box-shadow:non
  #v-overview .ops-bar-row{margin:5px 0}
 }
 
+/* Overview: tighter dashboard cards to reduce vertical scrolling */
+#v-overview .overview-shell{gap:6px}
+#v-overview .overview-hero{padding:10px 16px;border-radius:13px;gap:12px}
+#v-overview .overview-hero h1{font-size:clamp(22px,2vw,28px);margin:4px 0 3px}
+#v-overview .overview-hero p{font-size:11px;line-height:1.25}
+#v-overview .overview-hero-actions{margin-top:6px;gap:6px}
+#v-overview .overview-hero-actions button{min-height:28px;padding:4px 9px;font-size:10px}
+#v-overview .overview-hero-side{min-width:132px;padding:8px 10px}
+#v-overview .overview-section-heading{margin:0}
+#v-overview .overview-section-heading h2{font-size:14px}
+#v-overview .overview-kpis{gap:7px}
+#v-overview .overview-kpi{padding:7px 10px;border-radius:10px}
+#v-overview .overview-kpi-top{font-size:9px}
+#v-overview .overview-icon{width:20px;height:20px;font-size:10px}
+#v-overview .overview-kpi>strong{font-size:21px;margin:1px 0}
+#v-overview .overview-kpi>small{font-size:8px;line-height:1.2}
+#v-overview .overview-main-grid{gap:7px}
+#v-overview .overview-panel{padding:9px 11px;border-radius:11px}
+#v-overview .overview-panel-head{margin-bottom:5px}
+#v-overview .overview-panel-head h2{font-size:13px}
+#v-overview .overview-panel-head p{font-size:9px;line-height:1.2}
+#v-overview .ops-bar-row{margin:5px 0;font-size:9px}
+#v-overview .ops-alert{padding:4px 0}
+#v-overview .ops-alert span{font-size:9px}
+#v-overview .overview-progress .overview-panel-head{margin-bottom:5px}
+#v-overview .overview-progress .content-progress-summary{gap:5px;margin-bottom:4px}
+#v-overview .overview-progress .content-progress-summary>div{padding:5px 7px;font-size:8px}
+#v-overview .overview-progress .content-progress-summary b{font-size:16px}
+#v-overview .content-progress-track{margin:4px 0 5px}
+#v-overview .content-stage-grid{gap:5px}
+#v-overview .content-stage{padding:5px 7px}
+#v-overview .content-stage-top{font-size:8px}
+#v-overview .content-stage-top b{font-size:12px}
+#v-overview .content-stage small{font-size:7px}
+#v-overview .content-progress-foot{font-size:7px;margin-top:4px}
+@media(max-width:640px){
+ #v-overview .overview-hero{padding:12px}
+ #v-overview .overview-kpi{padding:8px}
+ #v-overview .overview-kpi>strong{font-size:20px}
+ #v-overview .overview-panel{padding:10px}
+}
+
 /* Task register: compact vertical cards, five across on desktop */
 #v-quests #list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch}
 #v-quests #list .task{min-width:0;margin:0;padding:11px;border:1px solid #dce5ef;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(20,40,70,.05);display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
