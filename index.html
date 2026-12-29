@@ -2051,6 +2051,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
         <p>Prepare campaign concepts, captions, video scripts and poster artwork with your connected AI providers. Nothing is published automatically.</p>
       </header>
       <div class="ai-provider-grid">
+        <article class="ai-provider"><div class="ai-provider-top"><b>CLōD · Free-tier agent</b><span id="aiClodStatus" class="ai-state">Checking…</span></div><p>Primary content agent using the CLōD free text model. Image generation is kept separate until a free image route is verified.</p></article>
         <article class="ai-provider"><div class="ai-provider-top"><b>Groq</b><span id="aiGroqStatus" class="ai-state">Checking…</span></div><p>Content strategy, topic research, deduplication, campaign planning, copywriting and creative direction.</p></article>
         <article class="ai-provider"><div class="ai-provider-top"><b>Google AI Studio · Gemini</b><span id="aiGeminiStatus" class="ai-state">Checking…</span></div><p>Creative review, campaign writing and generated poster artwork.</p></article>
       </div>
@@ -2058,7 +2059,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
         <section class="ai-panel">
           <div class="ai-panel-head"><div><span class="ai-step">01 · BRIEF</span><h2>Build your creative</h2></div><span class="ai-lock">Private API connection</span></div>
           <label for="aiProvider">Text assistant</label>
-          <select id="aiProvider"><option value="groq">Groq · Fast content agent</option><option value="gemini">Gemini · Google AI Studio</option></select>
+          <select id="aiProvider"><option value="clod">CLōD · Free-tier content agent</option><option value="groq">Groq · Fast content agent</option><option value="gemini">Gemini · Google AI Studio</option></select>
           <label for="aiRole">Specialist agent</label>
           <select id="aiRole">
             <option value="strategist">Content Thinker · Strategy &amp; Ideation</option>
@@ -2075,7 +2076,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
             <button type="button" id="aiTextBtn" onclick="aiGenerate('text')">Generate content</button>
             <button type="button" class="ai-image-btn" id="aiPosterBtn" onclick="aiGenerate('poster')">Create poster image · Gemini</button>
           </div>
-          <p class="ai-note">Poster generation uses Gemini image generation. Groq can prepare the campaign brief and image prompt first. OpenArt video generation can be connected as a separate production provider later.</p>
+          <p class="ai-note">Text generation defaults to CLōD. Poster generation remains on Gemini until a genuinely free CLōD image model is verified; no paid fallback is used.</p>
           <p id="aiMessage" class="ai-message" aria-live="polite"></p>
         </section>
         <section class="ai-panel ai-output-panel">
@@ -2504,16 +2505,16 @@ async function loadAIStudio(){
 async function refreshAIStatus(){
   const {data,error}=await sb.functions.invoke('content-ai',{body:{action:'status'}});
   if(error||!data?.providers){
-    aiSetProviderStatus('aiGroqStatus',false);aiSetProviderStatus('aiGeminiStatus',false);
+    aiSetProviderStatus('aiClodStatus',false);aiSetProviderStatus('aiGroqStatus',false);aiSetProviderStatus('aiGeminiStatus',false);
     $('aiMessage').textContent='Could not check AI connections. '+(error?.message||'');
     return;
   }
-  aiSetProviderStatus('aiGroqStatus',!!data.providers.groq?.configured);
+  aiSetProviderStatus('aiClodStatus',!!data.providers.clod?.configured);\n  aiSetProviderStatus('aiGroqStatus',!!data.providers.groq?.configured);
   aiSetProviderStatus('aiGeminiStatus',!!data.providers.gemini?.configured);
   const missing=[];
-  if(!data.providers.groq?.configured)missing.push('GROQ_API_KEY');
+  if(!data.providers.clod?.configured)missing.push('CLOD_API_KEY');\n  if(!data.providers.groq?.configured)missing.push('GROQ_API_KEY');
   if(!data.providers.gemini?.configured)missing.push('GEMINI_API_KEY');
-  $('aiMessage').textContent=missing.length?'Add '+missing.join(' and ')+' in Supabase Edge Function secrets to activate all agents.':'Both AI providers are connected and ready.';
+  $('aiMessage').textContent=missing.length?'Add '+missing.join(' and ')+' in Supabase Edge Function secrets to activate all agents.':'CLōD, Groq and Gemini are connected and ready.';
 }
 async function aiGenerate(mode){
   const provider=mode==='poster'?'gemini':$('aiProvider').value;
