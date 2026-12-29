@@ -3860,8 +3860,8 @@ async function oaRequest(route,options={}){
   return type.includes('json')?response.json():response.blob();
 }
 async function oaConnect(){
-  const status=$('oaStatus'),token=$('oaToken').value.trim();if(!token){$('oaQuoteInfo').textContent='Paste the token printed by the Windows worker.';return;}
-  status.textContent='Connecting…';status.className='ai-state';
+  const status=$('oaStatus'),token=$('oaToken').value.trim()||localStorage.getItem('oaWorkerToken')||'';if(!token){$('oaQuoteInfo').textContent='Paste the token printed by the Windows worker.';return;}
+  $('oaToken').value=token;status.textContent='Connecting…';status.className='ai-state';
   try{const data=await oaRequest('/status');localStorage.setItem('oaWorkerToken',token);status.textContent='Windows worker connected';status.className='ai-state ready';$('oaQuoteInfo').textContent='OpenArt CLI is responding on your Windows PC. Choose a media type and check its cost.';}
   catch(e){status.textContent='Not connected';status.className='ai-state missing';$('oaQuoteInfo').textContent=e.message;}
 }
