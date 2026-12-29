@@ -1744,6 +1744,14 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
 #draftPreviewPanel.is-expanded .draft-image-preview{max-height:65vh!important}
 @media(max-width:600px){#draftPreviewPanel{right:10px;bottom:10px;width:calc(100vw - 20px);max-height:78vh}#draftPreviewPanel.is-minimized{width:auto;max-width:calc(100vw - 20px)}#draftPreviewPanel.is-expanded{width:calc(100vw - 20px)}}
 </style>
+
+/* Add Content: keep all three work areas expanded in the normal page flow. */
+#v-add .addgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;align-items:stretch!important}
+#v-add .addgrid>div{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;min-width:0!important}
+#v-add .addgrid>div>.card{width:100%!important;min-width:0!important;margin:0!important}
+#v-add #draftCard{display:block!important}
+#v-add #draftCard.hide{display:block!important}
+#v-add .draft-empty{padding:22px;border:1px dashed #cbd5e1;border-radius:14px;background:#f8fafc;color:#64748b;text-align:center}
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -1896,8 +1904,8 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
             <p id="shotMsg" class="meta"></p>
           </div>
         </div>
-        <div class="card hide" id="draftCard"><h2>Reconcile screenshot evidence</h2><p class="meta">Titles are matched automatically to existing content. Confident matches are selected for bulk saving; only uncertain placements need a manual match. A past date never proves publication.</p><div id="drafts"></div>
-          <div class="row" style="margin-top:10px"><button onclick="saveAllPlacements()">Save all placements</button><button class="sec" onclick="saveDrafts()">Save selected</button><button class="sec" onclick="clearDrafts()">Discard all</button></div><p id="dmsg" class="err"></p></div>
+        <div class="card" id="draftCard"><h2>Reconcile screenshot evidence</h2><p class="meta">Detected screenshot placements appear here for review. Upload a screenshot above to begin; each placement can be checked before saving.</p><div id="drafts"></div>
+          <div class="row" id="draftActions" style="margin-top:10px"><button onclick="saveAllPlacements()">Save all placements</button><button class="sec" onclick="saveDrafts()">Save selected</button><button class="sec" onclick="clearDrafts()">Discard all</button></div><p id="dmsg" class="err"></p></div>
         <div class="card add-entry-card">
           <div class="form-heading"><div><div class="sh-eyebrow">CONTENT WORKSPACE / ENTRY</div><h2 id="formTitle">Add content activity</h2><p class="meta">Create a planned task, record a published Facebook post, or log completed work.</p></div><span class="badge">NEW RECORD</span></div>
           <div class="add-step"><span>01</span><div><b>What did you work on?</b><small>Use the actual post headline or a clear activity name.</small></div></div>
@@ -1926,7 +1934,6 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
           <p class="field-hint">Tip: scheduled posts are not counted as published until you change the status to “Published — confirmed”.</p>
         </div>
       </div>
-      <div class="card draft-preview-panel is-minimized" id="draftPreviewPanel"><div class="draft-preview-heading"><h2 id="pvTitle">Content preview</h2><button type="button" class="sec" id="draftPreviewToggle" onclick="toggleDraftPreview()">Maximize crop</button></div><div id="pv"><div class="draft-preview-empty">Attach a screenshot to view it here in a larger preview.</div></div></div>
     </div>
   </section>
 
@@ -3174,7 +3181,9 @@ function showDraftPreview(index){
     : '<div class="draft-preview-empty">No crop was generated for this detected item.</div>';
 }
 function renderDrafts(){
-  $('draftCard').classList.toggle('hide', !drafts.length);
+  $('draftCard').classList.remove('hide');
+  $('draftActions')?.classList.toggle('hide', !drafts.length);
+  if(!drafts.length){$('drafts').innerHTML='<div class="draft-empty">No screenshot placements detected yet. Attach a Meta Business Suite screenshot in Quick Add to populate this review area.</div>';return;}
   $('drafts').innerHTML = `
     <nav class="placement-tabs" aria-label="Screenshot intake tabs">
       <button type="button" class="sec on" data-draft-tab="placements">Placements <b>${drafts.length}</b></button>
@@ -3193,7 +3202,7 @@ function renderDrafts(){
           <div class="placement-platforms">${(d.platforms||[]).map(p=>'<span class="badge">'+esc(PLATFORM_NAMES[p]||p)+'</span>').join('')||'<span class="meta">Platform needs confirmation</span>'}</div>
           <div class="placement-actions">
             <label class="placement-include"><input type="checkbox" data-i="${i}" data-k="on" ${d.on?'checked':''}> Confirm</label>
-            <button type="button" class="sec" data-preview="${i}">View</button>
+            
             <button type="button" class="sec" onclick="this.closest('.placement-card').querySelector('details').open=!this.closest('.placement-card').querySelector('details').open">Details</button>
           </div>
           <details class="placement-details">
@@ -3223,10 +3232,9 @@ function renderDrafts(){
         <label>Match master content<select data-i="${i}" data-k="matchId">${importTargetOptions(d)}</select></label>
       </article>`).join('')}</div>
     </section>`;
-  showDraftPreview(activeDraftPreview);
 }
 ['input', 'change'].forEach(ev => $('drafts').addEventListener(ev, e => { const i=e.target.dataset.i,k=e.target.dataset.k,p=e.target.dataset.platform;if(i===undefined)return;if(p){const d=drafts[+i];d.platforms=d.platforms||['facebook'];d.platforms=e.target.checked?[...new Set([...d.platforms,p])]:d.platforms.filter(x=>x!==p);d.verified=false;const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;return;}if(!k)return;const d=drafts[+i];if(k==='targetSearch'){const select=$('drafts').querySelector('[data-i="'+i+'"][data-k="matchId"]');if(select)select.innerHTML=importTargetOptions(d,e.target.value);return;}if(k==='matchId'){if(ev!=='change')return;d.matchId=e.target.value;const r=importRecords.find(x=>String(x.id)===d.matchId);if(r){d.title=r.title;d.cat=r.category;d.on=true;}else if(d.matchId==='__new'){d.on=true;}else{d.on=false;}d.autoMatched=false;d.verified=false;renderDrafts();return;}d[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='title'){d.autoMatched=false;const cards=$('drafts').querySelectorAll('.placement-card');if(cards[+i]){const h=cards[+i].querySelector('h3');if(h)h.textContent=d.title||'Title needs correction';}}if(k==='date'&&d.date){d.status=d.date<today()?'published':'scheduled';renderDrafts();return;}if(k==='verified')d.on=!!e.target.checked;if(!['on','verified'].includes(k))d.verified=false;if(k!=='verified'&&k!=='on'){const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;}}));
-$('drafts').addEventListener('click', e => { const tab=e.target.closest('[data-draft-tab]');if(tab){const key=tab.dataset.draftTab;$('drafts').querySelectorAll('[data-draft-tab]').forEach(x=>x.classList.toggle('on',x===tab));$('drafts').querySelectorAll('[data-draft-pane]').forEach(x=>x.classList.toggle('on',x.dataset.draftPane===key));return;}const b=e.target.closest('[data-preview]');if(!b)return;showDraftPreview(+b.dataset.preview);renderDrafts(); });
+$('drafts').addEventListener('click', e => { const tab=e.target.closest('[data-draft-tab]');if(tab){const key=tab.dataset.draftTab;$('drafts').querySelectorAll('[data-draft-tab]').forEach(x=>x.classList.toggle('on',x===tab));$('drafts').querySelectorAll('[data-draft-pane]').forEach(x=>x.classList.toggle('on',x.dataset.draftPane===key));return;} });
 function clearDrafts(){ drafts = []; renderDrafts(); $('shotMsg').textContent = ''; $('dmsg').textContent = ''; }
 function saveAllPlacements(){const pending=drafts.filter(d=>!d.saved);if(!pending.length){$('dmsg').textContent='No screenshot placements to save.';return;}pending.forEach(d=>{if(!d.matchId)d.matchId='__new';d.on=true;});saveDrafts();}
 async function saveDrafts(){
