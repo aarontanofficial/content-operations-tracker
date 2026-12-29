@@ -1062,18 +1062,24 @@ button.sec{background:#fff;color:#315640;border:1px solid #dce6de;box-shadow:non
 #v-add .placement-tabs button.on{background:#e8efff;color:#214f9e;border:1px solid #cbdcff}
 #v-add .placement-pane{display:none}
 #v-add .placement-pane.on{display:block}
-#v-add .placement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
-#v-add .placement-card{min-width:0;border:1px solid #dce5ef;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 4px 14px rgba(20,40,70,.05)}
-#v-add .placement-visual{height:clamp(145px,18vw,220px);background:#f2f5f8;display:grid;place-items:center;padding:8px}
+#v-add .placement-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;overflow-x:auto;padding:2px 2px 12px;align-items:stretch}
+#v-add .placement-card{min-width:0;border:1px solid #dce5ef;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 3px 12px rgba(20,40,70,.05);display:flex;flex-direction:column}
+#v-add .placement-visual{height:clamp(125px,14vw,175px);background:#f2f5f8;display:grid;place-items:center;padding:7px;flex:none}
 #v-add .placement-visual img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
-#v-add .placement-info{padding:13px}
-#v-add .placement-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#v-add .placement-info h3{font-size:16px;line-height:1.35;letter-spacing:0;text-transform:none;color:#172033;margin:9px 0 5px}
-#v-add .placement-platforms{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
-#v-add .placement-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:11px}
-#v-add .placement-actions button{min-height:36px;padding:6px 10px;font-size:13px;margin:0}
-#v-add .placement-include{display:flex;align-items:center;gap:5px;margin-right:auto;font-size:13px}
+#v-add .placement-info{padding:10px;display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+#v-add .placement-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#v-add .placement-info h3{font-size:13px;line-height:1.35;letter-spacing:0;text-transform:none;color:#172033;margin:3px 0;overflow-wrap:anywhere}
+#v-add .placement-platforms{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0}
+#v-add .placement-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:7px}
+#v-add .placement-actions button{min-height:32px;padding:5px 8px;font-size:12px;margin:0}
+#v-add .placement-include{display:flex;align-items:center;gap:5px;margin-right:auto;font-size:12px}
 #v-add .placement-include input{width:auto;margin:0}
+#v-add .placement-card .placement-title-input{width:100%;min-width:0;margin:2px 0;padding:7px 8px;font-size:12px;border:1px solid #d5deea;border-radius:8px}
+#v-add .placement-card .placement-match{width:100%;min-width:0;margin:2px 0;padding:7px 8px;font-size:11px;border:1px solid #d5deea;border-radius:8px;background:#fff}
+#v-add .placement-card .placement-title-note{font-size:10px;color:#64748b;line-height:1.35}
+#v-add .placement-card .placement-details{margin-top:6px}
+@media(max-width:1100px){#v-add .placement-grid{grid-template-columns:repeat(5,minmax(205px,1fr))}}
+@media(max-width:560px){#v-add .placement-grid{grid-template-columns:repeat(5,minmax(220px,1fr))}#v-add .placement-fields{grid-template-columns:1fr}#v-add .placement-visual{height:150px}}
 #v-add .placement-details{margin-top:12px;border-top:1px solid #e5eaf0;padding-top:9px}
 #v-add .placement-details summary{cursor:pointer;color:#2856b8;font-weight:700;font-size:13px}
 #v-add .placement-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -3026,13 +3032,16 @@ function renderDrafts(){
         <div class="placement-visual">${d.thumb?`<img src="${esc(d.thumb)}" alt="Detected Meta placement ${i+1}" loading="lazy" onclick="zoomImg(this.src)">`:'<div class="draft-thumb-empty">No crop available</div>'}</div>
         <div class="placement-info">
           <div class="placement-top"><span class="badge">${(d.status||'scheduled')==='published'?'Published':'Scheduled'}</span><span class="meta">Placement ${String(i+1).padStart(2,'0')}</span></div>
-          <h3>${esc(d.title||d.ocrTitle||'Title needs correction')}</h3>
+          <label class="placement-title-note">Content title · verify against the screenshot</label>
+          <input class="placement-title-input" data-i="${i}" data-k="title" value="${esc(d.title||d.ocrTitle||'')}" placeholder="Confirm the actual content title">
+          <label class="placement-title-note">Existing content match</label>
+          <select class="placement-match" data-i="${i}" data-k="matchId">${importTargetOptions(d)}</select>
           <p class="meta">${esc(d.date||'Date not detected')}${d.time?' · '+esc(fmt12(d.time)):''}</p>
           <div class="placement-platforms">${(d.platforms||[]).map(p=>'<span class="badge">'+esc(PLATFORM_NAMES[p]||p)+'</span>').join('')||'<span class="meta">Platform needs confirmation</span>'}</div>
           <div class="placement-actions">
-            <label class="placement-include"><input type="checkbox" data-i="${i}" data-k="on" ${d.on?'checked':''}> Include</label>
-            <button type="button" class="sec" data-preview="${i}">View crop</button>
-            <button type="button" class="sec" onclick="this.closest('.placement-card').querySelector('details').open=!this.closest('.placement-card').querySelector('details').open">Confirm details</button>
+            <label class="placement-include"><input type="checkbox" data-i="${i}" data-k="on" ${d.on?'checked':''}> Confirm</label>
+            <button type="button" class="sec" data-preview="${i}">View</button>
+            <button type="button" class="sec" onclick="this.closest('.placement-card').querySelector('details').open=!this.closest('.placement-card').querySelector('details').open">Details</button>
           </div>
           <details class="placement-details">
             <summary>Review date, status, platform and evidence</summary>
@@ -3063,7 +3072,7 @@ function renderDrafts(){
     </section>`;
   showDraftPreview(activeDraftPreview);
 }
-['input', 'change'].forEach(ev => $('drafts').addEventListener(ev, e => { const i=e.target.dataset.i,k=e.target.dataset.k,p=e.target.dataset.platform;if(i===undefined)return;if(p){const d=drafts[+i];d.platforms=d.platforms||['facebook'];d.platforms=e.target.checked?[...new Set([...d.platforms,p])]:d.platforms.filter(x=>x!==p);d.verified=false;const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;return;}if(!k)return;const d=drafts[+i];if(k==='targetSearch'){const select=$('drafts').querySelector('[data-i="'+i+'"][data-k="matchId"]');if(select)select.innerHTML=importTargetOptions(d,e.target.value);return;}if(k==='matchId'){if(ev!=='change')return;d.matchId=e.target.value;const r=importRecords.find(x=>String(x.id)===d.matchId);d.title=r?r.title:'';if(r)d.cat=r.category;d.on=!!d.matchId;d.verified=false;renderDrafts();return;}d[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='title'){const cards=$('drafts').querySelectorAll('.placement-card');if(cards[+i]){const h=cards[+i].querySelector('h3');if(h)h.textContent=d.title||'Title needs correction';}}if(k==='date'&&d.date){d.status=d.date<today()?'published':'scheduled';renderDrafts();return;}if(k==='verified')d.on=!!e.target.checked;if(!['on','verified'].includes(k))d.verified=false;if(k!=='verified'&&k!=='on'){const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;}}));
+['input', 'change'].forEach(ev => $('drafts').addEventListener(ev, e => { const i=e.target.dataset.i,k=e.target.dataset.k,p=e.target.dataset.platform;if(i===undefined)return;if(p){const d=drafts[+i];d.platforms=d.platforms||['facebook'];d.platforms=e.target.checked?[...new Set([...d.platforms,p])]:d.platforms.filter(x=>x!==p);d.verified=false;const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;return;}if(!k)return;const d=drafts[+i];if(k==='targetSearch'){const select=$('drafts').querySelector('[data-i="'+i+'"][data-k="matchId"]');if(select)select.innerHTML=importTargetOptions(d,e.target.value);return;}if(k==='matchId'){if(ev!=='change')return;d.matchId=e.target.value;const r=importRecords.find(x=>String(x.id)===d.matchId);if(r){d.title=r.title;d.cat=r.category;d.on=true;}else if(d.matchId==='__new'){d.on=true;}else{d.on=false;}d.autoMatched=false;d.verified=false;renderDrafts();return;}d[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='title'){d.autoMatched=false;const cards=$('drafts').querySelectorAll('.placement-card');if(cards[+i]){const h=cards[+i].querySelector('h3');if(h)h.textContent=d.title||'Title needs correction';}}if(k==='date'&&d.date){d.status=d.date<today()?'published':'scheduled';renderDrafts();return;}if(k==='verified')d.on=!!e.target.checked;if(!['on','verified'].includes(k))d.verified=false;if(k!=='verified'&&k!=='on'){const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;}}));
 $('drafts').addEventListener('click', e => { const tab=e.target.closest('[data-draft-tab]');if(tab){const key=tab.dataset.draftTab;$('drafts').querySelectorAll('[data-draft-tab]').forEach(x=>x.classList.toggle('on',x===tab));$('drafts').querySelectorAll('[data-draft-pane]').forEach(x=>x.classList.toggle('on',x.dataset.draftPane===key));return;}const b=e.target.closest('[data-preview]');if(!b)return;showDraftPreview(+b.dataset.preview);renderDrafts(); });
 function clearDrafts(){ drafts = []; renderDrafts(); $('shotMsg').textContent = ''; $('dmsg').textContent = ''; }
 function saveAllPlacements(){const pending=drafts.filter(d=>!d.saved);if(!pending.length){$('dmsg').textContent='No screenshot placements to save.';return;}pending.forEach(d=>{if(!d.matchId)d.matchId='__new';d.on=true;});saveDrafts();}
