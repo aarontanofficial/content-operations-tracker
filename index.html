@@ -2051,9 +2051,9 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
         <p>Prepare campaign concepts, captions, video scripts and poster artwork with your connected AI providers. Nothing is published automatically.</p>
       </header>
       <div class="ai-provider-grid">
-        <article class="ai-provider"><div class="ai-provider-top"><b>CLōD · Free-tier agent</b><span id="aiClodStatus" class="ai-state">Checking…</span></div><p>Primary content agent using the CLōD free text model. Image generation is kept separate until a free image route is verified.</p></article>
+        <article class="ai-provider"><div class="ai-provider-top"><b>CLōD · Free-tier agent</b><span id="aiClodStatus" class="ai-state">Checking…</span></div><p>Primary content agent using CLōD for free-tier text and approved FLUX.1 Schnell poster generation.</p></article>
         <article class="ai-provider"><div class="ai-provider-top"><b>Groq</b><span id="aiGroqStatus" class="ai-state">Checking…</span></div><p>Content strategy, topic research, deduplication, campaign planning, copywriting and creative direction.</p></article>
-        <article class="ai-provider"><div class="ai-provider-top"><b>Google AI Studio · Gemini</b><span id="aiGeminiStatus" class="ai-state">Checking…</span></div><p>Creative review, campaign writing and generated poster artwork.</p></article>
+        <article class="ai-provider"><div class="ai-provider-top"><b>Google AI Studio · Gemini</b><span id="aiGeminiStatus" class="ai-state">Checking…</span></div><p>Alternative text generation provider. Poster production is routed through CLōD FLUX.1 Schnell.</p></article>
       </div>
       <div class="ai-work-grid">
         <section class="ai-panel">
@@ -2074,9 +2074,9 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
           <textarea id="aiBrief" rows="7" placeholder="Ask Content Thinker to plan a fresh batch, screen previous topics, build a content calendar, or develop a campaign brief…"></textarea>
           <div class="ai-actions">
             <button type="button" id="aiTextBtn" onclick="aiGenerate('text')">Generate content</button>
-            <button type="button" class="ai-image-btn" id="aiPosterBtn" onclick="aiGenerate('poster')">Create poster image · Gemini</button>
+            <button type="button" class="ai-image-btn" id="aiPosterBtn" onclick="aiGenerate('poster')">Create poster image · CLōD FLUX.1 Schnell</button>
           </div>
-          <p class="ai-note">Text generation defaults to CLōD. Poster generation remains on Gemini until a genuinely free CLōD image model is verified; no paid fallback is used.</p>
+          <p class="ai-note">Poster generation uses one CLōD FLUX.1 Schnell image. The listed model price is $0.003 per image; you must approve each generation. No automatic retries or paid fallback. Keep the original approved logo separate for final placement.</p>
           <p id="aiMessage" class="ai-message" aria-live="polite"></p>
         </section>
         <section class="ai-panel ai-output-panel">
@@ -2519,10 +2519,14 @@ async function refreshAIStatus(){
   $('aiMessage').textContent=missing.length?'Add '+missing.join(' and ')+' in Supabase Edge Function secrets to activate all agents.':'CLōD, Groq and Gemini are connected and ready.';
 }
 async function aiGenerate(mode){
-  const provider=mode==='poster'?'gemini':$('aiProvider').value;
+  const provider=mode==='poster'?'clod':$('aiProvider').value;
   const role=$('aiRole').value;
   const brief=$('aiBrief').value.trim();
   if(!brief){$('aiMessage').textContent='Add a campaign brief first.';$('aiBrief').focus();return;}
+  if(mode==='poster'){
+    const approved=window.confirm('Approve one CLōD FLUX.1 Schnell image generation?\n\nListed model price: $0.003 for one image.\n\nThis sends one request. No automatic retry or paid fallback will be used. Actual provider pricing or taxes, if any, are controlled by CLōD.');
+    if(!approved)return;
+  }
   const taskSel=$('aiTask'),taskTitle=taskSel?.selectedOptions?.[0]?.textContent||'';
   const textBtn=$('aiTextBtn'),posterBtn=$('aiPosterBtn');
   textBtn.disabled=true;posterBtn.disabled=true;
@@ -2531,7 +2535,7 @@ async function aiGenerate(mode){
   $('aiModelLabel').textContent='Working…';aiImageDataUrl='';
   const wrap=$('aiImageWrap');wrap.innerHTML='<div class="ai-empty"><span>✦</span><b>Generating your creative…</b><small>Please keep this tab open.</small></div>';
   try{
-    const {data,error}=await sb.functions.invoke('content-ai',{body:{provider,mode,role,brief,taskTitle:taskSel?.value?taskTitle:'',action:'generate'}});
+    const {data,error}=await sb.functions.invoke('content-ai',{body:{provider,mode,role,brief,taskTitle:taskSel?.value?taskTitle:'',costApproval:mode==='poster'?'0.003':undefined,action:'generate'}});
     if(error){
       let detail=data?.error||data?.message||'';
       const response=error?.context;
@@ -2544,7 +2548,1393 @@ async function aiGenerate(mode){
     if(data?.error)throw new Error(data.error);
     $('aiOutput').textContent=data?.text|| (mode==='poster'?'Poster image generated.':'No text returned.');
     $('aiCopyBtn').disabled=!data?.text;
-    $('aiModelLabel').textContent=(data?.provider||provider)+' · '+(data?.model||'model');
+    $('aiModelLabel').textContent=(data?.provider||provider)+' · '+(data?.model||'model')+(data?.costUsd?' · 
+    if(data?.imageBase64){
+      aiImageDataUrl='data:'+(data.imageMime||'image/png')+';base64,'+data.imageBase64;
+      const img=document.createElement('img');img.src=aiImageDataUrl;img.alt='AI-generated SKY TruFiber campaign poster preview';
+      wrap.replaceChildren(img);$('aiDownloadBtn').classList.remove('hide');
+    }else{
+      wrap.innerHTML='<div class="ai-empty"><span>✓</span><b>Draft generated</b><small>Review the output before using it.</small></div>';
+    }
+    $('aiMessage').textContent='Generation complete. Review all facts, campaign details and creative before use.';
+  }catch(e){
+    $('aiOutput').textContent='';wrap.innerHTML='<div class="ai-empty"><span>!</span><b>Generation could not complete</b><small>'+esc(e.message||String(e))+'</small></div>';
+    $('aiMessage').textContent=e.message||'AI request failed.';
+    $('aiModelLabel').textContent='Request failed';
+  }finally{textBtn.disabled=false;posterBtn.disabled=false;}
+}
+async function aiCopyOutput(){
+  const value=$('aiOutput').textContent||'';
+  if(!value||value==='No output yet.')return;
+  try{await navigator.clipboard.writeText(value);$('aiMessage').textContent='Output copied to clipboard.';}
+  catch(e){$('aiMessage').textContent='Clipboard access was blocked by the browser.';}
+}
+function aiDownloadImage(){
+  if(!aiImageDataUrl)return;
+  const a=document.createElement('a');a.href=aiImageDataUrl;a.download='sky-trufiber-ai-poster.png';document.body.appendChild(a);a.click();a.remove();
+}
+function showView(v){ dockDraftPreview(); if (v === 'ai') { loadAIStudio(); loadOpenArtAssets(); } if (v === 'leads' && !leadLoaded) loadLeads(); if (v === 'album') loadAlbum(); if (v === 'hunter') { document.getElementById('v-hunter').classList.add('on'); renderHunter(); } document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); scrollTo({top:0, behavior:'smooth'}); }
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showView(b.dataset.v)));
+function welcome(){ return; /* legacy game welcome disabled */
+/*
+  const el = document.createElement('div'); el.className = 'welcome';
+  el.innerHTML = '<div><div class="slits"><i></i><i></i></div><b>Welcome back, ' + esc(profile.name || 'Hunter') + '</b><span>Quest log opened</span></div>'; document.body.appendChild(el);
+  fxBoost = 1;
+  setTimeout(() => el.remove(), 2200);
+*/
+}
+function countUp(el, to){ const from = parseInt(el.textContent) || 0; if (from === to) { el.textContent = to; return; } const t0 = performance.now(); (function step(t){ const k = Math.min((t - t0) / 700, 1); el.textContent = Math.round(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); })(t0); }
+
+async function load(){
+  const d = $('day').value || today();
+  $('day').value = d;
+  const [dayResult, monthResult] = await Promise.all([
+    sb.from('tasks').select('*').eq('task_date', d).order('scheduled_time', {nullsFirst:false}),
+    sb.from('tasks').select('id,title,task_date,status,category,scheduled_time').gte('task_date', d.slice(0,7)+'-01').lte('task_date', new Date(Date.UTC(+d.slice(0,4), +d.slice(5,7), 0)).toISOString().slice(0,10))
+  ]);
+  if (dayResult.error) { $('list').innerHTML = `<p class="err">${esc(dayResult.error.message)}</p>`; return; }
+  tasks = dayResult.data || [];
+  monthTasks = monthResult.error ? tasks : (monthResult.data || []);
+  render(); renderCompletionCalendar(); loadStats();
+  syncBatchFromTasks(d, tasks);
+}
+async function syncBatchFromTasks(date, rows){
+  if(date!==batchTargetDate()) return;
+  const mapping={
+    'Prepare and publish weather update':'weather',
+    'Prepare and publish internet trivia #1':'trivia1',
+    'Prepare and publish internet trivia #2':'trivia2',
+    'Prepare and publish internet trivia #3':'trivia3',
+    'Prepare and publish subscription promotion / meme':'promo'
+  };
+  const plan=readBatchForm(); let changed=false;
+  (rows||[]).forEach(task=>{
+    const key=mapping[task.title];
+    if(!key) return;
+    const completed=['prepared','scheduled','published','completed'].includes(task.status);
+    if(!!plan[key].done!==completed){plan[key].done=completed;changed=true;}
+  });
+  if(!changed) return;
+  paintBatchPlan(plan);
+  try{localStorage.setItem('sh_batch_'+date,JSON.stringify(plan));}catch(e){}
+  const {data:auth}=await sb.auth.getUser();
+  if(auth?.user){
+    const {error}=await sb.from('batch_plans').upsert({
+      user_id:auth.user.id,plan_date:date,plan_data:plan,updated_at:new Date().toISOString()
+    },{onConflict:'user_id,plan_date'});
+    if(error) batchSyncLabel('Quest progress updated locally · cloud sync needs attention');
+  }
+}
+function renderCompletionCalendar(){
+  const grid=$('ccGrid'), label=$('ccMonth'); if(!grid||!label) return;
+  const selected=$('day').value||today(), [yy,mm]=selected.split('-').map(Number);
+  const first=new Date(Date.UTC(yy,mm-1,1)), offset=first.getUTCDay();
+  label.textContent=first.toLocaleDateString('en-PH',{month:'long',year:'numeric',timeZone:'UTC'});
+  const weekday=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const cells=[];
+  weekday.forEach(w=>cells.push('<div class="cc-weekday">'+w+'</div>'));
+  const startDate=new Date(Date.UTC(yy,mm-1,1-offset));
+  for(let i=0;i<42;i++){
+    const dt=new Date(startDate);dt.setUTCDate(startDate.getUTCDate()+i);
+    const date=dt.toISOString().slice(0,10), dayRows=monthTasks.filter(t=>t.task_date===date).sort((a,b)=>(a.scheduled_time||'').localeCompare(b.scheduled_time||''));
+    const cleared=dayRows.filter(t=>DONE.includes(t.status)).length;
+    const outside=dt.getUTCMonth()!==mm-1?' outside':'';
+    const chosen=date===selected?' selected':'';
+    const isToday=date===today()?' today':'';
+    const dots=dayRows.map(t=>'<i class="cc-dot '+(DONE.includes(t.status)?'complete':(['prepared','scheduled'].includes(t.status)?t.status:'pending'))+'"></i>').join('');
+    const dateLabel=dt.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+    const tipRows=dayRows.length?dayRows.map(t=>'<div class="cc-tip-row"><i class="cc-dot '+(DONE.includes(t.status)?'complete':(['prepared','scheduled'].includes(t.status)?t.status:'pending'))+'"></i><span class="cc-tip-title">'+esc(t.title)+'</span></div>').join(''):'<div class="cc-tip-empty">No activities scheduled</div>';
+    const tooltip='<span class="cc-day-tip"><span class="cc-tip-date">'+dateLabel+'</span><span class="cc-tip-count">'+dayRows.length+' activit'+(dayRows.length===1?'y':'ies')+' · '+cleared+' completed</span>'+tipRows+'</span>';
+    cells.push('<button type="button" class="cc-day'+outside+chosen+isToday+'" aria-label="'+date+', '+dayRows.length+' activities, '+cleared+' completed" title="'+date+' · '+dayRows.length+' activities" onclick="selectCalendarDate(\''+date+'\')"><span class="cc-num">'+dt.getUTCDate()+'</span><span class="cc-markers">'+dots+'</span>'+tooltip+'</button>');
+  }
+  grid.innerHTML=cells.join('');
+}
+function moveCalendarMonth(delta){
+  const d=$('day').value||today(),[y,m]=d.split('-').map(Number);
+  const next=new Date(Date.UTC(y,m-1+delta,1));
+  $('day').value=next.toISOString().slice(0,10);load();
+}
+async function selectCalendarDate(date){
+  $('day').value=date;await load();
+}
+
+function render(){
+  renderCompletionCalendar();
+  const done=tasks.filter(t=>DONE.includes(t.status)).length;
+  $('progress').textContent=`${done} of ${tasks.length} quests cleared · ${tasks.length-done} active`;
+  const q=($('qSearch')?.value||'').trim().toLowerCase();
+  const filtered=tasks.filter(qMatch);
+  const shown=filtered.filter(t=>!q||[t.title,t.notes,t.fb_url,CAT[t.category],STATUS[t.status]].some(v=>String(v||'').toLowerCase().includes(q)));
+  const counts={pending:tasks.filter(t=>t.status==='pending').length,prepared:tasks.filter(t=>t.status==='prepared').length,scheduled:tasks.filter(t=>t.status==='scheduled').length,cleared:done};
+  const statBox=(n,l,c)=>'<div class="qmetric '+c+'"><b>'+n+'</b><span>'+l+'</span></div>';
+  if($('questCommandStats')) $('questCommandStats').innerHTML=statBox(counts.pending,'Pending','pending')+statBox(counts.prepared,'Prepared','prepared')+statBox(counts.scheduled,'Scheduled','scheduled')+statBox(counts.cleared,'Cleared','cleared');
+  $('list').innerHTML=shown.length?shown.map(t=>`
+    <div class="task ${DONE.includes(t.status)?'done':''}">
+      <div class="t">${esc(t.title)}</div>
+      <div class="meta"><span class="badge s-${t.status}">${STATUS[t.status]}</span> ${esc(CAT[t.category])}${t.scheduled_time?' · '+t.scheduled_time.slice(0,5):''}${XP[t.status]?'<span class="rw">+'+XP[t.status]+' XP · +'+XP[t.status]+' gold</span>':''}</div>
+      ${t.fb_url?linkRow(t.fb_url):''}
+      ${t.notes?'<div class="meta">'+esc(socialMetaFromNotes(t.notes,t.fb_url).notes)+'</div>':''}
+      ${trackingSummary(socialMetaFromNotes(t.notes,t.fb_url))?'<div class="meta">'+esc(trackingSummary(socialMetaFromNotes(t.notes,t.fb_url)))+'</div>':''}
+      ${trackingEvidence(socialMetaFromNotes(t.notes,t.fb_url))}
+      ${t.post_id?'<div class="pid">Post ID: '+esc(t.post_id)+'</div>':''}
+      ${t.image_thumb?'<img class="qimg" src="'+esc(t.image_thumb)+'" alt="Screenshot" onclick="zoomImg(this.src)">':''}
+      <div class="row" style="margin-top:6px">
+        ${t.status==='scheduled'?'<button class="ok" onclick="setStatus(\''+t.id+'\',\'published\')">Confirm published</button>':''}
+        <select onchange="setStatus('${t.id}',this.value)">${Object.entries(STATUS).map(([k,v])=>'<option value="'+k+'" '+(k===t.status?'selected':'')+'>'+v+'</option>').join('')}</select>
+        <button class="sec" onclick="editTask('${t.id}')">Edit</button>
+        ${DONE.includes(t.status)?'<button class="sec" onclick="setStatus(\''+t.id+'\',\'pending\')">Reopen</button>':''}
+        <button class="del" onclick="delTask('${t.id}')">Delete</button>
+      </div>
+    </div>`).join(''):'<div class="quest-empty"><b>No matching tasks</b><span>Try another filter or create a new quest.</span><button class="sec" onclick="showView(\'add\')">Create task</button></div>';
+}
+let savingTask=false;
+function setEntryDate(offset){$('tdate').value=addDays(today(),offset);updatePreview();}
+function applyEntryPreset(mode){
+ if(mode==='planned'){$('status').value='pending';$('tdate').value=today();$('ttime').value='';}
+ if(mode==='prepared'){$('status').value='prepared';$('tdate').value=today();}
+ if(mode==='published'){$('status').value='published';$('tdate').value=today();$('ttime').value=nowHM();}
+ if(mode==='scheduled'){$('status').value='scheduled';$('tdate').value=today();}
+ updateStatusHint();updatePreview();
+}
+function updateStatusHint(){
+ const hints={pending:'Pending — work has not started yet.',prepared:'Prepared — content is ready but not yet scheduled.',scheduled:'Scheduled — set for publication; not yet confirmed live.',published:'Published — confirmed live on Facebook or the relevant channel.',completed:'Completed — activity finished; not necessarily a Facebook publication.'};
+ const el=$('statusHint');if(el)el.textContent=hints[$('status').value]||'Select the current work status.';
+}
+async function saveTask(mode='done'){
+ if(savingTask)return;
+ const platforms=selectedPlatforms(),links=platformLinksFromForm();
+ const invalid=Object.entries(links).find(([p,u])=>u&&!(u.startsWith('http://')||u.startsWith('https://')));
+ const prior=tasks.find(x=>String(x.id)===$('tid').value);const tracking=prior?importedTracking(prior):{channels:{},evidence:[]};
+ const prep=$('preparationDate').value; if(prep)tracking.preparationDate=prep;else if(!tracking.preparationDate&&$('status').value==='prepared')tracking.preparationDate=$('tdate').value;
+ const row={title:$('title').value.trim(),category:$('cat').value,status:$('status').value,task_date:$('tdate').value,scheduled_time:$('ttime').value||null,fb_url:links.facebook||null,notes:socialNotes($('notes').value.trim(),platforms,links,tracking),updated_at:new Date().toISOString()};
+ if(shotThumb)row.image_thumb=shotThumb;
+ if(!row.title){$('formMsg').textContent='Please enter the actual content title or activity name.';$('title').focus();return;}
+ if(!platforms.length){$('formMsg').textContent='Select at least one publishing platform.';return;}
+ if(invalid){$('formMsg').textContent='Enter a valid '+PLATFORM_NAMES[invalid[0]]+' URL beginning with http:// or https://.';return;}
+ if(!row.task_date){$('formMsg').textContent='Please choose the activity or publication date.';$('tdate').focus();return;}
+ if(row.fb_url&&!/^https?:\/\//i.test(row.fb_url)){$('formMsg').textContent='Enter a complete URL beginning with http:// or https://.';$('url').focus();return;}
+ const id=$('tid').value;
+ if(row.status==='published'&&row.task_date>today()){$('formMsg').textContent='A future date cannot be published.';return;}
+ if(row.status==='published'&&prior?.status!=='published'&&!Object.values(links).some(Boolean)&&!(tracking.evidence||[]).some(e=>e.status==='published')){$('formMsg').textContent='Attach a verified live post URL or use screenshot reconciliation to save publication proof.';return;}
+ if(row.status==='published'&&prior?.status!=='published'&&!confirm('Confirm that every selected platform is actually published and that you have verified publication evidence. A scheduled date is not proof.'))return;
+ for(const p of platforms){const c={...(tracking.channels[p]||{})};if(!prior||prior.status!==row.status||!c.status)c.status=row.status;const sd=$('scheduledDate').value||(row.status==='scheduled'?row.task_date:'');if(sd&&(!c.scheduledDate||row.status==='scheduled')){c.scheduledDate=sd;if(row.status==='scheduled')c.scheduledTime=row.scheduled_time;}if(row.status==='published'&&(!c.publishedDate||prior?.status!==row.status)){c.publishedDate=row.task_date;c.publishedTime=row.scheduled_time;}tracking.channels[p]=c;}row.notes=socialNotes($('notes').value.trim(),platforms,links,tracking);
+ if(!id){
+   const {data:matches,error:checkError}=await sb.from('tasks').select('id,title,task_date').eq('task_date',row.task_date).ilike('title',row.title).limit(5);
+   if(checkError){$('formMsg').textContent='Could not check for duplicate records: '+checkError.message;return;}
+   if(matches?.length&&!confirm('A record with this title and date may already exist. Save another copy anyway?'))return;
+ }
+ savingTask=true;const btn=$('saveRecordBtn');if(btn){btn.disabled=true;btn.textContent='Saving…';}
+ $('formMsg').textContent='Saving your record…';
+ try{
+   const {error}=id?await sb.from('tasks').update(row).eq('id',id):await sb.from('tasks').insert(row);
+   if(error){$('formMsg').textContent='Could not save: '+error.message;return;}
+   const date=row.task_date;
+   if(mode==='another'){
+     resetForm();$('tdate').value=date;$('cat').value=row.category;setPlatformFields(platforms,{});$('status').value='pending';updateStatusHint();updatePreview();
+     $('formMsg').textContent='Saved. Ready for your next record.';$('title').focus();await load();toast('Record saved. Add the next one.');
+   }else{
+     resetForm();$('day').value=date;await load();showView('quests');toast(id?'Record updated':'Record saved');
+   }
+ }catch(e){$('formMsg').textContent='Unexpected save error: '+e.message;}
+ finally{savingTask=false;if(btn){btn.disabled=false;btn.textContent='Save record';}}
+}
+function editTask(id){
+  const t = tasks.find(x => x.id === id); if (!t) return;
+  $('tid').value = t.id; $('title').value = t.title; $('cat').value = t.category; $('status').value = t.status;
+  $('tdate').value = t.task_date; $('ttime').value = t.scheduled_time ? t.scheduled_time.slice(0,5) : '';
+  const sm=socialMetaFromNotes(t.notes,t.fb_url),tr=importedTracking(t);$('preparationDate').value=tr.preparationDate||'';$('scheduledDate').value=Object.values(tr.channels).find(c=>c.scheduledDate)?.scheduledDate||''; setPlatformFields(sm.platforms.length?sm.platforms:(t.fb_url?['facebook']:[]),sm.links); $('notes').value=sm.notes; $('formTitle').textContent = 'Edit content activity'; updateStatusHint(); shotThumb = null; const im = $('shotImg'); if (t.image_thumb) { im.src = t.image_thumb; im.classList.remove('hide'); } else im.classList.add('hide');
+  showView('add'); updatePreview();
+}
+function zoomImg(src){ const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:40;background:#000d;display:grid;place-items:center;cursor:zoom-out;padding:12px'; o.innerHTML = `<img src="${esc(src)}" style="max-width:100%;max-height:100%;border-radius:8px" alt="Screenshot">`; o.onclick = () => o.remove(); document.body.appendChild(o); }
+function resetForm(){ ['tid','title','ttime','url','igUrl','ttUrl','notes','preparationDate','scheduledDate'].forEach(i => $(i).value=''); setPlatformFields(['facebook'],{}); $('tdate').value=$('day').value||today(); $('status').value='pending'; $('cat').value='posting'; $('formTitle').textContent='Add content activity'; $('shotImg').classList.add('hide'); $('shotMsg').textContent=''; $('formMsg').textContent=''; shotThumb=null; updateStatusHint(); updatePreview(); }
+async function setStatus(id, s){const t=tasks.find(r=>String(r.id)===String(id));if(!t||t.status===s)return;if(s==='scheduled'||s==='published'||t.status==='scheduled'||t.status==='published'){editTask(id);$('status').value=s;updateStatusHint();updatePreview();$('formMsg').textContent='Verify the actual date, platform and evidence before saving the status change.';return;}const tr=importedTracking(t);if(s==='prepared'&&!tr.preparationDate)tr.preparationDate=t.task_date;const sm=socialMetaFromNotes(t.notes,t.fb_url);for(const p of sm.platforms)tr.channels[p]={...(tr.channels[p]||{}),status:s};const {error}=await sb.from('tasks').update({status:s,notes:socialNotes(sm.notes,sm.platforms,sm.links,tr),updated_at:new Date().toISOString()}).eq('id',id);if(error)toast(error.message);load();}
+async function delTask(id){ if (confirm('Delete this quest?')) { await sb.from('tasks').delete().eq('id', id); load(); } }
+
+/* Game layer: XP, level, streak and gold are computed from your recorded tasks. */
+const rankOf = l => l >= 18 ? 'S' : l >= 12 ? 'A' : l >= 8 ? 'B' : l >= 5 ? 'C' : l >= 3 ? 'D' : 'E';
+function toast(msg){ const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 2500); }
+function renderContentProgress(rows){
+ const content=rows.filter(t=>t.category!=='barangay');
+ const count=k=>content.filter(t=>t.status===k).length;
+ const pending=count('pending'),prepared=count('prepared'),scheduled=count('scheduled'),published=count('published'),completed=count('completed');
+ const total=content.length,active=pending+prepared+scheduled,rate=total?Math.round(published/total*100):0;
+ $('ctTotal').textContent=total;
+ $('ctPublished').textContent=published;
+ $('ctActive').textContent=active;
+ $('ctRate').textContent=rate+'%';
+ $('ctProgressFill').style.width=rate+'%';
+ $('ctProgressBar').setAttribute('aria-valuenow',String(rate));
+ const stages=[['Pending',pending,'Waiting for preparation','pending'],['Prepared',prepared,'Creative and copy prepared','prepared'],['Scheduled',scheduled,'Queued for publishing','scheduled'],['Published',published,'Confirmed live posts','published']];
+ const max=Math.max(1,...stages.map(x=>x[1]));
+ $('contentStageGrid').innerHTML=stages.map(([name,value,desc,key])=>'<article class="content-stage '+key+'"><div class="content-stage-top"><span>'+name+'</span><b>'+value+'</b></div><div class="content-stage-track"><i style="width:'+Math.round(value/max*100)+'%"></i></div><small>'+desc+'</small></article>').join('')+(completed?'<p class="content-progress-note">'+completed+' item(s) marked Completed are kept separate and are not counted as confirmed publications.</p>':'');
+ $('ctFootnote').textContent=total?published+' of '+total+' tracked content item(s) are confirmed published. '+active+' remain in the preparation or scheduling pipeline.':'No content records found yet. Add content to start tracking progress.';
+}
+function renderOpsCockpit(rows){
+ renderContentProgress(rows);
+ const total=rows.length, count=k=>rows.filter(t=>t.status===k).length, published=count('published'), completed=count('completed'), prepared=count('prepared'), scheduled=count('scheduled'), pending=count('pending'), done=published+completed;
+ const overdue=rows.filter(t=>t.task_date<today()&&!DONE.includes(t.status)), dueSoon=rows.filter(t=>t.task_date>=today()&&t.task_date<=addDays(today(),7)&&['pending','prepared','scheduled'].includes(t.status));
+ const attention=overdue.length+pending;
+ $('opsPipeline').textContent=prepared+scheduled; $('opsPublished').textContent=published; $('opsAttention').textContent=attention; $('opsRate').textContent=(total?Math.round(done/total*100):0)+'%';
+ const stages=[['Pending',pending],['Prepared',prepared],['Scheduled',scheduled],['Published',published],['Completed',completed]], max=Math.max(1,...stages.map(x=>x[1]));
+ $('opsPipelineBars').innerHTML=stages.map(([n,v])=>'<div class="ops-bar-row"><span>'+n+'</span><div class="ops-bar-track"><i style="width:'+Math.round(v/max*100)+'%"></i></div><b>'+v+'</b></div>').join('')+'<p class="meta">'+total+' total tasks tracked</p>';
+ const items=[];
+ overdue.sort((a,b)=>a.task_date.localeCompare(b.task_date)).slice(0,3).forEach(t=>items.push({kind:'Overdue',tone:'danger',title:t.title,date:t.task_date}));
+ if(pending) items.push({kind:'Pending',tone:'warn',title:pending+' task(s) still need preparation',date:'Action required'});
+ if(!items.length&&dueSoon.length) items.push({kind:'Upcoming',tone:'info',title:dueSoon.length+' task(s) scheduled or open in the next 7 days',date:'Plan ahead'});
+ if(!items.length) items.push({kind:'On track',tone:'good',title:'No overdue or pending tasks detected',date:'Keep the pipeline moving'});
+ $('opsAlerts').innerHTML=items.slice(0,5).map(x=>'<div class="ops-alert '+x.tone+'"><b>'+x.kind+'</b><span>'+esc(x.title)+'</span><small>'+esc(x.date)+'</small></div>').join('');
+}
+async function loadStats(){
+  const {data} = await sb.from('tasks').select('id,title,task_date,status,scheduled_time,category').limit(5000);
+  const rows = data || []; renderOpsCockpit(rows); let xp = 0, pub = 0, perfect = 0; const done = {}, tot = {};
+  rows.forEach(t => { xp += XP[t.status] || 0; tot[t.task_date] = (tot[t.task_date] || 0) + 1; if (DONE.includes(t.status)) done[t.task_date] = (done[t.task_date] || 0) + 1; if (t.status === 'published') pub++; });
+  Object.keys(tot).forEach(d => { if (tot[d] >= 3 && done[d] === tot[d]) { perfect++; xp += 25; } });
+  let streak = 0, d = done[today()] ? today() : addDays(today(), -1);
+  while (done[d]) { streak++; d = addDays(d, -1); }
+  let best = 0, run = 0, prev = null;
+  Object.keys(done).sort().forEach(x => { run = prev && addDays(prev, 1) === x ? run + 1 : 1; best = Math.max(best, run); prev = x; });
+  const lv = Math.floor(Math.sqrt(xp / 40)) + 1, base = 40 * (lv - 1) ** 2, next = 40 * lv ** 2;
+  $('rank').textContent = rankOf(lv); setRank(rankOf(lv)); totalXp = xp; userLv = lv; updateGold(); const np = phaseOf(lv); if (lastPhase !== null && np > lastPhase) phaseUp(np); lastPhase = np; setPhase(np); $('lv').textContent = 'Level ' + lv;
+  $('xpbar').style.width = Math.round((xp - base) / (next - base) * 100) + '%';
+  $('xptxt').textContent = `${xp} XP · ${next - xp} to level ${lv + 1}`;
+  countUp($('streak'), streak); $('best').textContent = 'Best ' + best;
+  const cnt = {barangay:0, trivia:0, posting:0}; rows.forEach(t => { if (DONE.includes(t.status) && t.category in cnt) cnt[t.category]++; });
+  const ST = [['Strength', 10 + 2 * cnt.barangay, 'Barangay events cleared'], ['Agility', 10 + 2 * cnt.posting, 'Posts cleared'], ['Intelligence', 10 + 2 * cnt.trivia, 'Trivia cleared'], ['Stamina', 10 + 3 * best, 'Best streak in days']];
+  $('stats').innerHTML = ST.map(([n, v, d]) => `<div class="stat" title="${d}"><span>${n}</span><b>${v}</b><i><u style="width:${Math.min(100, v)}%"></u></i></div>`).join('') + '<p class="meta">Strength comes from Barangay events, Agility from posts, Intelligence from trivia and Stamina from your best streak.</p>';
+  const SK = [[pub > 0, 'Confirmed Post', 'Confirm your first published post'], [best >= 3, 'Streak Walker', 'Reach a 3-day streak'], [best >= 7, 'Iron Will', 'Reach a 7-day streak'], [perfect > 0, 'Flawless Day', 'Clear 3 or more quests in one day'], [lv >= 5, 'Shadow Hunter', 'Reach level 5'], [lv >= 12, 'System User', 'Reach level 12'], [lv >= 18, 'Class S', 'Reach level 18']];
+  $('badges').innerHTML = SK.map(([on, n, d]) => `<div class="skill ${on ? 'on' : ''}"><span class="hex" aria-hidden="true"></span><div><b>${n}</b><small>${d}</small></div><em>${on ? 'Unlocked' : 'Locked'}</em></div>`).join('');
+  $('risk').innerHTML = streak > 0 && !done[today()] ? `<div class="warn"><span><b>Streak at risk.</b> Clear one quest today to keep your ${streak}-day streak.</span><button onclick="showView('add')">Add quest</button></div>` : '';
+  const tdy = rows.filter(t => t.task_date === today()), cleared = tdy.filter(t => DONE.includes(t.status)).length;
+  const openCount = tdy.length - cleared, pct = tdy.length ? Math.round(cleared / tdy.length * 100) : 0;
+  $('shGreeting').textContent = `Welcome back, ${profile.name || 'Hunter'}.`;
+  $('shDate').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'}) + ' · Your real-world missions build your Hunter progression.';
+  $('shQuestCount').textContent = tdy.length;
+  $('shQuestHint').textContent = tdy.length ? 'Missions scheduled today' : 'No missions added yet';
+  $('shDoneCount').textContent = cleared;
+  $('shDoneHint').textContent = cleared ? 'Progress is being made' : 'Your first clear awaits';
+  $('shOpenCount').textContent = openCount;
+  $('shOpenHint').textContent = openCount ? 'Missions remaining' : (tdy.length ? 'Daily missions cleared' : 'Ready when you are');
+  $('shProgressText').textContent = pct + '%';
+  $('shProgressFill').style.width = pct + '%';
+  $('shProgressBar').setAttribute('aria-valuenow', String(pct));
+  $('tiles').innerHTML = [[tdy.length, 'Quests today'], [cleared, 'Cleared'], [tdy.filter(t => t.status === 'scheduled').length, 'Scheduled, not yet confirmed'], [tdy.length - cleared, 'Still open']].map(([n, l]) => `<div class="tile"><b>${n}</b>${l}</div>`).join('');
+  const nowM = mins(nowHM()), openQ = tdy.filter(t => !DONE.includes(t.status)).sort((a, b) => (a.scheduled_time || '99:99').localeCompare(b.scheduled_time || '99:99'));
+  const nq = openQ.find(t => t.scheduled_time && mins(t.scheduled_time.slice(0, 5)) >= nowM) || openQ[0];
+  $('next').innerHTML = nq ? `<div class="t">${esc(nq.title)}</div><div class="meta"><span class="badge s-${nq.status}">${STATUS[nq.status]}</span> ${esc(CAT[nq.category])}${nq.scheduled_time ? ' · ' + nq.scheduled_time.slice(0, 5) : ''}</div>` : '<p class="meta">Nothing open. Add a quest to keep your streak going.</p>';
+  $('week').innerHTML = [6,5,4,3,2,1,0].map(i => { const dd = addDays(today(), -i); return `<div class="day ${done[dd] ? 'on' : ''}"><i></i>${new Date(dd + 'T00:00:00Z').toLocaleDateString('en-US', {weekday:'short', timeZone:'UTC'})}</div>`; }).join('');
+  /* Level-up effects disabled in professional dashboard. */
+  /* XP notifications removed from the work dashboard. */
+  lastXp = xp; lastLv = lv;
+}
+
+function range(kind){
+  const d = new Date($('day').value + 'T00:00:00Z');
+  if (kind === 'day') return [$('day').value, $('day').value];
+  const dow = (d.getUTCDay() + 6) % 7; const a = new Date(d); a.setUTCDate(d.getUTCDate() - dow); const b = new Date(a); b.setUTCDate(a.getUTCDate() + 6);
+  return [a.toISOString().slice(0,10), b.toISOString().slice(0,10)];
+}
+async function fetchRange(kind){
+  const [a,b] = range(kind);
+  const {data, error} = await sb.from('tasks').select('id,title,category,task_date,scheduled_time,status,fb_url,notes').gte('task_date', a).lte('task_date', b).order('task_date').order('scheduled_time', {nullsFirst:false});
+  return {a, b, data: data || [], error};
+}
+let reportData=[],reportBounds={a:'',b:''};
+function setReportPeriod(kind){
+ const now=new Date(),fmt=d=>{const x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+ let a=new Date(now),b=new Date(now);if(kind==='month')a.setDate(1);if(kind==='week')a.setDate(now.getDate()-(now.getDay()+6)%7);
+ $('repStart').value=fmt(a);$('repEnd').value=fmt(b);
+}
+function resetReportFilters(){ $('repType').value='summary';$('repCategory').value='all';$('repStatus').value='all';setReportPeriod('month');reportData=[];$('rep').innerHTML='<div class="report-empty">Filters reset. Generate a report to preview records.</div>';$('repHeading').textContent='Report preview';$('repMeta').textContent='Select filters and generate a report.'; }
+function toggleReportPresentation(){
+ const root=$('rep');if(!root)return;
+ const only=root.classList.toggle('presentation-only');
+ const btn=$('reportViewBtn');if(btn)btn.textContent=only?'Show detailed register':'Presentation view';
+}
+function executiveReportHtml(rows,a,b,type){
+ const count=k=>rows.filter(t=>t.status===k).length;
+ const total=rows.length,published=count('published'),prepared=count('prepared'),scheduled=count('scheduled'),pending=count('pending'),completed=count('completed');
+ const active=prepared+scheduled,open=pending+prepared+scheduled;
+ const fmt=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?new Date(y,m-1,d).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):String(s||'—');};
+ const pct=n=>total?Math.round(n/total*100):0;
+ const kpi=(label,value,sub,tone)=>'<article class="er-kpi '+tone+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+sub+'</small></article>';
+ const categories=Object.entries(CAT).map(([key,label])=>({label,count:rows.filter(t=>t.category===key).length})).filter(x=>x.count);
+ const categoryBars=categories.length?categories.sort((x,y)=>y.count-x.count).map(x=>'<div class="er-bar-row"><span>'+esc(x.label)+'</span><div class="er-track"><i style="width:'+pct(x.count)+'%"></i></div><b>'+x.count+'</b></div>').join(''):'<p class="er-empty">No category data in this period.</p>';
+ const platformCounts={facebook:0,instagram:0,tiktok:0,unassigned:0};
+ rows.forEach(t=>{const sm=socialMetaFromNotes(t.notes,t.fb_url);let any=false;(sm.platforms||[]).forEach(p=>{if(p in platformCounts){platformCounts[p]++;any=true;}});if(!any)platformCounts.unassigned++;});
+ const platformBars=[['Facebook',platformCounts.facebook],['Instagram',platformCounts.instagram],['TikTok',platformCounts.tiktok],['No platform recorded',platformCounts.unassigned]].filter(x=>x[1]).map(([label,n])=>'<div class="er-bar-row"><span>'+label+'</span><div class="er-track"><i style="width:'+pct(n)+'%"></i></div><b>'+n+'</b></div>').join('')||'<p class="er-empty">No platform data in this period.</p>';
+ const linkedPublished=rows.filter(t=>t.status==='published'&&Object.values(socialMetaFromNotes(t.notes,t.fb_url).links||{}).some(Boolean)).length;
+ const notes=[];
+ notes.push(published?published+' record(s) are marked Published — confirmed.':'No records are marked Published — confirmed in this reporting period.');
+ if(active)notes.push(active+' record(s) remain in the prepared or scheduled pipeline.');
+ if(pending)notes.push(pending+' record(s) remain Pending and may require preparation.');
+ if(completed)notes.push(completed+' activity record(s) are marked Completed and are counted separately from published posts.');
+ const noLink=published-linkedPublished;if(noLink)notes.push(noLink+' confirmed published record(s) have no social post URL attached.');
+ if(!total)notes.push('No saved records match the selected filters. Widen the date range or adjust the filters.');
+ const title=type==='published'?'Published content briefing':type==='tasks'?'Activity register briefing':'Content delivery briefing';
+ const status=[['Published — confirmed',published,'published'],['Prepared',prepared,'prepared'],['Scheduled',scheduled,'scheduled'],['Pending',pending,'pending'],['Completed',completed,'completed']];
+ return '<section class="er-report" aria-label="Executive content report">'+
+ '<header class="er-hero"><div><div class="er-kicker">MANAGEMENT BRIEF · SKY TRUFIBER BY AHBA DEVELOPMENT</div><h2>'+title+'</h2><p>Reporting period: <b>'+fmt(a)+' – '+fmt(b)+'</b></p><small>Generated '+new Date().toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'})+'</small></div><div class="er-hero-mark"><span>CONTENT</span><b>REPORT</b><small>INTERNAL MANAGEMENT VIEW</small></div></header>'+
+ '<div class="er-kpis">'+kpi('Total records',total,'Saved tracker records','neutral')+kpi('Published — confirmed',published,pct(published)+'% of records','published')+kpi('Prepared + scheduled',active,'In publishing pipeline','pipeline')+kpi('Pending',pending,'Awaiting preparation','pending')+kpi('Completed activities',completed,'Reported separately','completed')+'</div>'+
+ '<div class="er-grid"><section class="er-panel"><div class="er-panel-head"><div><span>CONTENT MIX</span><h3>By category</h3></div><b>'+categories.length+'</b></div>'+categoryBars+'</section>'+
+ '<section class="er-panel"><div class="er-panel-head"><div><span>DISTRIBUTION</span><h3>Platform coverage</h3></div><b>'+Object.values(platformCounts).slice(0,3).reduce((x,y)=>x+y,0)+'</b></div>'+platformBars+'<p class="er-footnote">One content record may be assigned to more than one platform.</p></section></div>'+
+ '<section class="er-panel er-status"><div class="er-panel-head"><div><span>WORKFLOW HEALTH</span><h3>Record status</h3></div><b>'+open+' open / in progress</b></div><div class="er-status-grid">'+status.map(([label,n,cls])=>'<div class="er-status-item"><span class="er-status-dot '+cls+'"></span><div><b>'+n+'</b><small>'+label+'</small></div><em>'+pct(n)+'%</em></div>').join('')+'</div></section>'+
+ '<section class="er-panel er-notes"><div class="er-panel-head"><div><span>MANAGEMENT NOTES</span><h3>What needs attention</h3></div></div><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="er-footnote">Published totals include only records marked “Published — confirmed”. Reach and engagement metrics are not included because they are not automatically connected to this tracker.</p></section>'+
+ '</section>';
+}
+async function report(){
+ const a=$('repStart').value,b=$('repEnd').value;if(!a||!b){$('rep').innerHTML='<p class="err">Choose both dates.</p>';return;}if(a>b){$('rep').innerHTML='<p class="err">Start date must be on or before end date.</p>';return;}
+ $('rep').innerHTML='<p class="meta">Generating…</p>';
+ const {data,error}=await sb.from('tasks').select('id,title,category,task_date,scheduled_time,status,fb_url,notes').gte('task_date',a).lte('task_date',b).order('task_date').order('scheduled_time',{nullsFirst:false});
+ if(error){$('rep').innerHTML='<p class="err">'+esc(error.message)+'</p>';return;}
+ const type=$('repType').value,cat=$('repCategory').value,st=$('repStatus').value;
+ reportData=(data||[]).filter(t=>(cat==='all'||t.category===cat)&&(st==='all'||t.status===st)&&(type!=='published'||t.status==='published'));reportBounds={a,b};
+ const rows=reportData,c=k=>rows.filter(t=>t.status===k).length,m=(n,l)=>'<div class="report-metric"><b>'+n+'</b><span>'+l+'</span></div>';
+ $('repHeading').textContent=({summary:'Period accomplishment summary',published:'Published content report',tasks:'Task & activity register'})[type];
+ $('repMeta').textContent=a+' to '+b+' · '+rows.length+' record(s) · '+(cat==='all'?'All categories':CAT[cat])+' · '+(st==='all'?'All statuses':STATUS[st]);
+ const summary='';
+ const body=rows.map(t=>{const sm=socialMetaFromNotes(t.notes,t.fb_url),links=sm.links;return '<tr><td>'+esc(t.task_date)+'</td><td>'+esc(t.scheduled_time?t.scheduled_time.slice(0,5):'—')+'</td><td>'+esc(CAT[t.category]||t.category||'—')+'</td><td><b>'+esc(t.title)+'</b>'+(sm.notes?'<small>'+esc(sm.notes)+'</small>':'')+(trackingSummary(sm)?'<small>'+esc(trackingSummary(sm))+'</small>':'')+'</td><td>'+esc(STATUS[t.status]||t.status)+'</td><td>'+esc(platformSummary(sm.platforms))+'</td><td>'+['facebook','instagram','tiktok'].map(p=>links[p]?'<a href="'+esc(links[p])+'" target="_blank" rel="noopener">'+PLATFORM_NAMES[p]+'</a>':'—').join(' · ')+'</td></tr>';}).join('');
+ $('rep').classList.remove('presentation-only');if($('reportViewBtn'))$('reportViewBtn').textContent='Presentation view';$('rep').innerHTML=executiveReportHtml(rows,a,b,type)+(rows.length?'<div class="er-detail-heading"><div><span>SUPPORTING DETAIL</span><h3>Detailed content register</h3></div><small>'+rows.length+' records · full audit trail</small></div><div class="report-table-wrap"><table class="report-table"><thead><tr><th>Date</th><th>Time</th><th>Category</th><th>Title / accomplishment</th><th>Status</th><th>Platforms</th><th>Post links</th></tr></thead><tbody>'+body+'</tbody></table></div>':'<div class="report-empty">No detailed records match these filters. Try a wider date range.</div>');
+}
+function exportCsv(){
+ if(!reportData.length){toast('Generate a report with matching records first.');return;}
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=['Date,Time,Category,Title,Status,Platforms,Facebook URL,Instagram URL,TikTok URL,Notes,Preparation and platform dates',...reportData.map(t=>{const sm=socialMetaFromNotes(t.notes,t.fb_url);return [t.task_date,t.scheduled_time?.slice(0,5),CAT[t.category]||t.category,t.title,STATUS[t.status]||t.status,platformSummary(sm.platforms),sm.links.facebook||'',sm.links.instagram||'',sm.links.tiktok||'',sm.notes,trackingSummary(sm)].map(q).join(',');})].join('\\r\\n');
+ const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='AHBA_'+$('repType').value+'_report_'+reportBounds.a+'_to_'+reportBounds.b+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function exportPdf(){if(!reportData.length){toast('Generate a report with matching records first.');return;}window.print();}
+
+/* Reminders: in-app banners while open; system notifications come from Web Push. */
+function fired(k){ const key = 'fired_' + today(); const s = JSON.parse(localStorage.getItem(key) || '[]'); if (s.includes(k)) return true; s.push(k); localStorage.setItem(key, JSON.stringify(s)); return false; }
+function notify(title, body){
+  const el = document.createElement('div'); el.className = 'alert'; el.innerHTML = `<span><b>${esc(title)}</b><br>${esc(body)}</span><button class="sec" onclick="this.parentNode.remove()">OK</button>`; $('banner').appendChild(el);
+  // Native device notification while the app is active. Closed-app delivery uses server push.
+  if ('Notification' in window && Notification.permission === 'granted') {
+    const show = reg => reg.showNotification(title,{body,icon:'icon.svg',badge:'icon.svg',tag:'sh-'+title.toLowerCase().replace(/[^a-z0-9]+/g,'-'),renotify:false,data:{url:'./'}});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(show).catch(()=>{});
+    else { try { new Notification(title,{body,icon:'icon.svg'}); } catch(e) {} }
+  }
+}
+function b64ToU8(s){ const p = '='.repeat((4 - s.length % 4) % 4); const b = atob((s + p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+async function enableNotif(){
+  if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) { alert('Push is not available here. On iPhone, add the app to the Home Screen first, then open it from there.'); return; }
+  const p = await Notification.requestPermission();
+  if (p !== 'granted') { alert('Notification permission: ' + p); return; }
+    localStorage.setItem('cot_batch_reminder','1'); scheduleBatchReminder(); if ($('notifStatus')) $('notifStatus').textContent='4:00 PM batch reminder enabled on this device.';
+  try {
+    const r = await navigator.serviceWorker.ready;
+    let s = await r.pushManager.getSubscription();
+    if (!s) s = await r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64ToU8(VAPID_PUBLIC)});
+    const j = s.toJSON();
+    const {error} = await sb.from('push_subscriptions').upsert({endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth}, {onConflict:'endpoint'});
+    alert(error ? 'Save failed: ' + error.message : 'Alerts enabled on this device.');
+  } catch (e) { alert('Could not enable push: ' + e.message); }
+}
+async function checkReminders(){
+  const {data:{session}} = await sb.auth.getSession(); if (!session) return;
+  const {data} = await sb.from('tasks').select('id,title,status,scheduled_time').eq('task_date', today()); const t = data || []; const now = mins(nowHM());
+  if (now >= 960 && !fired('batch_1600')) { notify('⚔ 4:00 PM — Batch Production', 'PAGASA weather update time. Prepare tomorrow’s weather poster and two internet trivia posts, then schedule the batch together.'); markFired('batch_1600'); }
+  if (now >= 1020 && !fired('batch_followup')) { const key='sh_batch_'+addDays(today(),1); let plan={}; try{plan=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){} const core=['weather','trivia1','trivia2']; const missing=core.filter(k=>!plan[k]?.done); if(missing.length) notify('Batch mission incomplete', missing.length+' core item(s) still need preparation for tomorrow. Open Batch Production Room to continue.'); markFired('batch_followup'); }
+  t.filter(x => x.scheduled_time && ['pending','prepared','scheduled'].includes(x.status)).forEach(x => {
+    const m = mins(x.scheduled_time.slice(0,5));
+    if (now >= m - 30 && now < m && !fired('pre_' + x.id)) notify('Coming up', `${x.title} at ${x.scheduled_time.slice(0,5)}`);
+  });
+  t.filter(x => x.status === 'scheduled' && x.scheduled_time && now >= mins(x.scheduled_time.slice(0,5)) + 15).forEach(x => {
+    if (!fired('verify_' + x.id)) notify('Verify publication', `Check in Business Suite whether "${x.title}" was actually published, then mark it Published — confirmed.`);
+  });
+  const open = t.filter(x => !DONE.includes(x.status)).length;
+  if (now >= 1050 && open && !fired('eod')) notify('End-of-day review', `${open} quest(s) still unfinished today.`);
+}
+setInterval(checkReminders, 60000); setTimeout(checkReminders, 4000);
+function markFired(k){ try { localStorage.setItem('cot_fired_'+today()+'_'+k,'1'); } catch(e) {} }
+function scheduleBatchReminder(){ const el=$('notifStatus'); if (!localStorage.getItem('cot_batch_reminder')) { if(el)el.textContent='4:00 PM reminder is not enabled on this device yet.'; return; } if (!('Notification' in window) || Notification.permission!=='granted') { if(el)el.textContent='Allow notifications in this browser to receive the reminder.'; return; } if(el)el.textContent='Device notifications are allowed. 4:00 PM and follow-up alerts run while this app is open; closed-app push still needs a configured sender.'; }
+
+// One-person-team batch planner. Plans are stored locally on this device.
+const BATCH_ITEMS=['weather','trivia1','trivia2','trivia3','promo'];
+function batchTomorrowISO(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));const d=new Date(Date.UTC(+p.year,+p.month-1,+p.day+1));return d.toISOString().slice(0,10);}
+function batchTargetDate(){return $('batchDate')?.value||batchTomorrowISO();}
+function batchStorageKey(){return 'sh_batch_'+batchTargetDate();}
+function setBatchTomorrow(){const el=$('batchDate');if(el){el.value=batchTomorrowISO();loadBatchPlan();}}
+let batchSaveTimer=null;
+function readBatchForm(){const data={};BATCH_ITEMS.forEach(k=>{data[k]={done:!!document.querySelector('[data-batch="'+k+'"]')?.checked,time:document.querySelector('[data-batch-time="'+k+'"]')?.value||'',note:document.querySelector('[data-batch-note="'+k+'"]')?.value||''};});return data;}
+function paintBatchPlan(data={}){BATCH_ITEMS.forEach(k=>{const item=data[k]||{};const check=document.querySelector('[data-batch="'+k+'"]');const time=document.querySelector('[data-batch-time="'+k+'"]');const note=document.querySelector('[data-batch-note="'+k+'"]');if(check)check.checked=!!item.done;if(time)time.value=item.time||'';if(note)note.value=item.note||'';});updateBatchProgress();}
+function batchSyncLabel(message){const el=$('batchHint');if(el)el.textContent=message;}
+async function saveBatchPlan(showToast=false){const data=readBatchForm(),date=batchTargetDate(),key='sh_batch_'+date;try{localStorage.setItem(key,JSON.stringify(data));}catch(e){if(showToast)toast('Could not save locally. Check device storage.');return;}updateBatchProgress();const {data:auth}=await sb.auth.getUser();if(auth?.user){const {error}=await sb.from('batch_plans').upsert({user_id:auth.user.id,plan_date:date,plan_data:data,updated_at:new Date().toISOString()},{onConflict:'user_id,plan_date'});if(error){batchSyncLabel('Saved on this device · cloud sync setup needed');if(showToast)toast('Saved locally. Cloud sync needs the database setup.');return;}batchSyncLabel('Cloud synced · available on your signed-in devices');if(showToast)toast('Batch plan synced to your account.');}else{batchSyncLabel('Saved on this device · sign in to sync');if(showToast)toast('Batch plan saved on this device.');}}
+async function loadBatchPlan(){const date=batchTargetDate(),key='sh_batch_'+date;let local={};try{local=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}paintBatchPlan(local);const {data:auth}=await sb.auth.getUser();if(!auth?.user){batchSyncLabel('Saved on this device · sign in to sync');return;}batchSyncLabel('Checking cloud batch plan…');const {data,error}=await sb.from('batch_plans').select('plan_data').eq('user_id',auth.user.id).eq('plan_date',date).maybeSingle();if(error){batchSyncLabel('Local copy active · cloud sync setup needed');return;}if(data?.plan_data){paintBatchPlan(data.plan_data);try{localStorage.setItem(key,JSON.stringify(data.plan_data));}catch(e){}batchSyncLabel('Cloud synced · available on your signed-in devices');}else if(Object.keys(local).length){await saveBatchPlan(false);}else batchSyncLabel('Cloud sync ready · no plan saved for this date yet');}
+async function generateBatchQuests(){
+  const date=batchTargetDate();
+  if(!date){toast('Choose a target posting date first.');return;}
+  const plan=readBatchForm();
+  const definitions=[
+    {key:'weather',title:'Prepare and publish weather update',category:'posting',required:true},
+    {key:'trivia1',title:'Prepare and publish internet trivia #1',category:'trivia',required:true},
+    {key:'trivia2',title:'Prepare and publish internet trivia #2',category:'trivia',required:true},
+    {key:'trivia3',title:'Prepare and publish internet trivia #3',category:'trivia'},
+    {key:'promo',title:'Prepare and publish subscription promotion / meme',category:'posting'}
+  ];
+  const chosen=definitions.filter(x=>x.required||plan[x.key]?.done||plan[x.key]?.time||plan[x.key]?.note?.trim());
+  const {data:existing,error:readError}=await sb.from('tasks').select('title').eq('task_date',date);
+  if(readError){toast('Could not check existing quests: '+readError.message);return;}
+  const existingTitles=new Set((existing||[]).map(x=>x.title));
+  const rows=chosen.filter(x=>!existingTitles.has(x.title)).map(x=>({
+    title:x.title,category:x.category,status:plan[x.key]?.done?'prepared':'pending',
+    task_date:date,scheduled_time:plan[x.key]?.time||null,
+    notes:plan[x.key]?.note?.trim()||'Created from Batch Production Room. Add final content details and Facebook post link after scheduling.',
+    updated_at:new Date().toISOString()
+  }));
+  if(!rows.length){toast('These batch quests already exist for that date.');return;}
+  const {error}=await sb.from('tasks').insert(rows);
+  if(error){toast('Quest generation failed: '+error.message);return;}
+  $('day').value=date;
+  await load();
+  showView('quests');
+  toast(rows.length+' batch quest(s) added to your quest tracker.');
+}
+function updateBatchProgress(){const all=BATCH_ITEMS.map(k=>document.querySelector('[data-batch="'+k+'"]')).filter(Boolean);const core=['weather','trivia1','trivia2'];const done=all.filter(x=>x.checked).length;const coreDone=core.filter(k=>document.querySelector('[data-batch="'+k+'"]')?.checked).length;const count=$('batchCount');if(count)count.textContent=done+' / '+all.length;const bar=$('batchProgress');if(bar)bar.style.width=(done/all.length*100)+'%';const hint=$('batchHint');if(hint)hint.textContent=coreDone===3?'Core batch ready. Optional content can be added if time allows.':(3-coreDone)+' core item(s) still to prepare.';}
+function resetBatchChecklist(){if(!confirm('Reset this batch plan, including times and notes?'))return;localStorage.removeItem(batchStorageKey());loadBatchPlan();}
+$('batchDate')?.addEventListener('change',loadBatchPlan);
+document.addEventListener('change',e=>{if(e.target.matches('[data-batch],[data-batch-time],[data-batch-note]')){saveBatchPlan(false);}});
+document.addEventListener('input',e=>{if(e.target.matches('[data-batch-time],[data-batch-note]')){clearTimeout(batchSaveTimer);batchSaveTimer=setTimeout(()=>saveBatchPlan(false),650);}});
+$('batchDate').value=batchTomorrowISO();loadBatchPlan();
+/* Live preview of the quest being drafted (screenshot thumbnail is for checking only; it is not saved). */
+function updatePreview(){
+  const t = $('title').value.trim(), d = $('tdate').value, tm = $('ttime').value, u = $('url').value.trim(), n = $('notes').value.trim(), st = $('status').value, c = $('cat').value, im = $('shotImg');
+  const shot = !im.classList.contains('hide') && im.src ? `<img src="${esc(im.src)}" alt="Screenshot">` : '';
+  if (!t && !u && !n && !shot) { $('pv').innerHTML = '<p class="meta">Your quest preview appears here as you type or add a screenshot.</p>'; return; }
+  const miss = [!t && 'a title', !d && 'a date'].filter(Boolean);
+  $('pv').innerHTML = `<div class="pvtag">Preview. Not saved yet.</div><div class="pvq c-${c}"><div class="t">${esc(t || 'Untitled quest')}</div><div class="meta"><span class="badge s-${st}">${STATUS[st]}</span> ${esc(CAT[c])}</div><div class="meta">${esc(d || 'No date')}${tm ? ' · ' + esc(tm) : ''}</div>${u ? `<div class="meta">${esc(u)}</div>` : ''}${n ? `<div class="meta">${esc(n)}</div>` : ''}${st === 'scheduled' ? '<div class="meta">Scheduled does not count as published until you confirm it.</div>' : ''}${shot}${u ? linkRow(u) : ''}</div>${miss.length ? `<p class="err">Add ${miss.join(' and ')} before saving.</p>` : ''}`;
+}
+['title','cat','status','tdate','ttime','url','igUrl','ttUrl','notes'].forEach(id => { $(id).addEventListener('input', updatePreview); $(id).addEventListener('change', updatePreview); }); $('status').addEventListener('change',updateStatusHint); updateStatusHint();
+
+/* ===== Screenshot reader: one or many images become draft quests (text is read in your browser) ===== */
+const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const UI = /^(scheduled|published|draft|posted|edit|delete|boost post|boost|insights|share|like|comment|publish now|see more)$|^(post details|post overview|this view of your post|post id|id\s*:)/i;
+function ymd(y, mo, d){ y = +y || +today().slice(0,4); mo = +mo; d = +d; if (mo < 1 || mo > 12 || d < 1 || d > 31) return null; return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function wdDate(wd, dn){ const names = ['sun','mon','tue','wed','thu','fri','sat']; for (let o = 0; o <= 30; o++) for (const sg of (o ? [o, -o] : [0])) { const d = addDays(today(), sg), dt = new Date(d + 'T00:00:00Z'); if (dt.getUTCDate() === dn && names[dt.getUTCDay()] === wd.slice(0,3).toLowerCase()) return d; } return null; }
+function timeOf(s){ const m = s.match(/(\d{1,2})[:.](\d{2})\s*([AaPp])\.?[Mm]?/); if (!m) return null; let h = +m[1]; if (h > 12 || +m[2] > 59) return null; const pm = /p/i.test(m[3]); if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; return String(h).padStart(2,'0') + ':' + m[2]; }
+const fmt12 = hm => { const [h, m] = hm.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${h < 12 ? 'AM' : 'PM'}`; };
+function cleanTitle(l){ const tk = l.replace(/\s+/g, ' ').trim().split(' '); while (tk.length > 1 && tk[0].replace(/[^A-Za-z0-9]/g, '').length < 3) tk.shift(); return tk.join(' ').replace(/\s*(\.{2,}|…)?\s*See more\s*$/i, '').trim(); }
+function parseText(text){
+  const t = text.replace(/\r/g, ''), out = {}; let m;
+  if ((m = t.match(/\bID\s*[:：]?\s*(\d{8,20})\b/i))) out.postId = m[1];
+  if ((m = t.match(/https?:\/\/(?:www\.|m\.)?(?:facebook\.com|fb\.watch|fb\.com)\/[^\s)]+/i))) out.url = m[0];
+  if ((m = t.match(/\b(\d{1,2})[:.](\d{2})\s*([AaPp])\.?[Mm]\b/))) out.time = timeOf(m[0]);
+  else if ((m = t.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/))) out.time = m[1].padStart(2,'0') + ':' + m[2];
+  const mons = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+  if ((m = t.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/))) out.date = ymd(m[1], m[2], m[3]);
+  else if ((m = t.match(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(' + mons + ')[a-z]*\\.?(?:,?\\s*(20\\d{2}))?', 'i')))) out.date = ymd(m[3], MON[m[2].toLowerCase()], m[1]);
+  else if ((m = t.match(new RegExp('\\b(' + mons + ')[a-z]*\\.?\\s+(\\d{1,2})(?!\\d)(?:st|nd|rd|th)?(?:,?\\s*(20\\d{2}))?', 'i')))) out.date = ymd(m[3], MON[m[1].toLowerCase()], m[2]);
+  else if ((m = t.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/))) out.date = +m[1] > 12 ? ymd(m[3], m[2], m[1]) : ymd(m[3], m[1], m[2]);
+  if (!out.date && !out.time && (m = t.match(/\bin\s+(\d+)\s+(minute|hour|day)s?\b/i))) {
+    const dt = new Date(Date.now() + +m[1] * ({minute:6e4, hour:36e5, day:864e5})[m[2].toLowerCase()]);
+    out.date = dt.toLocaleDateString('en-CA', {timeZone:TZ}); out.time = dt.toLocaleTimeString('en-GB', {timeZone:TZ, hour12:false}).slice(0,5); out.est = `${m[1]} ${m[2].toLowerCase()}${+m[1] > 1 ? 's' : ''}`;
+  }
+  const lines = t.split('\n').map(l => l.trim()).filter(l => l.length >= 3);
+  let start = -1; lines.slice(0, 14).forEach((l, i) => { if (/\bin \d+ (minute|hour|day)s?\b/i.test(l) || /sky trufiber by ahba/i.test(l)) start = i; });
+  const pool = (start >= 0 ? lines.slice(start + 1) : lines).filter(l => !UI.test(l) && !/^https?:/i.test(l) && !/^[\W\d_]+$/.test(l));
+  const cl = pool.map(cleanTitle), title = cl.find(l => l.length >= 5 && l.split(' ').length >= 2) || cl.find(l => l.length >= 3);
+  if (title) out.title = title.slice(0, 90);
+  if (pool.length) out.notes = ('From screenshot: ' + pool.slice(0, 5).join(' ')).slice(0, 300);
+  out.cat = /trivia/i.test(t) ? 'trivia' : /barangay|saturation|coverage|on-?site|brgy/i.test(t) ? 'barangay' : 'posting';
+  out.status = (/\bscheduled\b/i.test(t) || out.est) ? 'scheduled' : 'pending'; // never auto Published or Completed
+  return out;
+}
+function findMarkers(words){
+  const out = [];
+  words.forEach((w, i) => {
+    const tx = (w.text || '').trim();
+    if (!/^\d{1,2}[:.]\d{2}([AaPp][Mm]?)?$/.test(tx)) return;
+    const nx = (words[i + 1]?.text || '').trim();
+    const stamp = /[AaPp]/.test(tx) ? tx : (/^[AaPp][Mm]?$/.test(nx) ? tx + nx : null);
+    if (!stamp) return;
+    const hm = timeOf(stamp);
+    if (hm && w.bbox) out.push({hm, x0:w.bbox.x0, y0:w.bbox.y0});
+  });
+  // Keep markers from every calendar column, not just the middle column.
+  out.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+  return out.filter((m, i) => !out.slice(0, i).some(p =>
+    p.hm === m.hm && Math.abs(p.x0 - m.x0) < 35 && Math.abs(p.y0 - m.y0) < 14
+  ));
+}
+function findDayHeaders(words, sc){
+  const names = {sun:'sunday',mon:'monday',tue:'tuesday',wed:'wednesday',thu:'thursday',fri:'friday',sat:'saturday'};
+  const headers = [];
+  words.forEach((w, i) => {
+    const label = (w.text || '').toLowerCase().replace(/[^a-z]/g, '');
+    const wd = Object.keys(names).find(d => label === d || label === names[d]);
+    if (!wd || !w.bbox) return;
+    const candidates = words.map((n, j) => {
+      if (j === i || !n.bbox || !/^\d{1,2}$/.test((n.text || '').trim())) return null;
+      const dx = n.bbox.x0 - w.bbox.x1;
+      const dy = Math.abs((n.bbox.y0+n.bbox.y1)/2 - (w.bbox.y0+w.bbox.y1)/2);
+      const dn = +n.text;
+      return dx >= -8 && dx < 150 && dy < 45 && dn >= 1 && dn <= 31
+        ? {dn, score:Math.abs(dx) + dy*2, x:(w.bbox.x0+n.bbox.x1)/2/sc} : null;
+    }).filter(Boolean).sort((a,b)=>a.score-b.score);
+    if (!candidates.length) return;
+    const hit = candidates[0], date = wdDate(wd, hit.dn);
+    if (date) headers.push({x:hit.x, date});
+  });
+  return headers.filter((h,i,a)=>!a.slice(0,i).some(p=>p.date===h.date && Math.abs(p.x-h.x)<30));
+}
+function loadImg(file){ return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Could not open the image')); im.src = URL.createObjectURL(file); }); }
+function crop(img, sx, sy, sw, sh, maxW=2400){ sx=Math.max(0,Math.min(img.naturalWidth-1,sx)); sy=Math.max(0,Math.min(img.naturalHeight-1,sy)); sw=Math.max(1,Math.min(img.naturalWidth-sx,sw)); sh=Math.max(1,Math.min(img.naturalHeight-sy,sh)); const k=Math.min(1,maxW/sw); const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(sw*k)); c.height=Math.max(1,Math.round(sh*k)); const g=c.getContext('2d'); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height); return c.toDataURL('image/jpeg',.98); }
+function detectMetaRowPlatforms(img,top,bottom){
+  // Meta Business Suite places the platform badge over the lower-left area of each post thumbnail.
+  // Read that small region directly; OCR is unreliable for the tiny Facebook/Instagram glyphs.
+  const W=img.naturalWidth,H=img.naturalHeight;
+  const left=Math.max(0,Math.round(W*.055)),right=Math.min(W,Math.round(W*.205));
+  const y0=Math.max(0,Math.round(top+(bottom-top)*.58)),y1=Math.min(H,Math.round(bottom));
+  if(right-left<12||y1-y0<10)return [];
+  const canvas=document.createElement('canvas');canvas.width=96;canvas.height=64;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,left,y0,right-left,y1-y0,0,0,96,64);
+  const data=ctx.getImageData(0,0,96,64).data;
+  let fbBlue=0,igPink=0,igOrange=0,igPurple=0;
+  for(let i=0;i<data.length;i+=4){
+    const r=data[i],g=data[i+1],b=data[i+2],max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+    if(max<85||delta<45)continue;
+    let hue=0;
+    if(max===r)hue=60*(((g-b)/delta)%6);
+    else if(max===g)hue=60*((b-r)/delta+2);
+    else hue=60*((r-g)/delta+4);
+    if(hue<0)hue+=360;
+    const sat=delta/max;
+    if(hue>=202&&hue<=224&&sat>.48&&b>115)fbBlue++;
+    if(hue>=325&&hue<=360&&sat>.38&&r>125)igPink++;
+    if(hue>=8&&hue<=48&&sat>.48&&r>160&&g>65)igOrange++;
+    if(hue>=255&&hue<325&&sat>.38&&b>90)igPurple++;
+  }
+  const platforms=[];
+  // Require a cluster of brand-colored pixels rather than a single colorful pixel in artwork.
+  if(fbBlue>=9)platforms.push('facebook');
+  if(igPink>=5&&(igOrange>=3||igPurple>=5))platforms.push('instagram');
+  return platforms;
+}
+function parseBusinessSuiteRows(words,img){
+  if(!words?.length)return [];
+  const W=img.naturalWidth,H=img.naturalHeight;
+  const tokens=words.filter(w=>w.bbox&&(w.text||'').trim()).map(w=>({...w,cy:(w.bbox.y0+w.bbox.y1)/2,txt:(w.text||'').trim()}));
+  // Segment the Meta table by its visible horizontal divider lines. This preserves
+  // every placement even when OCR misses one of the scheduled-time labels.
+  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,W,H);
+  const pixels=ctx.getImageData(0,0,W,H).data, dividerYs=[];
+  for(let y=1;y<H-1;y++){
+    let neutral=0;
+    for(let x=Math.floor(W*.04);x<Math.floor(W*.96);x+=2){
+      const k=(y*W+x)*4,rr=pixels[k],gg=pixels[k+1],bb=pixels[k+2];
+      if(Math.max(rr,gg,bb)-Math.min(rr,gg,bb)<18&&rr>145&&rr<235)neutral++;
+    }
+    if(neutral>W*.34)dividerYs.push(y);
+  }
+  const lines=[];
+  dividerYs.forEach(y=>{if(!lines.length||y-lines[lines.length-1]>3)lines.push(y);});
+  let bands=[];
+  if(lines.length>=3){
+    const edges=[0,...lines,H];
+    for(let i=0;i<edges.length-1;i++){
+      const top=edges[i],bottom=edges[i+1];
+      if(bottom-top>H*.065)bands.push({top,bottom});
+    }
+  }
+  // Fallback to OCR time anchors only if the screenshot has no detectable table rules.
+  if(!bands.length){
+    const anchors=tokens.filter(w=>/^\d{1,2}[:.]\d{2}(?:[AaPp](?:\.?[Mm]?)?)?$/i.test(w.txt.replace(/^[^\d]+|[^\w]+$/g,''))).sort((a,b)=>a.cy-b.cy);
+    anchors.forEach(w=>{if(!bands.some(b=>Math.abs((b.top+b.bottom)/2-w.cy)<Math.max(10,H*.014)))bands.push({top:Math.max(0,w.cy-H*.055),bottom:Math.min(H,w.cy+H*.055)});});
+  }
+  bands.sort((a,b)=>a.top-b.top);
+  const results=[];
+  bands.forEach((band,index)=>{
+    const rowTokens=tokens.filter(w=>w.cy>=band.top&&w.cy<band.bottom);
+    if(!rowTokens.length)return;
+    const timeToken=rowTokens.find(w=>/^\d{1,2}[:.]\d{2}(?:[AaPp](?:\.?[Mm]?)?)?[,;.]?$/i.test(w.txt.replace(/^[^\d]+|[^\w]+$/g,'')));
+    let time=timeToken?timeOf(timeToken.txt.replace(/[,;.]$/,'')):'';
+    if(!time&&timeToken){const m=timeToken.txt.match(/^(\d{1,2})[:.](\d{2})([AaPp])?/);if(m){let h=+m[1];if(m[3]){if(/p/i.test(m[3])&&h<12)h+=12;if(/a/i.test(m[3])&&h===12)h=0;}else if(h>=1&&h<=7)h+=12;time=String(h).padStart(2,'0')+':'+m[2];}}
+    const line=rowTokens.map(w=>w.txt).join(' ');
+    const titleTokens=rowTokens.filter(w=>w.bbox.x0>=35&&w.bbox.x0<Math.min(430,W*.34)&&
+      !/^(Boost|Photo|Video|Reel|Story|Post|AM|PM)$/i.test(w.txt)&&
+      !/^\d{1,2}[:.]\d{2}(?:[AaPp](?:\.?[Mm]?)?)?[,;.]?$/i.test(w.txt));
+    let title=cleanTitle(titleTokens.map(w=>w.txt).join(' ')).replace(/\s+/g,' ').trim().replace(/\s*(\.{3,}|…)+\s*$/,'…');
+    const dateMatch=line.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)(?:day)?\.?[\s,.-]*([A-Za-z]{3,9})[\s,.-]*(\d{1,2})\b/i);
+    const monthDayMatch=line.match(/\b([A-Za-z]{3,9})\s+(\d{1,2})\b/i);
+    const month=MON[((dateMatch?dateMatch[2]:monthDayMatch?.[1])||'').slice(0,3).toLowerCase()];
+    const day=+(dateMatch?dateMatch[3]:monthDayMatch?.[2]);
+    const date=(dateMatch?wdDate(dateMatch[1],day):null)||(month&&day?ymd(null,month,day):null)||$('day').value||today();
+    const cy=(band.top+band.bottom)/2;
+    results.push({cy,title:title||'Scheduled social media post',date,time:time||'',status:date<today()?'published':'scheduled',
+      platforms:detectMetaRowPlatforms(img,band.top,band.bottom),
+      notes:'Detected from a distinct Meta Business Suite table row. Verify date, time and platform before saving.',
+      titleRight:titleTokens.length?Math.max(...titleTokens.map(w=>w.bbox.x1)):430});
+  });
+  if(!results.length)return [];
+  return results.map((r,i)=>{
+    const top=bands[i]?.top??Math.max(0,r.cy-H*.05),bottom=bands[i]?.bottom??Math.min(H,r.cy+H*.05);
+    return {on:true,title:r.title,date:r.date,time:r.time,cat:'posting',status:r.status,url:'',postId:'',
+      platforms:r.platforms,notes:r.notes,
+      thumb:crop(img,0,top,Math.min(W,Math.max(520,(r.titleRight||430)+72)),Math.max(1,bottom-top),1400),
+      sourceThumb:crop(img,0,0,W,H,2200)};
+  });
+}
+function mergeMetaCrossposts(rows){
+  const out=[];
+  const toMinutes=v=>{const m=String(v||'').match(/^(\\d{2}):(\\d{2})$/);return m?Number(m[1])*60+Number(m[2]):-9999;};
+  const norm=v=>String(v||'').toLowerCase().replace(/\\b(mon|tue|wed|thu|fri|sat|sun)(day)?\\b.*$/,'').replace(/\\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\\b.*$/,'').replace(/[^a-z0-9]+/g,' ').trim().split(/\\s+/).filter(w=>w.length>2);
+  const similarity=(a,b)=>{const A=new Set(norm(a)),B=new Set(norm(b));if(!A.size||!B.size)return 0;let hit=0;for(const w of A)if(B.has(w))hit++;return hit/Math.min(A.size,B.size);};
+  for(const row of rows){
+    // In Meta Business Suite, a Facebook + Instagram cross-post shares the same scheduled date/time.
+    // Group by that stable schedule key; title OCR can differ between the two platform rows.
+    const match=out.find(x=>x.date===row.date&&Math.abs(toMinutes(x.time)-toMinutes(row.time))<=2);
+    if(!match){out.push({...row,platforms:[...new Set(row.platforms||[])]});continue;}
+    match.platforms=[...new Set([...(match.platforms||[]),...(row.platforms||[])])];
+    const oldTitle=String(match.title||''),newTitle=String(row.title||'');
+    if(newTitle.length>oldTitle.length&&similarity(oldTitle,newTitle)>=.15)match.title=newTitle;
+    match.ocrTitle=match.title;
+    match.sourceThumb=match.sourceThumb||row.sourceThumb;
+    match.notes='Combined Meta Business Suite platform rows with the same scheduled date and time into one creative. Verify platform selection before saving.';
+  }
+  return out;
+}
+async function readOne(file, prog){
+  const img = await loadImg(file), W = img.naturalWidth, H = img.naturalHeight, sc = W < 700 ? 3 : W < 1800 ? 2 : 1.5;
+  const c = document.createElement('canvas'); c.width = W * sc; c.height = H * sc; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  const r = await Tesseract.recognize(c, 'eng', {logger: m => { if (m.status === 'recognizing text') prog(Math.round(m.progress * 100)); }});
+  const text = r.data.text || '', words = (r.data.words || []).map(w=>({...w,bbox:{x0:w.bbox.x0/sc,y0:w.bbox.y0/sc,x1:w.bbox.x1/sc,y1:w.bbox.y1/sc}})), listRows = parseBusinessSuiteRows(words,img); if(listRows.length) return listRows; const mk = findMarkers(words), base = {on:true, status:'scheduled', cat:'posting', platforms:[]};
+  const headers = findDayHeaders(words, sc);
+  const dm = text.match(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?\s*(\d{1,2})\b/i), day = (dm && wdDate(dm[1], +dm[2])) || $('day').value || today();
+  if (mk.length >= 2) { // one image crop per detected calendar post
+    const pts = mk.map(m => ({...m, x:m.x0 / sc, y:m.y0 / sc}));
+    const cluster = (values, tolerance) => {
+      const sorted = [...values].sort((a,b) => a-b), groups = [];
+      sorted.forEach(v => {
+        const g = groups[groups.length - 1];
+        if (!g || v - g[g.length - 1] > tolerance) groups.push([v]); else g.push(v);
+      });
+      return groups.map(g => g.reduce((a,b) => a+b,0) / g.length);
+    };
+    const cols = cluster(pts.map(p => p.x), Math.max(45, W * .035));
+    const rows = cluster(pts.map(p => p.y), Math.max(35, H * .045));
+    const colGaps = cols.slice(1).map((v,i) => v - cols[i]).filter(v => v > 60).sort((a,b)=>a-b);
+    const rowGaps = rows.slice(1).map((v,i) => v - rows[i]).filter(v => v > 45).sort((a,b)=>a-b);
+    const median = a => a.length ? a[Math.floor(a.length/2)] : null;
+    const colStep = median(colGaps), rowStep = median(rowGaps);
+    return pts.map(m => {
+      const nearestHeader = headers.length ? headers.reduce((best,h) => Math.abs(h.x-m.x) < Math.abs(best.x-m.x) ? h : best, headers[0]) : null;
+      const questDay = nearestHeader ? nearestHeader.date : day;
+      // Marker coordinates are near the lower-right of each calendar thumbnail.
+      // Crop backwards/upwards from the marker; if grid spacing is uncertain,
+      // preserve the full source screenshot instead of producing a misleading crop.
+      const width = colStep ? Math.min(W, colStep * .88) : 0;
+      const thumbH = rowStep ? Math.min(H, rowStep * .76) : 0;
+      const left = width ? Math.max(0, Math.min(W-width, m.x-width+18)) : 0;
+      const top = thumbH ? Math.max(0, Math.min(H-thumbH, m.y-thumbH-16)) : 0;
+      const safeCrop = width > 80 && thumbH > 60 ? crop(img,left,top,width,thumbH,1600) : crop(img,0,0,W,H,1600);
+      return {...base, title:'Scheduled post ' + fmt12(m.hm), date:questDay, time:m.hm,
+        thumb:safeCrop, sourceThumb:crop(img,0,0,W,H,2600)};
+    });
+  }
+  const p = parseText(text);
+  return [{...base, title:p.title || '', date:p.date || day, time:p.time || '', cat:p.cat, status:p.status, url:p.url || '', postId:p.postId || '', notes:p.notes || '', est:p.est || '', thumb:crop(img, 0, 0, W, H, 1800), sourceThumb:crop(img,0,0,W,H,1800)}];
+}
+async function imageDHash(src){
+  if (!src) return '';
+  const im = new Image();
+  await new Promise((resolve,reject)=>{ im.onload=resolve; im.onerror=reject; im.src=src; });
+  const c=document.createElement('canvas'); c.width=9; c.height=8;
+  const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(im,0,0,9,8);
+  const px=g.getImageData(0,0,9,8).data; let bits='';
+  for(let y=0;y<8;y++) for(let x=0;x<8;x++){
+    const a=(y*9+x)*4, b=(y*9+x+1)*4;
+    const la=px[a]*.299+px[a+1]*.587+px[a+2]*.114;
+    const lb=px[b]*.299+px[b+1]*.587+px[b+2]*.114;
+    bits += la>lb ? '1':'0';
+  }
+  return bits;
+}
+function hashDistance(a,b){
+  if(!a || !b || a.length!==b.length) return 999;
+  let n=0; for(let i=0;i<a.length;i++) if(a[i]!==b[i]) n++; return n;
+}
+
+let importRecords=[], savingDrafts=false;
+async function getImportRecords(){
+  const rows=[];
+  for(let start=0;;start+=200){
+    const {data,error}=await sb.from('tasks').select('id,title,category,status,task_date,scheduled_time,notes,fb_url,post_id,updated_at').order('id').range(start,start+199);
+    if(error)throw error;
+    rows.push(...(data||[]));
+    if(!data||data.length<200)return rows;
+  }
+}
+function normalizeImportedTitle(value){
+  return String(value||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+function recordTitles(row){
+  const sm=socialMetaFromNotes(row.notes,row.fb_url);
+  const aliases=Array.from(sm.notes.matchAll(/\bAlias(?:es)?:\s*([^\n.]+)/gi)).flatMap(m=>m[1].split(/[;|/]/));
+  return [row.title,...aliases,...(sm.tracking?.aliases||[])].map(normalizeImportedTitle).filter(Boolean);
+}
+function matchScore(d,row){
+  const sm=socialMetaFromNotes(row.notes,row.fb_url), pid=String(d.postId||'').trim();
+  if(pid&&(String(row.post_id||'')===pid||Object.values(sm.tracking?.channels||{}).some(c=>c.postId===pid)))return 100;
+  const urls=[d.url,d.igUrl,d.ttUrl].filter(Boolean);
+  if(urls.some(u=>Object.values(sm.links||{}).includes(u)))return 100;
+  const raw=normalizeImportedTitle(d.ocrTitle??d.title);
+  if(raw.length<6)return 0;
+  const tokens=v=>new Set(String(v||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\\s+/).filter(w=>w.length>2&&!['sky','trufiber','ahba','development','facebook','instagram','reel','photo','post','thu','dec'].includes(w)));
+  const A=tokens(raw);if(!A.size)return 0;
+  return Math.max(0,...recordTitles(row).map(alias=>{
+    const B=tokens(alias);if(!B.size)return 0;
+    let hit=0;for(const w of A)if(B.has(w))hit++;
+    const containment=hit/Math.min(A.size,B.size),dice=2*hit/(A.size+B.size);
+    const prefix=String(alias).startsWith(raw)||raw.startsWith(String(alias));
+    return prefix&&Math.min(raw.length,String(alias).length)>=8?Math.max(82,containment*100):Math.max(containment*88,dice*100);
+  }));
+}
+function classifyDraft(d,rows){
+  const ranked=rows.map(r=>({r,score:matchScore(d,r)})).filter(x=>x.score>=52).sort((a,b)=>b.score-a.score);
+  const best=ranked[0],runner=ranked[1];
+  const confident=best&&best.score>=68&&(!runner||best.score-runner.score>=10);
+  return {matchId:confident?String(best.r.id):'',suggestions:ranked.map(x=>String(x.r.id)),bestId:best?String(best.r.id):'',bestScore:best?.score||0,ambiguous:!!best&&!confident};
+}
+async function markDuplicateDrafts(){
+  const msg=$('shotMsg');
+  try{
+    importRecords=await getImportRecords();
+    let suggested=0,review=0;
+    for(const d of drafts){
+      if(d.reviewInitialized)continue;
+      d.ocrTitle=d.title;d.reviewInitialized=true;d.verified=false;d.on=false;
+      const match=classifyDraft(d,importRecords);
+      d.suggestions=match.suggestions;d.matchScore=match.bestScore;
+      // OCR is only a hint: suggest a likely master record, but never silently
+      // replace the detected title or approve a placement from OCR alone.
+      d.matchId=match.bestId || (String(d.ocrTitle||'').trim() ? '__new' : '');
+      d.title=String(d.ocrTitle||'').trim();
+      d.autoMatched=false;
+      if(match.bestId){d.suggestedMatchId=match.bestId;suggested++;}
+      review++;
+    }
+    msg.textContent=drafts.length+' detected placements · '+suggested+' possible existing-content matches suggested · all placements await your confirmation.';
+  }catch(e){importRecords=[];for(const d of drafts){d.on=false;d.verified=false;}msg.textContent='Could not load existing records: '+e.message+'. Do not save until records can be checked.';}
+}
+function importedTracking(row){
+  const sm=socialMetaFromNotes(row.notes,row.fb_url),t=sm.tracking||{};
+  const channels={...(t.channels||{})};
+  for(const p of sm.platforms)if(!channels[p])channels[p]={status:row.status==='scheduled'||row.status==='published'?row.status:row.status==='prepared'?'prepared':'pending',...(row.status==='scheduled'?{scheduledDate:row.task_date,scheduledTime:row.scheduled_time}:row.status==='published'?{publishedDate:row.task_date,publishedTime:row.scheduled_time}:{})};
+  return {...t,preparationDate:t.preparationDate|| (row.status==='prepared'?row.task_date:'') ,channels,evidence:[...(t.evidence||[])]};
+}
+function buildReconciledRow(row,d){
+  const sm=row?socialMetaFromNotes(row.notes,row.fb_url):{platforms:[],links:{},notes:''};
+  const tracking=row?importedTracking(row):{preparationDate:'',channels:{},evidence:[]};
+  const platforms=[...new Set([...sm.platforms,...d.platforms])],links={...sm.links};
+  for(const [p,u] of Object.entries({facebook:d.url,instagram:d.igUrl,tiktok:d.ttUrl}))if(String(u||'').trim())links[p]=u.trim();
+  const stamp={date:d.date,time:d.time||'',status:d.status,platforms:[...d.platforms].sort(),postId:String(d.postId||'').trim(),ocrTitle:d.ocrTitle||'',screenshot:d.sourceThumb||d.thumb||''};
+  if(!tracking.evidence.some(e=>e.date===stamp.date&&e.time===stamp.time&&e.status===stamp.status&&JSON.stringify(e.platforms)===JSON.stringify(stamp.platforms)&&e.screenshot===stamp.screenshot))tracking.evidence.push(stamp);
+  for(const p of d.platforms){
+    const c={...(tracking.channels[p]||{})};
+    if(stamp.postId&&!c.postId)c.postId=stamp.postId;
+    if(d.status==='scheduled'&&c.status!=='published'){c.status='scheduled';c.scheduledDate=d.date;c.scheduledTime=d.time||'';}
+    if(d.status==='published'&&(!c.publishedDate||c.status!=='published')){c.status='published';c.publishedDate=d.date;c.publishedTime=d.time||'';}
+    if(!c.status)c.status=d.status;
+    tracking.channels[p]=c;
+  }
+  const states=platforms.map(p=>tracking.channels[p]?.status||'pending');
+  const status=states.every(x=>x==='published')?'published':states.some(x=>x==='scheduled')?'scheduled':states.some(x=>x==='prepared'||x==='published')?'prepared':'pending';
+  const dates=platforms.map(p=>tracking.channels[p]).filter(Boolean);
+  const chosen=(status==='published'?dates.filter(c=>c.publishedDate).sort((a,b)=>(b.publishedDate+(b.publishedTime||'')).localeCompare(a.publishedDate+(a.publishedTime||'')))[0]:status==='scheduled'?dates.filter(c=>c.status==='scheduled'&&c.scheduledDate).sort((a,b)=>(a.scheduledDate+(a.scheduledTime||'')).localeCompare(b.scheduledDate+(b.scheduledTime||'')))[0]:null);
+  const task_date=(status==='published'?chosen?.publishedDate:chosen?.scheduledDate)||tracking.preparationDate||row?.task_date||d.date;
+  const scheduled_time=(status==='published'?chosen?.publishedTime:chosen?.scheduledTime)||null;
+  const patch={title:row?.title||d.title.trim(),category:row?.category||d.cat,status,task_date,scheduled_time,fb_url:links.facebook||null,notes:socialNotes(sm.notes,platforms,links,tracking),updated_at:new Date().toISOString()};
+  if(!row){patch.post_id=stamp.postId||null;patch.image_thumb=d.thumb||null;}
+  return patch;
+}
+function trackingSummary(sm){
+  const t=sm.tracking||{},parts=[];
+  if(t.preparationDate)parts.push('Prepared: '+t.preparationDate);
+  for(const [p,c] of Object.entries(t.channels||{})){
+    const label=PLATFORM_NAMES[p]||p;
+    parts.push(label+': '+(STATUS[c.status]||c.status)+(c.scheduledDate?' · Scheduled '+c.scheduledDate+(c.scheduledTime?' '+String(c.scheduledTime).slice(0,5):''):'')+(c.publishedDate?' · Published '+c.publishedDate+(c.publishedTime?' '+String(c.publishedTime).slice(0,5):''):''));
+  }
+  return parts.join(' | ');
+}
+function trackingEvidence(sm){
+  const items=sm.tracking?.evidence||[];
+  return items.length?'<details><summary>'+items.length+' screenshot evidence item(s)</summary>'+items.map(e=>'<div class="meta">'+esc(e.date+' '+e.time+' · '+(STATUS[e.status]||e.status)+' · '+platformSummary(e.platforms))+'</div>'+(/^data:image\/(?:jpeg|png|webp);base64,/.test(e.screenshot||'')?'<img class="qimg" loading="lazy" src="'+esc(e.screenshot)+'" alt="Saved screenshot evidence" onclick="zoomImg(this.src)">':'')).join('')+'</details>':'';
+}
+function importTargetOptions(d,query=''){
+  const preferred=new Set(d.suggestions||[]);
+  const q=String(query).toLowerCase().trim();const rows=importRecords.filter(r=>!q||String(r.id)===d.matchId||r.title.toLowerCase().includes(q)||recordTitles(r).some(t=>t.includes(normalizeImportedTitle(q)))).sort((a,b)=>Number(preferred.has(String(b.id)))-Number(preferred.has(String(a.id)))||String(b.task_date).localeCompare(String(a.task_date))||a.title.localeCompare(b.title));
+  return '<option value="">Choose existing content…</option><option value="__new" '+(d.matchId==='__new'?'selected':'')+'>Create new content (only if not already tracked)</option>'+rows.map(r=>'<option value="'+esc(r.id)+'" '+(String(r.id)===d.matchId?'selected':'')+'>'+esc(r.title+' · '+r.task_date+' · '+(STATUS[r.status]||r.status)+(preferred.has(String(r.id))?' · possible match':''))+'</option>').join('');
+}
+async function readShots(list){
+  const files=[...(list||[])].filter(f=>f.type&&f.type.startsWith('image/')),st=$('shotMsg');
+  if(!files.length)return;
+  if(!window.Tesseract){st.textContent='The text reader did not load. Check your connection and reload the page.';return;}
+  let added=0;const failures=[];
+  for(let i=0;i<files.length;i++){
+    const tag=`Reading image ${i+1} of ${files.length}`;
+    st.textContent=tag+'… (the first one takes longer)';
+    try{
+      const ds=await readOne(files[i],p=>st.textContent=`${tag}… ${p}%`);
+      if(!Array.isArray(ds)||!ds.length)throw new Error('The image reader returned no rows. The screenshot could not be segmented.');
+      // Keep every detected Meta table row as its own placement. Do not merge
+      // Facebook and Instagram rows: each platform row is a separate placement.
+      drafts.push(...ds);
+      added+=ds.length;
+    }catch(e){
+      failures.push(files[i].name+': '+(e&&e.message?e.message:String(e)));
+    }
+  }
+  if(!added){
+    st.textContent='Screenshot reading failed. No placements were added. '+(failures.join(' | ')||'No rows were returned by the image reader.');
+    renderDrafts();
+    return;
+  }
+  await markDuplicateDrafts();
+  drafts.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  renderDrafts();
+  st.textContent=added+' placement row(s) detected'+(failures.length?'; '+failures.length+' image(s) failed':'')+'. '+drafts.length+' total placement(s) ready for review.';
+}
+const opts = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${v}</option>`).join('');
+function toggleDraftPreview(){
+  const panel=$('draftPreviewPanel'),button=$('draftPreviewToggle');
+  if(!panel||!button)return;
+  const minimized=panel.classList.toggle('is-minimized');
+  panel.classList.toggle('is-expanded',!minimized);
+  button.textContent=minimized?'Maximize crop':'Minimize crop';
+}
+function showDraftPreview(index){
+  if (!drafts.length) return;
+  activeDraftPreview = Math.max(0, Math.min(index, drafts.length-1));
+  const d = drafts[activeDraftPreview], panel = $('pv');
+  $('pvTitle').textContent = 'Detected post crop · ' + (activeDraftPreview+1) + ' of ' + drafts.length;
+  const cropImage=d.thumb||d.sourceThumb;
+  panel.innerHTML = cropImage
+    ? `<div class="draft-preview-meta"><span class="badge">${esc(d.title || 'Untitled post')}</span><span class="meta">${esc(d.date || 'Date not detected')}${d.time ? ' · '+esc(fmt12(d.time)) : ''}</span></div><div class="draft-preview-nav"><button type="button" class="sec" onclick="showDraftPreview(activeDraftPreview-1)" ${activeDraftPreview===0?'disabled':''}>← Previous detected post</button><span class="meta">Post ${activeDraftPreview+1} / ${drafts.length}</span><button type="button" class="sec" onclick="showDraftPreview(activeDraftPreview+1)">Next detected post →</button></div><img class="draft-image-preview" src="${esc(cropImage)}" alt="Cropped Meta row for detected post ${activeDraftPreview+1}" onclick="zoomImg(this.src)"><div class="meta">This is the individual detected row crop. The original full screenshot remains attached as evidence.</div>${d.notes ? `<details><summary>Read extracted text</summary><div class="draft-preview-copy">${esc(d.notes.replace(/^From screenshot:\\s*/,''))}</div></details>` : ''}`
+    : '<div class="draft-preview-empty">No crop was generated for this detected item.</div>';
+}
+function renderDrafts(){
+  $('draftCard').classList.remove('hide');
+  $('draftActions')?.classList.toggle('hide', !drafts.length);
+  if(!drafts.length){$('drafts').innerHTML='<div class="draft-empty">No screenshot placements detected yet. Attach a Meta Business Suite screenshot in Quick Add to populate this review area.</div>';return;}
+  $('drafts').innerHTML = `
+    <nav class="placement-tabs" aria-label="Screenshot intake tabs">
+      <button type="button" class="sec on" data-draft-tab="placements">Placements <b>${drafts.length}</b></button>
+      <button type="button" class="sec" data-draft-tab="titles">Title corrections <b>${drafts.filter(d=>!d.autoMatched).length}</b></button>
+    </nav>
+    <section class="placement-pane on" data-draft-pane="placements">
+      <div class="placement-grid">${drafts.map((d,i)=>`<article class="placement-card">
+        <div class="placement-visual">${d.thumb?`<img src="${esc(d.thumb)}" alt="Detected Meta placement ${i+1}" loading="lazy" onclick="zoomImg(this.src)">`:'<div class="draft-thumb-empty">No crop available</div>'}</div>
+        <div class="placement-info">
+          <div class="placement-top"><span class="badge">${(d.status||'scheduled')==='published'?'Published':'Scheduled'}</span><span class="meta">Placement ${String(i+1).padStart(2,'0')}</span></div>
+          <label class="placement-title-note">Content title · verify against the screenshot</label>
+          <input class="placement-title-input" data-i="${i}" data-k="title" value="${esc(d.title||d.ocrTitle||'')}" placeholder="Confirm the actual content title">
+          <label class="placement-title-note">Existing content match</label>
+          <select class="placement-match" data-i="${i}" data-k="matchId">${importTargetOptions(d)}</select>
+          <p class="meta">${esc(d.date||'Date not detected')}${d.time?' · '+esc(fmt12(d.time)):''}</p>
+          <div class="placement-platforms">${(d.platforms||[]).map(p=>'<span class="badge">'+esc(PLATFORM_NAMES[p]||p)+'</span>').join('')||'<span class="meta">Platform needs confirmation</span>'}</div>
+          <div class="placement-actions">
+            <label class="placement-include"><input type="checkbox" data-i="${i}" data-k="on" ${d.on?'checked':''}> Confirm</label>
+            
+            <button type="button" class="sec" onclick="this.closest('.placement-card').querySelector('details').open=!this.closest('.placement-card').querySelector('details').open">Details</button>
+          </div>
+          <details class="placement-details">
+            <summary>Review date, status, platform and evidence</summary>
+            <div class="placement-fields">
+              <label>Placement date<input type="date" data-i="${i}" data-k="date" value="${esc(d.date||'')}"></label>
+              <label>Time<input type="time" data-i="${i}" data-k="time" value="${esc(d.time||'')}"></label>
+              <label>Category<select data-i="${i}" data-k="cat">${opts(CAT,d.cat)}</select></label>
+              <label>Status<select data-i="${i}" data-k="status">${opts({pending:"Needs review",scheduled:"Scheduled",published:"Published"},d.status)}</select></label>
+              <div class="draft-platforms"><small>Platforms</small>${['facebook','instagram','tiktok'].map(p=>'<label><input type="checkbox" data-i="'+i+'" data-platform="'+p+'" '+((d.platforms||[]).includes(p)?'checked':'')+'> '+PLATFORM_NAMES[p]+'</label>').join('')}</div>
+              <label>Post ID (optional)<input data-i="${i}" data-k="postId" value="${esc(d.postId||'')}"></label>
+              <label>Facebook URL<input data-i="${i}" data-k="url" value="${esc(d.url||'')}" placeholder="https://..."></label>
+              <label>Instagram URL<input data-i="${i}" data-k="igUrl" value="${esc(d.igUrl||'')}" placeholder="https://..."></label>
+              <label>TikTok URL<input data-i="${i}" data-k="ttUrl" value="${esc(d.ttUrl||'')}" placeholder="https://..."></label>
+              ${d.notes?`<details><summary>Extracted screenshot text</summary><div class="ocrtext">${esc(d.notes.replace(/^From screenshot:\\s*/,''))}</div></details>`:''}
+            </div>
+          </details>
+        </div>
+      </article>`).join('')}</div>
+    </section>
+    <section class="placement-pane" data-draft-pane="titles">
+      <p class="meta">Correct the OCR title or connect each placement to its existing master content. Changes here update the placement card automatically.</p>
+      <div class="title-correction-list">${drafts.map((d,i)=>`<article class="title-correction">
+        <div><b>Placement ${String(i+1).padStart(2,'0')}</b><div class="meta">Detected: ${esc(d.ocrTitle||'No readable title')}</div></div>
+        <label>Correct title<input data-i="${i}" data-k="title" value="${esc(d.title||d.ocrTitle||'')}" placeholder="Enter the correct content title"></label>
+        <label>Find existing content<input type="search" data-i="${i}" data-k="targetSearch" placeholder="Search master title or alias"></label>
+        <label>Match master content<select data-i="${i}" data-k="matchId">${importTargetOptions(d)}</select></label>
+      </article>`).join('')}</div>
+    </section>`;
+}
+['input', 'change'].forEach(ev => $('drafts').addEventListener(ev, e => { const i=e.target.dataset.i,k=e.target.dataset.k,p=e.target.dataset.platform;if(i===undefined)return;if(p){const d=drafts[+i];d.platforms=d.platforms||['facebook'];d.platforms=e.target.checked?[...new Set([...d.platforms,p])]:d.platforms.filter(x=>x!==p);d.verified=false;const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;return;}if(!k)return;const d=drafts[+i];if(k==='targetSearch'){const select=$('drafts').querySelector('[data-i="'+i+'"][data-k="matchId"]');if(select)select.innerHTML=importTargetOptions(d,e.target.value);return;}if(k==='matchId'){if(ev!=='change')return;d.matchId=e.target.value;const r=importRecords.find(x=>String(x.id)===d.matchId);if(r){d.title=r.title;d.cat=r.category;d.on=true;}else if(d.matchId==='__new'){d.on=true;}else{d.on=false;}d.autoMatched=false;d.verified=false;renderDrafts();return;}d[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='title'){d.autoMatched=false;const cards=$('drafts').querySelectorAll('.placement-card');if(cards[+i]){const h=cards[+i].querySelector('h3');if(h)h.textContent=d.title||'Title needs correction';}}if(k==='date'&&d.date){d.status=d.date<today()?'published':'scheduled';renderDrafts();return;}if(k==='verified')d.on=!!e.target.checked;if(!['on','verified'].includes(k))d.verified=false;if(k!=='verified'&&k!=='on'){const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;}}));
+$('drafts').addEventListener('click', e => { const tab=e.target.closest('[data-draft-tab]');if(tab){const key=tab.dataset.draftTab;$('drafts').querySelectorAll('[data-draft-tab]').forEach(x=>x.classList.toggle('on',x===tab));$('drafts').querySelectorAll('[data-draft-pane]').forEach(x=>x.classList.toggle('on',x.dataset.draftPane===key));return;} });
+function clearDrafts(){ drafts = []; renderDrafts(); $('shotMsg').textContent = ''; $('dmsg').textContent = ''; }
+function confirmAllPlacements(){const pending=drafts.filter(d=>!d.saved);if(!pending.length){$('dmsg').textContent='No screenshot placements to confirm.';return;}pending.forEach(d=>{d.on=true;});renderDrafts();$('dmsg').textContent=pending.length+' placement(s) selected for confirmation. Review titles, dates, platforms and status, then choose Save selected or Save all placements.';}
+function saveAllPlacements(){const pending=drafts.filter(d=>!d.saved);if(!pending.length){$('dmsg').textContent='No screenshot placements to save.';return;}pending.forEach(d=>{if(!d.matchId)d.matchId='__new';d.on=true;});saveDrafts();}
+async function saveDrafts(){
+  if(savingDrafts)return;
+  const sel=drafts.filter(d=>d.on),msg=$('dmsg');
+  msg.textContent='';
+  if(!sel.length){msg.textContent='Nothing is selected to save. Select the placements you want to reconcile.';return;}
+  for(const d of sel){
+    if(!d.matchId||!d.title.trim()||!d.date||!d.platforms?.length||!['scheduled','published'].includes(d.status)){
+      msg.textContent='Each selected item needs matched content, a title, date, platform and a scheduled or published status.';return;
+    }
+    if(d.status==='published'&&(d.date>today()||(!d.sourceThumb&&!d.thumb&&!d.url&&!d.igUrl&&!d.ttUrl))){msg.textContent='Published requires past or current publication evidence, not a future schedule.';return;}
+    if([d.url,d.igUrl,d.ttUrl].some(u=>u&&!/^https?:\/\//i.test(u))){msg.textContent='Post URLs must begin with https:// or http://.';return;}
+  }
+  savingDrafts=true;
+  let saved=0,lastDate='';
+  try{
+    let current=await getImportRecords();const createdHere=new Set();
+    for(const d of sel){
+      let row=current.find(r=>String(r.id)===d.matchId);
+      if(d.matchId!=='__new'&&!row)throw Error('The selected record is no longer available. Refresh and match again.');
+      if(!row){
+        const exact=current.filter(r=>recordTitles(r).includes(normalizeImportedTitle(d.title))||matchScore(d,r)===100);
+        if(exact.length>1)throw Error('Several existing records match '+d.title+'. Select the correct master record.');
+        if(exact.length===1){if(createdHere.has(exact[0].id))row=exact[0];else throw Error('An existing record matches '+d.title+'. Select that master record instead of creating another.');}
+      }
+      const patch=buildReconciledRow(row,d);
+      let query=row?sb.from('tasks').update(patch).eq('id',row.id):sb.from('tasks').insert(patch);
+      if(row&&row.updated_at)query=query.eq('updated_at',row.updated_at);
+      const {data,error}=await query.select('id,title,category,status,task_date,scheduled_time,notes,fb_url,post_id,updated_at').single();
+      if(error||!data)throw Error(error?.message||'Record changed elsewhere; reload and review before retrying.');
+      if(!row)createdHere.add(data.id);current=current.filter(r=>r.id!==data.id).concat(data);
+      importRecords=current;
+      d.saved=true;d.on=false;saved++;lastDate=data.task_date;
+    }
+    drafts=drafts.filter(d=>!d.saved);renderDrafts();
+    $('shotMsg').textContent=saved+' screenshot item(s) reconciled. Original titles preserved.';
+    if(lastDate)$('day').value=lastDate;
+    await load();toast(saved+' screenshot item(s) reconciled');
+  }catch(e){drafts=drafts.filter(d=>!d.saved);renderDrafts();msg.textContent=(saved?saved+' item(s) saved. ':'')+'Stopped: '+e.message;}
+  finally{savingDrafts=false;}
+}
+document.addEventListener('paste', e => {
+  const fs = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
+  if (fs.length && !$('app').classList.contains('hide')) { e.preventDefault(); showView('add'); readShots(fs); }
+});
+const dz = $('drop');
+['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('on'); }));
+['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('on'); }));
+dz.addEventListener('drop', e => readShots(e.dataTransfer.files));
+
+/* Link preview: Facebook's own public embed. Works only for public, already-published posts. */
+function linkRow(u){ if (!/^https?:\/\//i.test(u)) return ''; return `<div class="lnkrow"><a href="${esc(u)}" target="_blank" rel="noopener">Open post</a><button class="sec" data-u="${esc(u)}" onclick="fbEmbed(this)">Show Facebook preview</button></div>`; }
+function fbEmbed(b){ const u = b.dataset.u; if (!/^https:\/\/(www\.|m\.)?(facebook\.com|fb\.com|fb\.watch)\//i.test(u)) { b.textContent = 'Not a Facebook link'; return; } const f = document.createElement('iframe'); f.className = 'fbf'; f.loading = 'lazy'; f.title = 'Facebook post preview'; f.src = 'https://www.facebook.com/plugins/post.php?href=' + encodeURIComponent(u) + '&show_text=true&width=500'; b.parentNode.after(f); b.remove(); }
+
+
+
+const qMatch = t => qFilter === 'all' || (qFilter === 'open' && !DONE.includes(t.status) && t.status !== 'scheduled') || (qFilter === 'scheduled' && t.status === 'scheduled') || (qFilter === 'done' && DONE.includes(t.status));
+$('qSearch')?.addEventListener('input', render);
+$('qf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; qFilter = b.dataset.f; document.querySelectorAll('#qf button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); render(); });
+/* ===== Hunter: wallet, forms, customisation and saving ===== */
+const CUST = {
+  body:{label:'Body type', items:[['boy','Boy',0],['girl','Girl',0]]},
+  skin:{label:'Skin tone', items:[[0,'Fair',0],[1,'Light',0],[2,'Tan',0],[3,'Bronze',0],[4,'Deep',0]]},
+  hair:{label:'Hairstyle', items:[['tousled','Tousled',0],['spiky','Spiky',0],['bob','Bob',0],['swept','Swept',120],['pomp','Pompadour',160],['long','Long',160],['twin','Twin tails',220],['pony','Ponytail',220]]},
+  hairColor:{label:'Hair color', items:[[0,'Black',0],[1,'Brown',0],[2,'Silver',200],[3,'Blue',150],[4,'Crimson',150],[5,'Blonde',120],[6,'Violet',300]]},
+  eyes:{label:'Eye color', items:[[1,'Sky blue',0],[0,'Brown',0],[2,'Violet',120],[3,'Red',120],[4,'Gold',160],[5,'Ice glow',600,12]]},
+  eyeShape:{label:'Eye shape', items:[['sharp','Sharp',0],['soft','Soft',0]]},
+  brows:{label:'Eyebrows', items:[['auto','By form',0],['straight','Straight',0],['angry','Fierce',0],['soft','Soft',0]]},
+  base:{label:'Outfit color', items:[['black','Black',0],['navy','Navy',80],['charcoal','Charcoal',80],['wine','Wine',120]]},
+  accent:{label:'Accent color', items:[['auto','By form',0],['blue','Blue',0],['violet','Violet',0],['silver','Silver',100],['emerald','Emerald',100],['gold','Gold',160],['crimson','Crimson',120]]},
+  acc:{label:'Accessories', items:[['none','None',0],['headphones','Headphones',0],['glasses','Glasses',80],['shades','Sunglasses',150],['earring','Earrings',100],['mask','Half mask',300],['crown','Crown',1200,18]]},
+  neck:{label:'Necklace', items:[['none','None',0],['chain','Chain',90],['pendant','Pendant',140]]},
+  aura:{label:'Aura', items:[['auto','By form',0],['none','None',0],['blue','Azure',120],['emerald','Emerald',250],['violet','Violet',300,12],['flame','Flame',500,12],['gold','Gold',900,18]]},
+  shadows:{label:'Shadow guardians', items:[['auto','By form',0],['off','Off',0],['on','Always',400,12]]},
+  bd:{label:'Background', items:[['auto','By form',0],['sky','Sky',0],['dark','Midnight',0],['gate','Gate',300],['roof','Rooftop',400],['moon','Blood moon',500,12],['throne','Throne',900,18]]},
+  pose:{label:'Pose', items:[['calm','Calm',0],['tilt','Tilt',0],['glare','Glare',0]]}
+};
+const GROUPS = [['Body',['body','skin']], ['Hair',['hair','hairColor']], ['Face',['eyes','eyeShape','brows']], ['Clothing',['base','accent','acc','neck']], ['Effects',['aura','shadows']], ['Scene',['bd','pose']]];
+const SWATCH = {skin:SKIN, hairColor:HAIRC, eyes:EYEC, base:BASEC, accent:ACCC};
+const MIGRATION_SQL = `create table if not exists public.profiles (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  display_name text,
+  updated_at timestamptz not null default now()
+);
+alter table public.profiles add column if not exists display_name text;
+alter table public.profiles add column if not exists look jsonb not null default '{}'::jsonb;
+alter table public.profiles add column if not exists owned jsonb not null default '[]'::jsonb;
+alter table public.profiles add column if not exists spent integer not null default 0;
+alter table public.profiles add column if not exists updated_at timestamptz not null default now();
+alter table public.profiles enable row level security;
+drop policy if exists "own profile select" on public.profiles;
+drop policy if exists "own profile insert" on public.profiles;
+drop policy if exists "own profile update" on public.profiles;
+drop policy if exists "own profile delete" on public.profiles;
+create policy "own profile select" on public.profiles for select using (auth.uid() = user_id);
+create policy "own profile insert" on public.profiles for insert with check (auth.uid() = user_id);
+create policy "own profile update" on public.profiles for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own profile delete" on public.profiles for delete using (auth.uid() = user_id);
+alter table public.tasks add column if not exists image_thumb text;
+alter table public.tasks add column if not exists post_id text;
+notify pgrst, 'reload schema';`;
+let curPhase = 1, userLv = 1, viewForm = 1, prevForm = 0, custGroup = 'Body', saveT, themeMode = 'day', isDay = false, dbMode = 'cloud', lastPhase = null, avKey = '';
+const lookOf = () => ({...DEFAULT_LOOK, ...profile.look});
+const gold = () => Math.max(0, totalXp - profile.spent);
+const phaseOf = lv => FORMS.filter(f => lv >= f.from).pop().n;
+const activeForm = () => Math.min(lookOf().form || phaseOf(userLv), phaseOf(userLv));
+function resetProfile(){ profile = {name:'', look:{...DEFAULT_LOOK}, owned:[], spent:0}; }
+function setRank(r){ curRank = r; }
+function drawAvatar(force){ setTimeout(() => { if (typeof showPortrait === 'function') showPortrait(); }, 0);
+  const L = lookOf(), f = activeForm(), key = JSON.stringify(L) + '|' + f; if (!force && key === avKey) return; avKey = key;
+  $('avBust').innerHTML = bustSVG(L, f, {ids:true}); $('formName').textContent = FORMS[f - 1].name; $('formNo').textContent = 'PHASE ' + f;
+  document.documentElement.style.setProperty('--fc', FORMS[f - 1].col);
+}
+function setPhase(p){ curPhase = p; document.documentElement.dataset.phase = p; drawAvatar(); if ($('v-hunter').classList.contains('on')) renderHunter(); }
+function applyProfile(){ const n=$('hname'); if(n) n.textContent=profile.name || 'Team member'; }
+function updateGold(){ /* Legacy progression is no longer displayed. */ }
+function levelFx(){ const c = $('pcard'); c.classList.remove('levelup'); void c.offsetWidth; c.classList.add('levelup'); setTimeout(() => c.classList.remove('levelup'), 1700); }
+function phaseUp(p){
+  const F = FORMS[p - 1], el = document.createElement('div'); el.className = 'unlock'; el.setAttribute('role', 'status'); el.style.setProperty('--fc', F.col);
+  el.innerHTML = `<div class="ubox"><small>NEW FORM UNLOCKED</small><svg viewBox="0 0 400 780" aria-hidden="true">${fullSVG(lookOf(), p, {})}</svg><b>${esc(F.name)}</b><span>${esc(F.quote)}</span><button>Continue</button></div>`;
+  el.querySelector('button').onclick = () => el.remove(); document.body.appendChild(el); setTimeout(() => el.remove(), 7000);
+}
+
+/* ----- saving: Supabase when the columns exist, this device otherwise ----- */
+const dbMissing = e => e && (e.code === '42703' || e.code === '42P01' || e.code === 'PGRST204' || /does not exist|schema cache|could not find/i.test(e.message || ''));
+function showDb(){ $('dbNote').classList.toggle('hide', dbMode === 'cloud'); }
+function localSave(){ try { localStorage.setItem('cot_look', JSON.stringify({display_name:profile.name, look:profile.look, owned:profile.owned, spent:profile.spent})); } catch (e) {} }
+async function loadProfile(){
+  let {data, error} = await sb.from('profiles').select('display_name,look,owned,spent').maybeSingle(); let loc = null;
+  try { loc = JSON.parse(localStorage.getItem('cot_look') || 'null'); } catch (e) {}
+  if (error && dbMissing(error)) { dbMode = 'local'; const r = await sb.from('profiles').select('display_name').maybeSingle(); data = r.error ? null : r.data; }
+  else if (error) { data = null; $('pmsg').textContent = error.message; } else dbMode = 'cloud';
+  const cloudLook = data && data.look && Object.keys(data.look).length ? data : null, src = cloudLook || (loc ? {...loc, display_name:(data && data.display_name) || loc.display_name} : data) || {};
+  profile = {name:src.display_name || '', look:{...DEFAULT_LOOK, ...(src.look || {})}, owned:Array.isArray(src.owned) ? src.owned : [], spent:src.spent || 0};
+  $('pname').value = profile.name; showDb(); applyProfile(); updateGold(); loadPortrait();
+  if (dbMode === 'cloud' && !cloudLook && loc) queueSave();
+}
+function queueSave(){ clearTimeout(saveT); saveT = setTimeout(() => saveProfile(), 500); }
+async function saveProfile(manual){
+  profile.name = $('pname').value.trim(); localSave();
+  if (dbMode === 'cloud') {
+    const {error} = await sb.from('profiles').upsert({display_name:profile.name || null, look:profile.look, owned:profile.owned, spent:profile.spent, updated_at:new Date().toISOString()}, {onConflict:'user_id'});
+    if (error && dbMissing(error)) { dbMode = 'local'; showDb(); await sb.from('profiles').upsert({display_name:profile.name || null}, {onConflict:'user_id'}); }
+    else if (error) { $('pmsg').textContent = error.message; return; }
+  } else await sb.from('profiles').upsert({display_name:profile.name || null}, {onConflict:'user_id'});
+  $('pmsg').textContent = manual ? (dbMode === 'cloud' ? 'Saved to your account.' : 'Saved on this device. Run the database update to sync it.') : ''; applyProfile();
+}
+function copySql(){ navigator.clipboard.writeText(MIGRATION_SQL).then(() => toast('SQL copied. Paste it in the Supabase SQL Editor.'), () => toast('Could not copy. Select the text instead.')); }
+
+/* ----- Hunter screen: Profile / Forms / Customize ----- */
+function setSub(name){
+  document.querySelectorAll('#hseg button').forEach(b => { const on = b.dataset.s === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.sub').forEach(e => e.classList.toggle('on', e.id === 's-' + name)); renderHunter();
+}
+function curSub(){ const b = document.querySelector('#hseg button.on'); return b ? b.dataset.s : 'profile'; }
+function renderHunter(){ const s = curSub(); if (s === 'forms') renderForms(); if (s === 'custom') renderCustom(); if (s === 'armory') renderArmory(); if (s === 'model') { const fr=$('hunter3dFrame'); if(fr && !fr.src) fr.src='shadow-hunter.html'; } }
+function renderForms(){
+  const F = FORMS[viewForm - 1], open = userLv >= F.from, act = activeForm() === viewForm, L = lookOf();
+  $('stageSvg').innerHTML = fullSVG(L, viewForm, {}); $('stage').classList.toggle('locked', !open); $('stage').style.setProperty('--fc', F.col);
+  $('fTitle').textContent = `Phase ${F.n} · ${F.name}`; $('fTag').textContent = F.tag; $('fQuote').textContent = '“' + F.quote + '”';
+  $('fLock').classList.toggle('hide', open); $('fLockTxt').textContent = `Reach level ${F.from} to unlock. You are level ${userLv}.`; $('fLockBar').style.width = Math.min(100, Math.round(userLv / F.from * 100)) + '%';
+  const b = $('fUse'); b.disabled = !open || act; b.textContent = !open ? `Locked until level ${F.from}` : act ? 'Active form' : 'Use this form';
+  $('fPrev').disabled = viewForm <= 1; $('fNext').disabled = viewForm >= FORMS.length;
+  $('fStrip').innerHTML = FORMS.map(f => `<button class="fth${f.n === viewForm ? ' on' : ''}${userLv < f.from ? ' lk' : ''}" data-n="${f.n}" aria-label="Phase ${f.n}, ${f.name}${userLv < f.from ? ', locked' : ''}"><svg viewBox="70 60 260 260" aria-hidden="true">${bustSVG(L, f.n, {})}</svg><span>${f.n}</span></button>`).join('');
+}
+function fNav(d){ viewForm = Math.max(1, Math.min(FORMS.length, viewForm + d)); renderForms(); }
+function useForm(){ if (userLv < FORMS[viewForm - 1].from) return; profile.look.form = viewForm === phaseOf(userLv) ? 0 : viewForm; drawAvatar(); renderForms(); queueSave(); toast(FORMS[viewForm - 1].name + ' is now your active form'); }
+function tile(cat, [id, name, price, minLv = 0], L, f){
+  const own = price === 0 || profile.owned.includes(cat + ':' + id), eq = String(L[cat]) === String(id), locked = !own && userLv < minLv; let th = '';
+  if (SWATCH[cat]) th = id === 'auto' ? '<i class="sw auto"></i>' : `<i class="sw" style="background:${SWATCH[cat][id]}"></i>`;
+  else if (cat === 'hair' || cat === 'acc' || cat === 'body') th = `<svg viewBox="96 76 208 214" aria-hidden="true">${bustSVG({...L, acc:cat === 'acc' ? id : 'none', [cat]:id}, f, {bg:false})}</svg>`;
+  else if (cat === 'bd') th = `<svg viewBox="0 0 80 60" preserveAspectRatio="none" aria-hidden="true">${sceneSVG(id, f, 'q' + (++UID), 80, 60)}</svg>`;
+  return `<button class="ct${eq ? ' eq' : ''}${locked ? ' lk' : ''}${th ? '' : ' txt'}" data-c="${cat}" data-i="${id}" aria-pressed="${eq}">${th}<span class="nm">${name}</span><span class="pr">${eq ? 'Equipped' : own ? (price === 0 ? 'Free' : 'Owned') : locked ? 'Lv ' + minLv : price + ' gold'}</span></button>`;
+}
+function renderCustom(){
+  const L = lookOf(), f = Math.min(prevForm || activeForm(), phaseOf(userLv));
+  $('cvSvg').innerHTML = bustSVG(L, f, {}); $('cvGold').textContent = gold().toLocaleString();
+  $('cvForms').innerHTML = FORMS.map(F => `<button class="fch${F.n === f ? ' on' : ''}" data-n="${F.n}" ${userLv < F.from ? 'disabled' : ''} aria-label="Preview phase ${F.n}, ${F.name}">${F.n}</button>`).join('');
+  $('cgroups').innerHTML = GROUPS.map(([g]) => `<button class="cat ${g === custGroup ? 'on' : ''}" data-g="${g}">${g}</button>`).join('');
+  $('crows').innerHTML = GROUPS.find(x => x[0] === custGroup)[1].map(cat => `<div class="crow"><h3>${CUST[cat].label}</h3><div class="ctiles">${CUST[cat].items.map(it => tile(cat, it, L, f)).join('')}</div></div>`).join('');
+}
+
+/* ===== RPG armory: gear is stored inside the existing profile look JSON ===== */
+const GEAR = {
+ weapon:[
+  {id:'training-blade',name:'Training Blade',icon:'⚔️',price:0,level:1,atk:2,def:0,rarity:'Common'},
+  {id:'iron-edge',name:'Iron Edge',icon:'🗡️',price:120,level:3,atk:5,def:0,rarity:'Uncommon'},
+  {id:'frostfang',name:'Frostfang',icon:'❄️',price:280,level:7,atk:9,def:1,rarity:'Rare'},
+  {id:'shadow-reaper',name:'Shadow Reaper',icon:'🌑',price:600,level:12,atk:15,def:2,rarity:'Epic'},
+  {id:'monarch-blade',name:'Monarch Blade',icon:'👑',price:1100,level:18,atk:24,def:3,rarity:'Legendary'}
+ ],
+ armor:[
+  {id:'hunter-coat',name:'Hunter Coat',icon:'🧥',price:0,level:1,atk:0,def:2,rarity:'Common'},
+  {id:'reinforced',name:'Reinforced Gear',icon:'🥋',price:140,level:3,atk:1,def:5,rarity:'Uncommon'},
+  {id:'night-guard',name:'Night Guard',icon:'🛡️',price:300,level:7,atk:2,def:9,rarity:'Rare'},
+  {id:'shadow-mail',name:'Shadow Mail',icon:'🌘',price:650,level:12,atk:4,def:15,rarity:'Epic'},
+  {id:'monarch-armor',name:'Monarch Armor',icon:'♛',price:1200,level:18,atk:6,def:24,rarity:'Legendary'}
+ ]
+};
+function gearState(){
+ const g=profile.look.gear || (profile.look.gear={weapon:'training-blade',armor:'hunter-coat',owned:['weapon:training-blade','armor:hunter-coat']});
+ if(!Array.isArray(g.owned))g.owned=['weapon:training-blade','armor:hunter-coat'];
+ if(!g.weapon)g.weapon='training-blade'; if(!g.armor)g.armor='hunter-coat'; return g;
+}
+function renderArmory(){
+ const g=gearState(), w=GEAR.weapon.find(x=>x.id===g.weapon)||GEAR.weapon[0], a=GEAR.armor.find(x=>x.id===g.armor)||GEAR.armor[0];
+ $('armGold').textContent=gold().toLocaleString(); $('eqWeapon').textContent=w.name; $('eqWeaponStats').textContent='ATK +'+w.atk+' · DEF +'+w.def;
+ $('eqArmor').textContent=a.name; $('eqArmorStats').textContent='ATK +'+a.atk+' · DEF +'+a.def;
+ const lv=userLv, stats={STR:10+lv*2+w.atk+a.atk, VIT:10+lv*2+w.def+a.def, AGI:8+lv+Math.floor(w.atk/2), INT:8+lv+Math.floor(a.def/3)};
+ $('armAttributes').innerHTML=Object.entries(stats).map(([k,v])=>'<div class="arm-attr"><span>'+k+'</span><b>'+v+'</b></div>').join('');
+ $('combatRating').textContent='Combat Power · '+Object.values(stats).reduce((x,y)=>x+y,0)+' CP · Level '+lv;
+ const skills=[['⚡','Quick Learner','Level 3','Gain +2 AGI',lv>=3],['🛡️','Iron Will','Level 5','Gain +3 VIT',lv>=5],['🔥','Awakening','Level 10','Gain +5 STR',lv>=10],['🌌','Shadow Monarch','Level 18','Gain +8 INT',lv>=18]];
+ $('armSkills').innerHTML=skills.map(x=>'<div class="arm-skill"><span class="si">'+x[0]+'</span><div><b>'+x[1]+'</b><small>'+x[3]+'</small></div><span class="'+(x[4]?'':'locked')+'">'+(x[4]?'UNLOCKED':x[2])+'</span></div>').join('');
+ const draw=(type,id)=>{const list=GEAR[type],owned=g.owned.includes(type+':'+id),item=list.find(x=>x.id===id),equipped=g[type]===id,locked=lv<item.level;return '<div class="gear-item '+(equipped?'equipped':'')+'"><div class="gi">'+item.icon+'</div><div class="gear-rarity">'+item.rarity+'</div><b>'+item.name+'</b><small>ATK +'+item.atk+' · DEF +'+item.def+'<br>Required Lv '+item.level+'</small><button class="'+(equipped?'sec':'')+'" onclick="useGear(\''+type+'\',\''+id+'\')" '+(locked||(!owned&&gold()<item.price)?'disabled':'')+'>'+(equipped?'Equipped':owned?'Equip':locked?'Locked · Lv '+item.level:'Buy · '+item.price+' gold')+'</button></div>';};
+ $('weaponShop').innerHTML=GEAR.weapon.map(x=>draw('weapon',x.id)).join(''); $('armorShop').innerHTML=GEAR.armor.map(x=>draw('armor',x.id)).join('');
+}
+function useGear(type,id){
+ const item=GEAR[type].find(x=>x.id===id); if(!item)return; const g=gearState(),key=type+':'+id,owned=g.owned.includes(key);
+ if(userLv<item.level){toast('Reach level '+item.level+' to unlock '+item.name);return;}
+ if(!owned){if(gold()<item.price){toast('Not enough gold');return;}if(!confirm('Purchase '+item.name+' for '+item.price+' gold?'))return;g.owned.push(key);profile.spent+=item.price;}
+ g[type]=id; localSave(); queueSave(); renderArmory(); updateGold(); toast(item.name+(owned?' equipped':' purchased and equipped'));
+}
+function pickCust(cat, raw){
+  const it = CUST[cat].items.find(x => String(x[0]) === raw); if (!it) return;
+  const [id, name, price, minLv = 0] = it, own = price === 0 || profile.owned.includes(cat + ':' + id);
+  if (!own) {
+    if (userLv < minLv) { toast(`Reach level ${minLv} to unlock ${name}`); return; }
+    if (gold() < price) { toast(`Need ${price - gold()} more gold`); return; }
+    if (!confirm(`Buy ${name} for ${price} gold?`)) return;
+    profile.owned.push(cat + ':' + id); profile.spent += price; toast(`Bought ${name}`);
+  }
+  profile.look[cat] = id; drawAvatar(); updateGold(); renderCustom(); queueSave();
+}
+/* ----- day and night follow the Philippines (Asia/Manila): day is 6:00 AM to 6:00 PM ----- */
+const phHour = () => parseInt(new Date().toLocaleString('en-GB', {timeZone:TZ, hour:'2-digit', hourCycle:'h23'}), 10);
+function applyTheme(){
+  isDay = themeMode === 'day' || (themeMode === 'auto' && phHour() >= 6 && phHour() < 18);
+  document.documentElement.dataset.theme = isDay ? 'day' : 'night';
+  document.querySelector('meta[name=theme-color]').content = isDay ? '#dbe7ff' : '#05071a';
+  const b = $('themeBtn'); if (b) b.textContent = themeMode === 'auto' ? `Theme: Auto (${isDay ? 'day' : 'night'})` : `Theme: ${isDay ? 'Day' : 'Night'}`;
+}
+function cycleTheme(){ themeMode = {auto:'day', day:'night', night:'auto'}[themeMode]; localStorage.setItem('theme', themeMode); applyTheme(); }
+setInterval(applyTheme, 60000);
+/* ----- idle animation: the avatar breathes, sways and blinks ----- */
+function initAnim(){
+  (function loop(t){
+    requestAnimationFrame(loop); if (document.hidden) return;
+    const gS = $('gSway'), gB = $('gBody'), gK = $('gBack'), gE = $('gEyes'); if (!gS) return;
+    const mo = motionOn(), sw = mo ? Math.sin(t / 2600) * 3 : 0, br = mo ? Math.sin(t / 950) * 1.6 : 0, bl = mo && (t % 4300) > 4130 ? .1 : 1;
+    gS.setAttribute('transform', `rotate(${sw.toFixed(2)} 200 290) translate(0 ${br.toFixed(2)})`); gK.setAttribute('transform', `rotate(${sw.toFixed(2)} 200 290) translate(0 ${br.toFixed(2)})`);
+    gB.setAttribute('transform', `translate(0 ${(br * .6).toFixed(2)})`); if (gE) gE.setAttribute('transform', `translate(0 196) scale(1 ${bl}) translate(0 -196)`);
+  })(0);
+}
+$('hseg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSub(b.dataset.s); });
+$('cgroups').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { custGroup = b.dataset.g; renderCustom(); } });
+$('cvForms').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { prevForm = +b.dataset.n; renderCustom(); } });
+$('crows').addEventListener('click', e => { const b = e.target.closest('.ct'); if (b) pickCust(b.dataset.c, b.dataset.i); });
+$('fStrip').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { viewForm = +b.dataset.n; renderForms(); } });
+let sx0 = null; $('stage').addEventListener('pointerdown', e => { sx0 = e.clientX; }); $('stage').addEventListener('pointerup', e => { if (sx0 !== null && Math.abs(e.clientX - sx0) > 50) fNav(e.clientX < sx0 ? 1 : -1); sx0 = null; });
+
+/* ===== Hybrid avatar: your uploaded portrait (a still photo) replaces the anime Hunter only while it exists and loads ===== */
+let portraitUrl = '', pRetry = 0, pPrevT;
+const PCW = 300, PCH = 370, PCX = 150, PCY = 185, PRX = 95, PRY = 116.5, pPtrs = new Map(); let pcp = {img:null, x:0, y:0, s:1, s0:1};
+const portraitPath = async () => { const v = lookOf().portrait; if (!v) return null; if (typeof v === 'string') return v; const {data:{session}} = await sb.auth.getSession(); return session ? session.user.id + '/portrait.jpg' : null; };
+let artFail = false;
+const avSource = () => { const L = lookOf(); return L.avSrc || (L.portrait ? 'portrait' : 'hunter'); };
+const avUrl = () => { const m = avSource(); return m === 'portrait' ? (lookOf().portrait && portraitUrl) || '' : m === 'artwork' && !artFail ? 'avatar-art.jpg' : ''; };
+function showPortrait(){
+  const L = lookOf(), has = !!L.portrait, m = avSource(), url = avUrl(), use = !!url;
+  $('pframe').classList.toggle('hide', !use); $('avBust').classList.toggle('hide', use);
+  if (use && $('pimg').getAttribute('src') !== url) $('pimg').src = url;
+  $('pRemove').classList.toggle('hide', !has); $('pUpload').textContent = has ? 'Replace portrait' : 'Upload portrait';
+  document.querySelectorAll('#avSeg button').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (b.dataset.m === 'portrait') b.disabled = !has; });
+  $('pStatus').textContent = m === 'portrait' ? (use ? 'Showing your portrait (a still photo).' : has ? 'Your portrait is unavailable right now, so your anime Hunter is shown.' : 'No portrait uploaded, so your anime Hunter is shown.') : m === 'artwork' ? (use ? 'Showing the lobby artwork (a still image).' : 'The artwork could not load, so your anime Hunter is shown.') : 'Showing your anime Hunter (default).';
+  $('apv').innerHTML = use ? `<img src="${esc(url)}" alt="Avatar preview">` : `<svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Avatar preview">${bustSVG(L, activeForm(), {})}</svg>`;
+}
+function setAvSrc(m){ if (m === 'portrait' && !lookOf().portrait) return; profile.look.avSrc = m; showPortrait(); queueSave(); }
+function resetAvatar(){ profile.look.avSrc = 'hunter'; showPortrait(); queueSave(); toast('Reset to your anime Hunter'); }
+$('avSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) setAvSrc(b.dataset.m); });
+async function loadPortrait(){
+  portraitUrl = '';
+  try { const p = await portraitPath(); if (p) { const {data, error} = await sb.storage.from('album').createSignedUrl(p, 3600); if (!error && data && data.signedUrl) portraitUrl = data.signedUrl; } } catch (e) {}
+  showPortrait();
+}
+$('pimg').addEventListener('load', () => { pRetry = 0; });
+$('pimg').addEventListener('error', async () => { if (avSource() === 'artwork') { artFail = true; showPortrait(); return; } if (pRetry++ < 1) { await loadPortrait(); if (portraitUrl) { $('pimg').removeAttribute('src'); $('pimg').src = portraitUrl; } } else { portraitUrl = ''; showPortrait(); } });
+setInterval(() => { if (!document.hidden && lookOf().portrait) loadPortrait(); }, 3000000);
+async function removePortrait(){
+  if (!confirm('Remove your portrait? Your anime Hunter will be shown instead.')) return;
+  const p = await portraitPath(); const r = p ? await sb.storage.from('album').remove([p]) : null;
+  if (r && r.error) { $('pStatus').textContent = 'Could not remove the portrait: ' + r.error.message; return; }
+  profile.look.portrait = false; if (profile.look.avSrc === 'portrait') profile.look.avSrc = 'hunter'; portraitUrl = ''; showPortrait(); await saveProfile(); toast('Portrait removed');
+}
+async function openPCrop(file){
+  if (!file || !file.type.startsWith('image/')) return;
+  try { pcp.img = await loadImg(file); } catch (e) { $('pStatus').textContent = e.message; return; }
+  pcp.s0 = Math.max(PCW / pcp.img.naturalWidth, PCH / pcp.img.naturalHeight); pcp.s = pcp.s0; pcp.x = (PCW - pcp.img.naturalWidth * pcp.s) / 2; pcp.y = (PCH - pcp.img.naturalHeight * pcp.s) / 2;
+  $('pzoom').value = 100; $('pcrop').classList.remove('hide'); drawPCrop(); previewPCrop();
+}
+function drawPCrop(){
+  const g = $('pcv').getContext('2d'), im = pcp.img; g.fillStyle = '#000'; g.fillRect(0, 0, PCW, PCH); g.drawImage(im, pcp.x, pcp.y, im.naturalWidth * pcp.s, im.naturalHeight * pcp.s);
+  g.fillStyle = 'rgba(3,4,14,.72)'; g.beginPath(); g.rect(0, 0, PCW, PCH); g.ellipse(PCX, PCY, PRX, PRY, 0, 0, 6.2832); g.fill('evenodd');
+  g.strokeStyle = '#ffd166'; g.lineWidth = 2; g.beginPath(); g.ellipse(PCX, PCY, PRX, PRY, 0, 0, 6.2832); g.stroke();
+  g.setLineDash([6, 5]); g.strokeStyle = '#a9c0ff'; g.beginPath(); g.moveTo(PCX - PRX, PCY); g.lineTo(PCX + PRX, PCY); g.stroke(); g.setLineDash([]);
+}
+function setPZoom(v){ const ns = pcp.s0 * v / 100, f = ns / pcp.s; pcp.x = PCX - (PCX - pcp.x) * f; pcp.y = PCY - (PCY - pcp.y) * f; pcp.s = ns; drawPCrop(); }
+function pCropCanvas(){
+  const c = document.createElement('canvas'); c.width = 480; c.height = 590; const g = c.getContext('2d'), k = 480 / (PRX * 3);
+  g.fillStyle = '#111'; g.fillRect(0, 0, 480, 590); g.save(); g.scale(k, k); g.translate(-(PCX - PRX * 1.5), -(PCY - PRY * 1.5)); g.drawImage(pcp.img, pcp.x, pcp.y, pcp.img.naturalWidth * pcp.s, pcp.img.naturalHeight * pcp.s); g.restore(); return c;
+}
+function previewPCrop(){ clearTimeout(pPrevT); pPrevT = setTimeout(() => { if (pcp.img) $('pcPrev').src = pCropCanvas().toDataURL('image/jpeg', .7); }, 80); }
+async function usePCrop(){
+  const msg = $('pStatus'); $('pcrop').classList.add('hide'); msg.textContent = 'Saving your portrait…';
+  try {
+    const {data:{session}} = await sb.auth.getSession(); if (!session) throw new Error('Please sign in first.');
+    const blob = await new Promise(r => pCropCanvas().toBlob(r, 'image/jpeg', .85)), old = await portraitPath(), np = `${session.user.id}/portrait-${Date.now()}.jpg`;
+    const up = await sb.storage.from('album').upload(np, blob, {contentType:'image/jpeg'}); if (up.error) throw up.error;
+    profile.look.portrait = np; profile.look.avSrc = 'portrait'; await saveProfile(); await loadPortrait();
+    if (old && old !== np) await sb.storage.from('album').remove([old]);
+    toast('Portrait saved');
+  } catch (e) { msg.textContent = 'Could not save the portrait: ' + e.message; }
+}
+$('pzoom').addEventListener('input', e => { if (pcp.img) setPZoom(+e.target.value); }); $('pzoom').addEventListener('change', previewPCrop);
+$('pcv').addEventListener('pointerdown', e => { $('pcv').setPointerCapture(e.pointerId); pPtrs.set(e.pointerId, {x:e.clientX, y:e.clientY}); });
+$('pcv').addEventListener('pointermove', e => {
+  if (!pPtrs.has(e.pointerId) || !pcp.img) return; const r = $('pcv').getBoundingClientRect(), k = PCW / r.width, p = pPtrs.get(e.pointerId);
+  if (pPtrs.size === 1) { pcp.x += (e.clientX - p.x) * k; pcp.y += (e.clientY - p.y) * k; }
+  else { const o = [...pPtrs].find(([id]) => id !== e.pointerId)[1], d0 = Math.hypot(p.x - o.x, p.y - o.y), d1 = Math.hypot(e.clientX - o.x, e.clientY - o.y); if (d0 > 5) { const v = Math.max(60, Math.min(400, pcp.s / pcp.s0 * (d1 / d0) * 100)); setPZoom(v); $('pzoom').value = v; } }
+  pPtrs.set(e.pointerId, {x:e.clientX, y:e.clientY}); drawPCrop();
+});
+['pointerup', 'pointercancel'].forEach(ev => $('pcv').addEventListener(ev, e => { pPtrs.delete(e.pointerId); previewPCrop(); }));
+
+/* Login hero parallax: updates two CSS variables on pointer movement only. Skipped for touch and when motion is off. */
+(function(){ const L = $('lobby'); let raf = 0, mx = 0, my = 0;
+  const apply = () => { raf = 0; L.style.setProperty('--mx', mx.toFixed(3)); L.style.setProperty('--my', my.toFixed(3)); };
+  document.addEventListener('pointermove', e => { if (e.pointerType === 'touch' || L.classList.contains('hide') || !motionOn()) return; mx = Math.max(-1, Math.min(1, e.clientX / innerWidth * 2 - 1)); my = Math.max(-1, Math.min(1, e.clientY / innerHeight * 2 - 1)); if (!raf) raf = requestAnimationFrame(apply); });
+  document.documentElement.addEventListener('pointerleave', () => { mx = my = 0; if (!raf) raf = requestAnimationFrame(apply); });
+})();
+/* ===== Album (Supabase Storage). Photos are shrunk in your browser first so the free 1 GB lasts. ===== */
+const CAP_MB = 1024; let albumRows = [], albumTask = new Map();
+function shrink(img, maxEdge, q){ const k = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return new Promise(res => c.toBlob(res, 'image/jpeg', q)); }
+async function loadAlbum(){
+  const {data, error} = await sb.from('album_photos').select('id,album,path,thumb_path,bytes,created_at').order('created_at', {ascending:false}).limit(1500);
+  if (error) { $('albMsg').textContent = error.message; return; }
+  albumRows = data || [];
+  const used = albumRows.reduce((a, r) => a + (r.bytes || 0), 0) / 1048576, pct = Math.min(100, used / CAP_MB * 100);
+  $('stBar').style.width = pct.toFixed(1) + '%'; $('stBar').style.background = pct > 85 ? 'var(--bad)' : pct > 65 ? 'var(--gold)' : '';
+  $('stTxt').textContent = `${used.toFixed(1)} MB of ${CAP_MB} MB used by ${albumRows.length} photo(s). Roughly ${Math.max(0, Math.floor((CAP_MB - used) / .4))} more fit.`;
+  const names = [...new Set(albumRows.map(r => r.album))], cur = $('albView').value;
+  $('albView').innerHTML = '<option value="">Choose an album</option>' + names.map(n => `<option>${esc(n)}</option>`).join(''); $('albView').value = names.includes(cur) ? cur : '';
+  const {data: bq} = await sb.from('tasks').select('id,title,task_date').eq('category', 'barangay').order('task_date', {ascending:false}).limit(40);
+  albumTask = new Map((bq || []).map(t => [`${t.title} · ${t.task_date}`, t.id]));
+  const all = [...new Set([...albumTask.keys(), ...names])];
+  $('albTarget').innerHTML = all.map(n => `<option>${esc(n)}</option>`).join('') + '<option value="__new">New album…</option>';
+  $('albNew').classList.toggle('hide', $('albTarget').value !== '__new');
+}
+async function uploadPhotos(list){
+  const files = [...(list || [])].filter(f => f.type.startsWith('image/')), msg = $('albMsg'); if (!files.length) return;
+  const name = $('albTarget').value === '__new' ? $('albNew').value.trim() : $('albTarget').value;
+  if (!name) { msg.textContent = 'Choose an album, or type a new album name first.'; return; }
+  const {data:{session}} = await sb.auth.getSession(), uid = session.user.id, folder = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'album', stamp = Date.now(), rows = []; let failed = '';
+  for (let i = 0; i < files.length; i++) {
+    msg.textContent = `Uploading ${i + 1} of ${files.length}…`;
+    try {
+      const img = await loadImg(files[i]), big = await shrink(img, 1600, .72), small = await shrink(img, 360, .6); URL.revokeObjectURL(img.src);
+      const p = `${uid}/${folder}/${stamp}-${i}.jpg`, tp = `${uid}/${folder}/t-${stamp}-${i}.jpg`;
+      const a = await sb.storage.from('album').upload(p, big, {contentType:'image/jpeg'}); if (a.error) throw a.error;
+      const b = await sb.storage.from('album').upload(tp, small, {contentType:'image/jpeg'}); if (b.error) throw b.error;
+      rows.push({album:name, task_id:albumTask.get(name) || null, path:p, thumb_path:tp, bytes:big.size + small.size});
+    } catch (e) { failed = `Stopped at photo ${i + 1}: ${e.message}`; break; }
+  }
+  if (rows.length) { const {error} = await sb.from('album_photos').insert(rows); if (error) { msg.textContent = error.message; return; } }
+  msg.textContent = failed || `${rows.length} photo(s) added to "${name}".`; await loadAlbum(); $('albView').value = name; showAlbum();
+}
+async function showAlbum(){
+  const n = $('albView').value, g = $('albGrid'); if (!n) { g.innerHTML = ''; $('albCount').textContent = ''; return; }
+  const rows = albumRows.filter(r => r.album === n), {data} = await sb.storage.from('album').createSignedUrls(rows.map(r => r.thumb_path), 3600), by = new Map((data || []).map(x => [x.path, x.signedUrl]));
+  g.innerHTML = rows.map(r => by.get(r.thumb_path) ? `<img loading="lazy" src="${esc(by.get(r.thumb_path))}" alt="Album photo" onclick="openPhoto('${r.id}')">` : '').join(''); $('albCount').textContent = `${rows.length} photo(s)`;
+}
+async function openPhoto(id){
+  const r = albumRows.find(x => x.id === id); if (!r) return; const {data} = await sb.storage.from('album').createSignedUrl(r.path, 600); if (!data) return;
+  const o = document.createElement('div'); o.className = 'modal'; o.innerHTML = `<div class="mbox" style="max-width:720px"><img src="${esc(data.signedUrl)}" style="width:100%;border-radius:10px" alt="Photo"><div class="row" style="margin-top:10px"><button class="sec" id="pc">Close</button><button class="del" id="pd">Delete photo</button></div></div>`; document.body.appendChild(o);
+  o.querySelector('#pc').onclick = () => o.remove();
+  o.querySelector('#pd').onclick = async () => { if (!confirm('Delete this photo?')) return; await sb.storage.from('album').remove([r.path, r.thumb_path]); await sb.from('album_photos').delete().eq('id', id); o.remove(); await loadAlbum(); showAlbum(); };
+}
+
+
+/* Install tip for iPhone (alerts need the Home Screen app) */
+applyTheme(); applyMotion(); setPhase(1); initAnim();
+
+if (/iphone|ipad/i.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches) && localStorage.getItem('tipx') !== '1')
+  $('tip').innerHTML = '<div class="warn"><span><b>Install on iPhone.</b> In Safari tap Share, then Add to Home Screen, and open the app from there. Alerts only work that way.</span><button class="sec" onclick="localStorage.setItem(\'tipx\',\'1\'); this.closest(\'.warn\').remove()">Got it</button></div>';
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=27',{updateViaCache:'none'}).then(r => { reg = r; r.update().catch(() => {}); }).catch(() => {});
+
+/* ===== OpenArt local Windows worker ===== */
+const OA_BASE='http://127.0.0.1:43127';
+let oaQuoteData=null,oaCurrentBlob=null,oaCurrentUrl='',oaCurrentMeta=null;
+function oaToken(){return $('oaToken')?.value.trim()||localStorage.getItem('oaWorkerToken')||'';}
+async function oaRequest(route,options={}){
+  const token=oaToken();if(!token)throw new Error('Paste the Windows worker pairing token first.');
+  const response=await fetch(OA_BASE+route,{...options,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json',...(options.headers||{})}});
+  const type=response.headers.get('content-type')||'';
+  if(!response.ok){let message='Worker request failed ('+response.status+').';if(type.includes('json')){const data=await response.json();message=data.error||message;}throw new Error(message);}
+  return type.includes('json')?response.json():response.blob();
+}
+async function oaConnect(){
+  const status=$('oaStatus'),token=$('oaToken').value.trim()||localStorage.getItem('oaWorkerToken')||'';if(!token){$('oaQuoteInfo').textContent='Paste the token printed by the Windows worker.';return;}
+  $('oaToken').value=token;status.textContent='Connecting…';status.className='ai-state';
+  try{const data=await oaRequest('/status');localStorage.setItem('oaWorkerToken',token);status.textContent='Windows worker connected';status.className='ai-state ready';$('oaQuoteInfo').textContent='OpenArt CLI is responding on your Windows PC. Choose a media type and check its cost.';}
+  catch(e){status.textContent='Not connected';status.className='ai-state missing';$('oaQuoteInfo').textContent=e.message;}
+}
+function oaKindChanged(){oaQuoteData=null;$('oaGenerateBtn').disabled=true;$('oaQuoteInfo').textContent='Check the cost again for this model.';$('oaConfig').textContent='Model defaults · 1 output';}
+function oaUseBrief(){const brief=$('aiBrief').value.trim();if(!brief){$('aiMessage').textContent='Add a campaign brief first.';return;} $('oaPrompt').value=brief;$('oaMessage').textContent='Campaign brief copied into the OpenArt prompt. Refine it before generation.';}
+async function oaQuote(){
+  $('oaQuoteBtn').disabled=true;$('oaQuoteInfo').textContent='Checking OpenArt model cost…';
+  try{const data=await oaRequest('/quote',{method:'POST',body:JSON.stringify({kind:$('oaKind').value})});oaQuoteData=data;$('oaConfig').textContent=data.config;$('oaQuoteInfo').textContent='Quoted cost: '+data.credits+' credits · '+data.model+'. '+data.note+' This quote assumes the displayed default configuration.';$('oaGenerateBtn').disabled=false;}
+  catch(e){oaQuoteData=null;$('oaQuoteInfo').textContent=e.message;$('oaGenerateBtn').disabled=true;}
+  finally{$('oaQuoteBtn').disabled=false;}
+}
+async function oaGenerate(){
+  const prompt=$('oaPrompt').value.trim(),kind=$('oaKind').value;
+  if(!prompt){$('oaMessage').textContent='Enter the exact OpenArt prompt first.';return;}
+  if(!oaQuoteData){$('oaMessage').textContent='Check the cost before generation.';return;}
+  const approved=confirm('Approve this OpenArt generation?\n\nModel: '+oaQuoteData.model+'\nConfiguration: '+oaQuoteData.config+'\nQuoted cost: '+oaQuoteData.credits+' credits\n\nOther configurations may cost differently. This will spend OpenArt credits.');
+  if(!approved)return;
+  $('oaGenerateBtn').disabled=true;$('oaQuoteBtn').disabled=true;$('oaMessage').textContent='Generating on your Windows PC. Keep the worker running and this tab open…';
+  try{
+    const result=await oaRequest('/generate',{method:'POST',body:JSON.stringify({kind,prompt})});
+    const blob=await oaRequest(result.assetUrl,{method:'GET'});
+    if(oaCurrentUrl)URL.revokeObjectURL(oaCurrentUrl);
+    oaCurrentBlob=blob;oaCurrentUrl=URL.createObjectURL(blob);oaCurrentMeta={...result,prompt,kind};
+    const wrap=$('oaPreview');wrap.innerHTML=kind==='video'?'<video controls playsinline></video>':'<img alt="OpenArt generated creative">';wrap.querySelector(kind==='video'?'video':'img').src=oaCurrentUrl;
+    $('oaSaveBtn').disabled=false;$('oaMessage').textContent='Generation complete. Review the result, then save it to your private Content Operations library.';
+    oaQuoteData=null;$('oaQuoteInfo').textContent='Generation finished. Check the cost again before the next job.';
+  }catch(e){$('oaMessage').textContent='OpenArt generation failed: '+e.message;}
+  finally{$('oaGenerateBtn').disabled=true;$('oaQuoteBtn').disabled=false;}
+}
+async function oaSave(){
+  if(!oaCurrentBlob||!oaCurrentMeta)return;
+  $('oaSaveBtn').disabled=true;$('oaMessage').textContent='Saving creative asset to your private account…';
+  let storagePath='';
+  try{
+    const {data:{session}}=await sb.auth.getSession();if(!session?.user)throw new Error('Please sign in again.');
+    const ext=oaCurrentMeta.mimeType==='image/png'?'png':oaCurrentMeta.mimeType==='image/webp'?'webp':oaCurrentMeta.mimeType==='video/mp4'?'mp4':oaCurrentMeta.mimeType==='video/webm'?'webm':'jpg';
+    const id=crypto.randomUUID(),taskId=$('aiTask').value||null;
+    storagePath=session.user.id+'/'+(taskId||'unassigned')+'/'+id+'.'+ext;
+    const upload=await sb.storage.from('creative-assets').upload(storagePath,oaCurrentBlob,{contentType:oaCurrentMeta.mimeType,upsert:false});if(upload.error)throw upload.error;
+    const insert=await sb.from('creative_assets').insert({task_id:taskId,media_type:oaCurrentMeta.kind,model:oaCurrentMeta.model,prompt:oaCurrentMeta.prompt,storage_path:storagePath,mime_type:oaCurrentMeta.mimeType,bytes:oaCurrentMeta.bytes}).select('id').single();
+    if(insert.error){await sb.storage.from('creative-assets').remove([storagePath]);throw insert.error;}
+    $('oaMessage').textContent='Saved to Content Operations'+(taskId?' and linked to the selected task.':'.');await loadOpenArtAssets();
+  }catch(e){$('oaMessage').textContent='Could not save asset: '+e.message;$('oaSaveBtn').disabled=false;}
+}
+async function loadOpenArtAssets(){
+  const host=$('oaHistory');if(!host)return;
+  const {data,error}=await sb.from('creative_assets').select('id,task_id,media_type,model,prompt,storage_path,mime_type,created_at').order('created_at',{ascending:false}).limit(12);
+  if(error){host.textContent=error.message;return;}if(!data?.length){host.innerHTML='<span class="meta">No saved OpenArt assets yet.</span>';return;}
+  const signed=await sb.storage.from('creative-assets').createSignedUrls(data.map(x=>x.storage_path),3600),urls=new Map((signed.data||[]).map(x=>[x.path,x.signedUrl]));
+  host.innerHTML=data.map(x=>{const u=urls.get(x.storage_path);if(!u)return '';const media=x.media_type==='video'?'<video controls preload="metadata" src="'+esc(u)+'"></video>':'<img loading="lazy" src="'+esc(u)+'" alt="Saved AI creative">';return '<article class="oa-history-item">'+media+'<b>'+esc(x.model)+'</b><span>'+esc(x.prompt.slice(0,110))+'</span><div>'+new Date(x.created_at).toLocaleDateString()+(x.task_id?' · Task linked':'')+'</div></article>';}).join('');
+}
+</script>
+<!-- Executive dashboard injector disabled: Overview is now rendered by the compact native view. -->
+</body>
+</html>
++Number(data.costUsd).toFixed(3):'');
     if(data?.imageBase64){
       aiImageDataUrl='data:'+(data.imageMime||'image/png')+';base64,'+data.imageBase64;
       const img=document.createElement('img');img.src=aiImageDataUrl;img.alt='AI-generated SKY TruFiber campaign poster preview';
