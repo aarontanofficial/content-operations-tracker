@@ -2,6 +2,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 
@@ -124,7 +125,7 @@ const server = http.createServer(async (req, res) => {
       if (!file) return send(res, 404, { error: 'Generated asset not found.' });
       const mime = fileType(file), stat = await fs.stat(file);
       res.writeHead(200, { 'Content-Type':mime, 'Content-Length':stat.size, 'Cache-Control':'no-store', 'Content-Disposition':'attachment; filename="openart-output'+path.extname(file)+'"' });
-      return fs.createReadStream(file).pipe(res);
+      return createReadStream(file).pipe(res);
     }
     return send(res, 404, { error: 'Not found.' });
   } catch (e) {
