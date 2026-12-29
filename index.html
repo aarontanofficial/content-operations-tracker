@@ -2548,7 +2548,7 @@ async function aiGenerate(mode){
     if(data?.error)throw new Error(data.error);
     $('aiOutput').textContent=data?.text|| (mode==='poster'?'Poster image generated.':'No text returned.');
     $('aiCopyBtn').disabled=!data?.text;
-    $('aiModelLabel').textContent=(data?.provider||provider)+' · '+(data?.model||'model')+(data?.costUsd?' · 
+    $('aiModelLabel').textContent=(data?.provider||provider)+' · '+(data?.model||'model')+(data?.costUsd?' · USD '+data.costUsd:'');
     if(data?.imageBase64){
       aiImageDataUrl='data:'+(data.imageMime||'image/png')+';base64,'+data.imageBase64;
       const img=document.createElement('img');img.src=aiImageDataUrl;img.alt='AI-generated SKY TruFiber campaign poster preview';
