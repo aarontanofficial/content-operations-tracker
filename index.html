@@ -2530,7 +2530,7 @@ async function aiGenerate(mode){
   const taskSel=$('aiTask'),taskTitle=taskSel?.selectedOptions?.[0]?.textContent||'';
   const textBtn=$('aiTextBtn'),posterBtn=$('aiPosterBtn');
   textBtn.disabled=true;posterBtn.disabled=true;
-  $('aiMessage').textContent=mode==='poster'?'Gemini is creating your poster. This may take a little while…':'Your AI agent is preparing the draft…';
+  $('aiMessage').textContent=mode==='poster'?'CLōD FLUX.1 Schnell is creating your poster. This may take a little while…':'Your AI agent is preparing the draft…';
   $('aiOutput').textContent='Generating…';$('aiCopyBtn').disabled=true;$('aiDownloadBtn').classList.add('hide');
   $('aiModelLabel').textContent='Working…';aiImageDataUrl='';
   const wrap=$('aiImageWrap');wrap.innerHTML='<div class="ai-empty"><span>✦</span><b>Generating your creative…</b><small>Please keep this tab open.</small></div>';
