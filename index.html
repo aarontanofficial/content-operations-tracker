@@ -1829,6 +1829,9 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
 #v-ai .oa-history-item b{display:block;color:#d9eafa;margin:6px 0 3px;overflow-wrap:anywhere}
 @media(max-width:600px){#v-ai .oa-controls{grid-template-columns:1fr}#v-ai .oa-actions button{flex:1}}
 </style>
+<style id="poster-library-v1">
+.poster-shell{max-width:1120px;margin:0 auto}.poster-hero{display:flex;justify-content:space-between;gap:18px;align-items:end;padding:18px 4px 22px}.poster-hero h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em}.poster-hero p{max-width:650px;margin:7px 0 0}.poster-counts{display:flex;gap:8px;flex-wrap:wrap}.poster-counts span{display:grid;gap:2px;padding:9px 13px;border:1px solid var(--glassb);background:var(--glass2);border-radius:14px;color:var(--mut);font-size:12px}.poster-counts b{font-size:22px;color:var(--txt)}.poster-section-head{display:flex;justify-content:space-between;gap:14px;align-items:start}.poster-section-head p{margin:5px 0 10px}.poster-import label{display:block;font-size:13px;color:var(--mut);margin-top:8px}.poster-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px}.poster-toolbar .cats{margin:0;flex:1}.poster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}.poster-card{overflow:hidden;border:1px solid var(--glassb);border-radius:18px;background:var(--glass);box-shadow:var(--sh)}.poster-art{width:100%;height:300px;display:block;object-fit:contain;background:rgba(0,0,0,.16);cursor:zoom-in}.poster-body{padding:13px}.poster-title{font-size:17px;font-weight:800;line-height:1.25}.poster-meta{font-size:12px;color:var(--mut);margin:5px 0 9px}.poster-caption{font-size:13px;line-height:1.5;white-space:pre-wrap;max-height:105px;overflow:auto;color:var(--mut);padding:9px;border-radius:10px;background:var(--glass2)}.poster-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.poster-actions button{min-height:36px;padding:6px 12px;font-size:13px}.poster-state{display:inline-flex;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:var(--warnbg);color:var(--gold)}.poster-state.approved{background:rgba(31,168,106,.16);color:#2ec27e}.poster-state.rejected{background:rgba(214,58,82,.14);color:var(--bad)}.poster-empty{grid-column:1/-1;text-align:center;padding:40px 18px}.poster-empty b{display:block;font-size:18px;margin-bottom:6px}@media(max-width:650px){.poster-hero{display:block}.poster-counts{margin-top:14px}.poster-section-head{display:block}.poster-toolbar{align-items:start;flex-direction:column}.poster-art{height:260px}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -1858,7 +1861,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
 </section>
 
 <div id="app" class="hide">
-  <nav class="tabs" id="tabs"><button class="tab on" data-v="overview" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span class="lbl">Home</span></button><button class="tab" data-v="quests" aria-label="Tasks" title="Tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.6 1.6L7 5M3 12l1.6 1.6L7 11M3 18l1.6 1.6L7 17"/></svg><span class="lbl">Tasks</span></button><button class="tab" data-v="leads" aria-label="Lead Center" title="Lead Center"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-3.6 2.6-5.5 6.5-5.5s6.1 1.9 6.5 5.5M17 7.5a3 3 0 0 1 0 5.8M17 15c2.6.3 4.1 2 4.5 5"/></svg><span class="lbl">Leads</span></button><button class="tab" data-v="add" aria-label="Add quest" title="Add quest"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="lbl">Add</span></button><button class="tab" data-v="album" aria-label="Media" title="Media"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span class="lbl">Media</span></button><button class="tab" data-v="ai" aria-label="AI Studio" title="AI Studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l1.8 5.4 5.4 1.8-5.4 1.8-1.8 5.4-1.8-5.4-5.4-1.8 5.4-1.8z"/><path d="M19 15.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg><span class="lbl">AI Studio</span></button><button class="tab" data-v="reports" aria-label="Reports" title="Reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M2 20h20"/></svg><span class="lbl">Reports</span></button><button class="tab" data-v="hunter" aria-label="Hunter and shop" title="Hunter and shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.2 7.8-8 9-4.8-1.2-8-4.4-8-9V6z"/><circle cx="12" cy="10" r="2.6"/><path d="M7.6 17c1-2.4 2.8-3.4 4.4-3.4s3.4 1 4.4 3.4"/></svg><span class="lbl">Profile</span></button></nav>
+  <nav class="tabs" id="tabs"><button class="tab on" data-v="overview" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span class="lbl">Home</span></button><button class="tab" data-v="quests" aria-label="Tasks" title="Tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.6 1.6L7 5M3 12l1.6 1.6L7 11M3 18l1.6 1.6L7 17"/></svg><span class="lbl">Tasks</span></button><button class="tab" data-v="leads" aria-label="Lead Center" title="Lead Center"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-3.6 2.6-5.5 6.5-5.5s6.1 1.9 6.5 5.5M17 7.5a3 3 0 0 1 0 5.8M17 15c2.6.3 4.1 2 4.5 5"/></svg><span class="lbl">Leads</span></button><button class="tab" data-v="add" aria-label="Add quest" title="Add quest"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="lbl">Add</span></button><button class="tab" data-v="album" aria-label="Media" title="Media"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span class="lbl">Media</span></button><button class="tab" data-v="ai" aria-label="AI Studio" title="AI Studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l1.8 5.4 5.4 1.8-5.4 1.8-1.8 5.4-1.8-5.4-5.4-1.8 5.4-1.8z"/><path d="M19 15.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg><span class="lbl">AI Studio</span></button><button class="tab" data-v="posters" aria-label="Poster Library" title="Poster Library"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><span class="lbl">Posters</span></button><button class="tab" data-v="reports" aria-label="Reports" title="Reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M2 20h20"/></svg><span class="lbl">Reports</span></button><button class="tab" data-v="hunter" aria-label="Hunter and shop" title="Hunter and shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.2 7.8-8 9-4.8-1.2-8-4.4-8-9V6z"/><circle cx="12" cy="10" r="2.6"/><path d="M7.6 17c1-2.4 2.8-3.4 4.4-3.4s3.4 1 4.4 3.4"/></svg><span class="lbl">Profile</span></button></nav>
 
   <section class="view on" id="v-overview">
     <div class="overview-shell">
@@ -2043,6 +2046,23 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
   </section>
 
   
+  <section class="view" id="v-posters">
+    <div class="poster-shell">
+      <header class="poster-hero">
+        <div><div class="hn">SKY TRUFIBER · CREATIVE LIBRARY</div><h1>Poster Library</h1><p class="meta">Your permanent campaign artwork archive. Relay submissions arrive as drafts and stay pending until you approve them.</p></div>
+        <div class="poster-counts"><span><b id="posterPending">0</b>Pending</span><span><b id="posterApproved">0</b>Approved</span><span><b id="posterRejected">0</b>Rejected</span></div>
+      </header>
+      <section class="card poster-import">
+        <div class="poster-section-head"><div><h2>Import from ANUBIS Relay</h2><p class="meta">Read-only access to the private Relay repository. Your GitHub token is used only in this browser session and is never saved.</p></div><span class="badge">Manual trigger · no auto-publish</span></div>
+        <label for="relayToken">GitHub fine-grained token · Contents: Read-only</label>
+        <div class="row"><input id="relayToken" type="password" autocomplete="off" placeholder="Paste temporary GitHub token"><button id="relayImportBtn" onclick="importRelayPosters()">Import 5 December 30 posters</button></div>
+        <p class="meta" id="relayImportMsg">The import checks duplicate message IDs, copies each actual JPG into private Supabase Storage, and creates a Pending Review record.</p>
+      </section>
+      <div class="poster-toolbar"><div class="cats" id="posterFilters"><button class="cat on" data-filter="all">All</button><button class="cat" data-filter="pending_review">Pending review</button><button class="cat" data-filter="approved">Approved</button><button class="cat" data-filter="rejected">Rejected</button></div><button class="sec" onclick="loadPosterLibrary()">Refresh</button></div>
+      <div id="posterGrid" class="poster-grid"><div class="card meta">Loading poster library…</div></div>
+    </div>
+  </section>
+
   <section class="view" id="v-ai">
     <div class="ai-shell">
       <header class="ai-hero">
@@ -2573,7 +2593,7 @@ function aiDownloadImage(){
   if(!aiImageDataUrl)return;
   const a=document.createElement('a');a.href=aiImageDataUrl;a.download='sky-trufiber-ai-poster.png';document.body.appendChild(a);a.click();a.remove();
 }
-function showView(v){ dockDraftPreview(); if (v === 'ai') { loadAIStudio(); loadOpenArtAssets(); } if (v === 'leads' && !leadLoaded) loadLeads(); if (v === 'album') loadAlbum(); if (v === 'hunter') { document.getElementById('v-hunter').classList.add('on'); renderHunter(); } document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); scrollTo({top:0, behavior:'smooth'}); }
+function showView(v){ dockDraftPreview(); if (v === 'ai') { loadAIStudio(); loadOpenArtAssets(); } if (v === 'posters') loadPosterLibrary(); if (v === 'leads' && !leadLoaded) loadLeads(); if (v === 'album') loadAlbum(); if (v === 'hunter') { document.getElementById('v-hunter').classList.add('on'); renderHunter(); } document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); scrollTo({top:0, behavior:'smooth'}); }
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showView(b.dataset.v)));
 function welcome(){ return; /* legacy game welcome disabled */
 /*
@@ -3864,6 +3884,76 @@ if (/iphone|ipad/i.test(navigator.userAgent) && !(navigator.standalone || matchM
   $('tip').innerHTML = '<div class="warn"><span><b>Install on iPhone.</b> In Safari tap Share, then Add to Home Screen, and open the app from there. Alerts only work that way.</span><button class="sec" onclick="localStorage.setItem(\'tipx\',\'1\'); this.closest(\'.warn\').remove()">Got it</button></div>';
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=27',{updateViaCache:'none'}).then(r => { reg = r; r.update().catch(() => {}); }).catch(() => {});
+
+
+
+// ===== Poster Library · private Supabase Storage + explicit Relay import =====
+const RELAY_POSTER_BATCH = [
+ {id:'MSG-20261229-DEC30-01-AF3D0005F5',title:'Araw ni Rizal: Patuloy Tayong Matuto',category:'Seasonal & Community Content',date:'2026-12-30',file:'01_Araw_ni_Rizal_Patuloy_Tayong_Matuto.jpg',path:'assets/prepared/2026-12-30/MSG-20261229-DEC30-01-AF3D0005F5/01_Araw_ni_Rizal_Patuloy_Tayong_Matuto.jpg',sha256:'ef7f6a762feb35940b37f311a63d59f69bdbfa20ce93568ae6b851383af3ca69',caption:'Ngayong Araw ni Rizal, alalahanin natin ang halaga ng pag-aaral, pagbabasa at pagmamahal sa bayan.\n\nMagbasa. Magsaliksik. Magbahagi ng kaalaman. Maging daan nawa ang ating koneksyon sa mas makabuluhang pagkatuto. 💙\n\n#KasamaMoAngSKYTruFiber #SKYTruFiber #AHBADevelopment #ArawNiRizal'},
+ {id:'MSG-20261229-DEC30-02-87372038E7',title:'Bago I-share, I-check Muna!',category:'Digital Life & Online Safety',date:'2026-12-30',file:'02_Bago_Ishare_Icheck_Muna.jpg',path:'assets/prepared/2026-12-30/MSG-20261229-DEC30-02-87372038E7/02_Bago_Ishare_Icheck_Muna.jpg',sha256:'2025385c030e09677808af099f9d530cd7bc77444a9ee6572f8405b88340760a',caption:'May nakita kang nakaka-engganyong post? Bago i-share sa group chat, i-check muna! 📱\n\n✅ Basahin ang buong post.\n✅ Hanapin ang orihinal na source.\n✅ Tingnan ang petsa.\n\nKung hindi sigurado, huwag muna i-share. Maging responsable sa pagbabahagi ng impormasyon, SKY Kapamilya!\n\n#KasamaMoAngSKYTruFiber #SKYTruFiber #AHBADevelopment #DigitalLife #OnlineSafety'},
+ {id:'MSG-20261229-DEC30-03-93F5F418C8',title:'Ano ang Browser Cache?',category:'SKY Internet Trivia',date:'2026-12-30',file:'03_Ano_ang_Browser_Cache.jpg',path:'assets/prepared/2026-12-30/MSG-20261229-DEC30-03-93F5F418C8/03_Ano_ang_Browser_Cache.jpg',sha256:'7af8292e546d71f7617b85f52e05c57c7c84c86643b273a70e0dd70141aedcf5',caption:'Napansin mo bang minsan mas mabilis mag-load ang website kapag binuksan mo ulit? 🤔\n\nSa unang bisita, kumukuha ang browser ng files. Sa susunod na bisita, maaari nitong gamitin muli ang ilang naka-save na files kung puwede pa itong gamitin.\n\nIto ang browser cache. Kaya minsan mas mabilis ang pag-load! Hindi lahat ng page o file ay pare-parehong naka-cache.\n\n#KasamaMoAngSKYTruFiber #SKYTruFiber #AHBADevelopment #InternetTrivia #BrowserCache'},
+ {id:'MSG-20261229-DEC30-04-ADC4875703',title:'May Error sa Screen? I-save ang Error Message!',category:'Subscriber Guide',date:'2026-12-30',file:'04_May_Error_sa_Screen.jpg',path:'assets/prepared/2026-12-30/MSG-20261229-DEC30-04-ADC4875703/04_May_Error_sa_Screen.jpg',sha256:'7a56acc62593871840c35fa11b93576af64372cecd39703325eb602e86778930',caption:'May error message habang gumagamit ng internet? Makakatulong ang malinaw na detalye sa pag-review ng concern mo.\n\n✅ I-screenshot ang error.\n✅ Itala ang petsa at oras.\n✅ I-send sa official CSR sa private chat.\n\nTakpan muna ang sensitibong detalye. Huwag i-post ang private information sa comments. Hindi lahat ng error ay sanhi ng internet connection; i-check muna ang concern.\n\n#KasamaMoAngSKYTruFiber #SKYTruFiber #AHBADevelopment #SubscriberGuide'},
+ {id:'MSG-20261229-DEC30-05-2C1EF3024B',title:'Team Subtitles o Team Dubbing?',category:'Entertainment & Engagement',date:'2026-12-30',file:'05_Team_Subtitles_o_Team_Dubbing.jpg',path:'assets/prepared/2026-12-30/MSG-20261229-DEC30-05-2C1EF3024B/05_Team_Subtitles_o_Team_Dubbing.jpg',sha256:'0e012b6237da86efe223475a808094e8400315e676143403eb72414558ebfded',caption:'Movie time, SKY Kapamilya! 🍿🎬\n\nIkaw, alin ang mas gusto mo?\n👍 LIKE — Subtitles\n❤️ LOVE — Dubbing\n\nReact na! Iba-iba man ang trip, masaya pa rin ang bonding sa bahay.\n\n#KasamaMoAngSKYTruFiber #SKYTruFiber #AHBADevelopment #SKYKapamilya #MovieTime'}
+];
+let posterRows=[],posterFilter='all';
+function posterEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadPosterLibrary(){
+ const host=$('posterGrid');if(!host)return;host.innerHTML='<div class="card meta">Loading poster library…</div>';
+ const {data,error}=await sb.from('poster_library').select('*').order('campaign_date',{ascending:false}).order('created_at',{ascending:false}).limit(300);
+ if(error){host.innerHTML='<div class="card err">Poster Library could not load: '+posterEsc(error.message)+'</div>';return;}
+ posterRows=data||[];
+ $('posterPending').textContent=posterRows.filter(x=>x.status==='pending_review').length;
+ $('posterApproved').textContent=posterRows.filter(x=>x.status==='approved').length;
+ $('posterRejected').textContent=posterRows.filter(x=>x.status==='rejected').length;
+ renderPosterLibrary();
+}
+async function renderPosterLibrary(){
+ const host=$('posterGrid');if(!host)return;
+ const rows=posterRows.filter(x=>posterFilter==='all'||x.status===posterFilter);
+ document.querySelectorAll('#posterFilters [data-filter]').forEach(b=>b.classList.toggle('on',b.dataset.filter===posterFilter));
+ if(!rows.length){host.innerHTML='<div class="card poster-empty"><b>No posters in this view yet.</b><span class="meta">Import the December 30 batch from Relay or add a poster manually.</span></div>';return;}
+ const signed=await sb.storage.from('poster-library').createSignedUrls(rows.map(x=>x.storage_path),3600);
+ const urls=new Map((signed.data||[]).map(x=>[x.path,x.signedUrl]));
+ host.innerHTML=rows.map(x=>{const url=urls.get(x.storage_path);return '<article class="poster-card">'+(url?'<img class="poster-art" loading="lazy" src="'+posterEsc(url)+'" alt="'+posterEsc(x.title)+'" onclick="openPosterPreview(\''+x.id+'\')">':'<div class="poster-art poster-empty">Image unavailable</div>')+'<div class="poster-body"><div class="poster-title">'+posterEsc(x.title)+'</div><div class="poster-meta">'+posterEsc(x.category)+' · '+posterEsc(x.campaign_date||'No date')+'</div><span class="poster-state '+posterEsc(x.status)+'">'+(x.status==='pending_review'?'Pending review':posterEsc(x.status))+'</span><p class="poster-caption">'+posterEsc(x.caption)+'</p><div class="poster-actions">'+(x.status!=='approved'?'<button class="ok" onclick="setPosterStatus(\''+x.id+'\',\'approved\')">Approve</button>':'')+(x.status!=='rejected'?'<button class="del" onclick="setPosterStatus(\''+x.id+'\',\'rejected\')">Reject</button>':'')+(x.status!=='pending_review'?'<button class="sec" onclick="setPosterStatus(\''+x.id+'\',\'pending_review\')">Return to review</button>':'')+'<button class="sec" onclick="copyPosterCaption(\''+x.id+'\')">Copy caption</button></div></div></article>';}).join('');
+}
+async function setPosterStatus(id,status){
+ const row=posterRows.find(x=>x.id===id);if(!row)return;
+ const {error}=await sb.from('poster_library').update({status,reviewed_at:status==='pending_review'?null:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){toast('Could not update review status: '+error.message);return;}await loadPosterLibrary();toast('Poster marked '+(status==='pending_review'?'Pending Review':status)+'.');
+}
+async function copyPosterCaption(id){const r=posterRows.find(x=>x.id===id);if(!r)return;try{await navigator.clipboard.writeText(r.caption);toast('Caption copied.');}catch(e){toast('Clipboard unavailable.');}}
+async function openPosterPreview(id){
+ const r=posterRows.find(x=>x.id===id);if(!r)return;const {data,error}=await sb.storage.from('poster-library').createSignedUrl(r.storage_path,600);if(error||!data?.signedUrl){toast('Could not open poster image.');return;}
+ const o=document.createElement('div');o.className='modal';o.innerHTML='<div class="mbox" style="max-width:760px"><img src="'+posterEsc(data.signedUrl)+'" alt="'+posterEsc(r.title)+'" style="width:100%;max-height:78vh;object-fit:contain;border-radius:12px"><div class="row"><button class="sec" id="closePoster">Close</button><a class="meta" href="'+posterEsc(data.signedUrl)+'" target="_blank" rel="noopener">Open original</a></div></div>';document.body.appendChild(o);o.querySelector('#closePoster').onclick=()=>o.remove();
+}
+async function importRelayPosters(){
+ const input=$('relayToken'),msg=$('relayImportMsg'),btn=$('relayImportBtn'),token=input.value.trim();
+ if(!token){msg.textContent='Paste a temporary fine-grained GitHub token with Contents: Read-only access to aarontanofficial/anubis-ai-relay.';input.focus();return;}
+ btn.disabled=true;let added=0,skipped=0;
+ try{
+  const {data:{session}}=await sb.auth.getSession();if(!session?.user)throw new Error('Sign in to Content Operations first.');
+  for(let i=0;i<RELAY_POSTER_BATCH.length;i++){
+   const p=RELAY_POSTER_BATCH[i];msg.textContent='Checking Relay attachment '+(i+1)+' of '+RELAY_POSTER_BATCH.length+'…';
+   const exists=await sb.from('poster_library').select('id').eq('source_message_id',p.id).maybeSingle();
+   if(exists.error)throw exists.error;if(exists.data){skipped++;continue;}
+   const api='https://api.github.com/repos/aarontanofficial/anubis-ai-relay/contents/'+p.path.split('/').map(encodeURIComponent).join('/');
+   const response=await fetch(api,{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+   if(!response.ok)throw new Error('GitHub could not read '+p.file+' ('+response.status+'). Check that the token has Contents: Read-only access to the private Relay repository.');
+   const file=await response.json();if(file.type!=='file'||!file.content)throw new Error('Relay did not return image bytes for '+p.file+'.');
+   const raw=atob(file.content.replace(/\s/g,'')),bytes=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j);
+   const blob=new Blob([bytes],{type:'image/jpeg'}),path=session.user.id+'/relay/2026-12-30/'+p.id+'.jpg';
+   if(blob.size===0)throw new Error('Downloaded image is empty: '+p.file);
+   const upload=await sb.storage.from('poster-library').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(upload.error)throw upload.error;
+   const insert=await sb.from('poster_library').insert({title:p.title,category:p.category,caption:p.caption,campaign_date:p.date,platform:'Facebook Feed',source:'anubis_relay',source_message_id:p.id,relay_path:p.path,relay_sha256:p.sha256,file_name:p.file,storage_path:path,mime_type:'image/jpeg',bytes:blob.size,status:'pending_review',metadata:{relay_repository:'aarontanofficial/anubis-ai-relay',relay_status:'submitted',image_sha256:p.sha256,relay_only:true,scheduled:false,published:false,budget_spent:false}}).select('id').single();
+   if(insert.error){await sb.storage.from('poster-library').remove([path]);throw insert.error;}
+   added++;
+  }
+  msg.textContent='Import complete: '+added+' poster(s) copied into private Supabase Storage; '+skipped+' duplicate(s) skipped. All imported posters are Pending Review.';
+  input.value='';await loadPosterLibrary();
+ }catch(e){msg.textContent='Import stopped: '+e.message+' '+(added?'Successfully imported '+added+' before the error.':'');}
+ finally{btn.disabled=false;}
+}
+document.querySelectorAll('#posterFilters [data-filter]').forEach(b=>b.addEventListener('click',()=>{posterFilter=b.dataset.filter;renderPosterLibrary();}));
 
 /* ===== OpenArt local Windows worker ===== */
 const OA_BASE='http://127.0.0.1:43127';
