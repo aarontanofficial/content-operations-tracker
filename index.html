@@ -1741,16 +1741,17 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
 </style>
 
 <style id="draft-preview-toggle-style">
-#v-add .draft-preview-panel{position:fixed!important;right:22px;bottom:22px;top:auto!important;z-index:1200;width:min(620px,calc(100vw - 44px));max-height:82vh;overflow:auto;align-self:auto;min-width:0;box-shadow:0 18px 55px rgba(12,24,42,.28);border:1px solid rgba(120,145,175,.35)}
-#v-add .draft-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-#v-add .draft-preview-heading h2{margin:0;min-width:0}
-#v-add .draft-preview-heading button{flex:none;margin:0}
-#v-add .draft-preview-panel.is-minimized{width:auto;max-width:calc(100vw - 24px);padding:11px 14px;border-radius:16px}
-#v-add .draft-preview-panel.is-minimized #pv{display:none}
-#v-add .draft-preview-panel.is-minimized .draft-preview-heading{margin:0}
-#v-add .draft-preview-panel.is-expanded{width:min(760px,calc(100vw - 44px));max-height:82vh}
-#v-add .draft-preview-panel.is-expanded .draft-image-preview{max-height:65vh!important}
-@media(max-width:600px){#v-add .draft-preview-panel{right:10px;bottom:10px;width:calc(100vw - 20px);max-height:78vh}#v-add .draft-preview-panel.is-minimized{width:auto;max-width:calc(100vw - 20px)}#v-add .draft-preview-panel.is-expanded{width:calc(100vw - 20px)}}
+#draftPreviewPanel{position:fixed!important;right:22px;bottom:22px;top:auto!important;z-index:1200;width:min(620px,calc(100vw - 44px));max-height:82vh;overflow:auto;align-self:auto;min-width:0;box-shadow:0 18px 55px rgba(12,24,42,.28);border:1px solid rgba(120,145,175,.35)}
+#draftPreviewPanel.dock-hidden{display:none!important}
+#draftPreviewPanel .draft-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#draftPreviewPanel .draft-preview-heading h2{margin:0;min-width:0}
+#draftPreviewPanel .draft-preview-heading button{flex:none;margin:0}
+#draftPreviewPanel.is-minimized{width:auto;max-width:calc(100vw - 24px);padding:11px 14px;border-radius:16px}
+#draftPreviewPanel.is-minimized #pv{display:none}
+#draftPreviewPanel.is-minimized .draft-preview-heading{margin:0}
+#draftPreviewPanel.is-expanded{width:min(760px,calc(100vw - 44px));max-height:82vh}
+#draftPreviewPanel.is-expanded .draft-image-preview{max-height:65vh!important}
+@media(max-width:600px){#draftPreviewPanel{right:10px;bottom:10px;width:calc(100vw - 20px);max-height:78vh}#draftPreviewPanel.is-minimized{width:auto;max-width:calc(100vw - 20px)}#draftPreviewPanel.is-expanded{width:calc(100vw - 20px)}}
 </style>
 </head>
 <body>
@@ -2340,7 +2341,8 @@ function exportLeadReport(){
  const csv=[headers.join(','),...leadRows.map(val)].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='content-operations-lead-report.csv';a.click();URL.revokeObjectURL(a.href);
 }
 
-function showView(v){ if (v === 'leads' && !leadLoaded) loadLeads(); if (v === 'album') loadAlbum(); if (v === 'hunter') { document.getElementById('v-hunter').classList.add('on'); renderHunter(); } document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); scrollTo({top:0, behavior:'smooth'}); }
+function dockDraftPreview(){const panel=$('draftPreviewPanel');if(!panel)return;if(panel.parentElement!==document.body)document.body.appendChild(panel);panel.classList.toggle('dock-hidden',!$('v-add')?.classList.contains('on'));}
+function showView(v){ dockDraftPreview(); if (v === 'leads' && !leadLoaded) loadLeads(); if (v === 'album') loadAlbum(); if (v === 'hunter') { document.getElementById('v-hunter').classList.add('on'); renderHunter(); } document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); scrollTo({top:0, behavior:'smooth'}); }
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showView(b.dataset.v)));
 function welcome(){ return; /* legacy game welcome disabled */
 /*
