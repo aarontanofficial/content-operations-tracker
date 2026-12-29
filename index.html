@@ -1768,6 +1768,49 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
 #v-add #draftCard.hide{display:block!important}
 #v-add .draft-empty{padding:22px;border:1px dashed #cbd5e1;border-radius:14px;background:#f8fafc;color:#64748b;text-align:center}
 </style>
+
+<style id="ai-studio-layout">
+#v-ai{max-width:1280px;margin:0 auto}
+#v-ai .ai-shell{display:grid;gap:16px}
+#v-ai .ai-hero{padding:25px 28px;border:1px solid rgba(83,221,255,.28);border-radius:22px;background:radial-gradient(ellipse at 90% 0,rgba(34,164,224,.2),transparent 46%),linear-gradient(135deg,rgba(9,23,48,.96),rgba(12,34,62,.88))}
+#v-ai .ai-eyebrow,#v-ai .ai-step{font-size:10px;font-weight:800;letter-spacing:.16em;color:#70d8f4}
+#v-ai .ai-hero h1{font-size:clamp(28px,4vw,42px);margin:8px 0}
+#v-ai .ai-hero p{max-width:760px;color:#c2d4e8;line-height:1.6;margin:0}
+#v-ai .ai-provider-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#v-ai .ai-provider,#v-ai .ai-panel{min-width:0;border:1px solid rgba(107,169,224,.2);border-radius:18px;background:rgba(7,19,39,.88);padding:17px}
+#v-ai .ai-provider-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#v-ai .ai-provider-top b{font-size:16px;color:#f2f7ff}
+#v-ai .ai-provider p{font-size:12px;color:#a9bfd7;line-height:1.55;margin:9px 0 0}
+#v-ai .ai-state{font-size:10px;font-weight:800;border-radius:99px;padding:5px 9px;background:rgba(148,163,184,.13);color:#c4d2e2}
+#v-ai .ai-state.ready{background:rgba(34,197,94,.13);color:#86efac}
+#v-ai .ai-state.missing{background:rgba(245,158,11,.13);color:#fcd34d}
+#v-ai .ai-work-grid{display:grid;grid-template-columns:minmax(300px,.88fr) minmax(0,1.12fr);gap:14px;align-items:start}
+#v-ai .ai-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+#v-ai .ai-panel-head h2{font-size:20px;margin:4px 0 0;color:#f3f7ff}
+#v-ai .ai-lock{font-size:10px;color:#a8bfd7;border:1px solid rgba(125,176,220,.2);padding:6px 9px;border-radius:99px}
+#v-ai label{display:block;color:#c5d8ec;font-size:12px;font-weight:700;margin:13px 0 6px}
+#v-ai select,#v-ai textarea{width:100%;box-sizing:border-box;border:1px solid rgba(124,169,214,.28);border-radius:11px;background:#0a1830;color:#f3f7ff;padding:11px 12px;font:inherit;font-size:13px}
+#v-ai textarea{resize:vertical;line-height:1.55;min-height:145px}
+#v-ai .ai-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+#v-ai .ai-actions button{flex:1 1 160px;min-height:43px}
+#v-ai .ai-image-btn{background:linear-gradient(110deg,#176b9c,#4b55b5);border:1px solid rgba(125,211,252,.3)}
+#v-ai .ai-note{font-size:11px;color:#91a8c2;line-height:1.5;margin:12px 0 0}
+#v-ai .ai-message{font-size:12px;min-height:18px;color:#9edcf2;margin:10px 0 0}
+#v-ai .ai-output-actions{display:flex;gap:7px;flex-wrap:wrap}
+#v-ai .ai-output-actions button{font-size:11px;padding:8px 10px}
+#v-ai .ai-image-wrap{min-height:190px;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(126,174,221,.25);border-radius:14px;background:rgba(4,12,27,.55);overflow:hidden}
+#v-ai .ai-empty{display:flex;flex-direction:column;align-items:center;gap:8px;color:#a9bfd7;text-align:center;padding:25px}
+#v-ai .ai-empty span{font-size:32px;color:#65c9ed}
+#v-ai .ai-empty small{font-size:11px;color:#7f96b1}
+#v-ai .ai-image-wrap img{display:block;width:100%;height:auto;max-height:700px;object-fit:contain}
+#v-ai .ai-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:540px;overflow:auto;margin:13px 0 0;padding:14px;border-radius:12px;background:#050d1b;color:#dcecff;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+#v-ai .ai-output:empty{display:none}
+#v-ai .ai-output-foot{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#7f9bb9;margin-top:10px}
+#v-ai .ai-guardrail{padding:13px 16px;border-radius:13px;background:rgba(22,52,79,.5);border:1px solid rgba(94,178,226,.16);font-size:12px;color:#adc4dc;line-height:1.5}
+#v-ai .ai-guardrail b{color:#e6f5ff;margin-right:6px}
+@media(max-width:900px){#v-ai .ai-work-grid{grid-template-columns:1fr}}
+@media(max-width:600px){#v-ai .ai-provider-grid{grid-template-columns:1fr}#v-ai .ai-hero{padding:19px;border-radius:17px}#v-ai .ai-panel{padding:14px}#v-ai .ai-panel-head{align-items:flex-start;flex-direction:column}#v-ai .ai-output-actions{width:100%}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -1797,7 +1840,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
 </section>
 
 <div id="app" class="hide">
-  <nav class="tabs" id="tabs"><button class="tab on" data-v="overview" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span class="lbl">Home</span></button><button class="tab" data-v="quests" aria-label="Tasks" title="Tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.6 1.6L7 5M3 12l1.6 1.6L7 11M3 18l1.6 1.6L7 17"/></svg><span class="lbl">Tasks</span></button><button class="tab" data-v="leads" aria-label="Lead Center" title="Lead Center"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-3.6 2.6-5.5 6.5-5.5s6.1 1.9 6.5 5.5M17 7.5a3 3 0 0 1 0 5.8M17 15c2.6.3 4.1 2 4.5 5"/></svg><span class="lbl">Leads</span></button><button class="tab" data-v="add" aria-label="Add quest" title="Add quest"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="lbl">Add</span></button><button class="tab" data-v="album" aria-label="Media" title="Media"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span class="lbl">Media</span></button><button class="tab" data-v="reports" aria-label="Reports" title="Reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M2 20h20"/></svg><span class="lbl">Reports</span></button><button class="tab" data-v="hunter" aria-label="Hunter and shop" title="Hunter and shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.2 7.8-8 9-4.8-1.2-8-4.4-8-9V6z"/><circle cx="12" cy="10" r="2.6"/><path d="M7.6 17c1-2.4 2.8-3.4 4.4-3.4s3.4 1 4.4 3.4"/></svg><span class="lbl">Profile</span></button></nav>
+  <nav class="tabs" id="tabs"><button class="tab on" data-v="overview" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span class="lbl">Home</span></button><button class="tab" data-v="quests" aria-label="Tasks" title="Tasks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.6 1.6L7 5M3 12l1.6 1.6L7 11M3 18l1.6 1.6L7 17"/></svg><span class="lbl">Tasks</span></button><button class="tab" data-v="leads" aria-label="Lead Center" title="Lead Center"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-3.6 2.6-5.5 6.5-5.5s6.1 1.9 6.5 5.5M17 7.5a3 3 0 0 1 0 5.8M17 15c2.6.3 4.1 2 4.5 5"/></svg><span class="lbl">Leads</span></button><button class="tab" data-v="add" aria-label="Add quest" title="Add quest"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="lbl">Add</span></button><button class="tab" data-v="album" aria-label="Media" title="Media"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span class="lbl">Media</span></button><button class="tab" data-v="ai" aria-label="AI Studio" title="AI Studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l1.8 5.4 5.4 1.8-5.4 1.8-1.8 5.4-1.8-5.4-5.4-1.8 5.4-1.8z"/><path d="M19 15.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/></svg><span class="lbl">AI Studio</span></button><button class="tab" data-v="reports" aria-label="Reports" title="Reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M2 20h20"/></svg><span class="lbl">Reports</span></button><button class="tab" data-v="hunter" aria-label="Hunter and shop" title="Hunter and shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.2 7.8-8 9-4.8-1.2-8-4.4-8-9V6z"/><circle cx="12" cy="10" r="2.6"/><path d="M7.6 17c1-2.4 2.8-3.4 4.4-3.4s3.4 1 4.4 3.4"/></svg><span class="lbl">Profile</span></button></nav>
 
   <section class="view on" id="v-overview">
     <div class="overview-shell">
@@ -1981,7 +2024,54 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
     <div class="card"><h2>Albums</h2><select id="albView" onchange="showAlbum()"></select><p class="meta" id="albCount"></p><div class="grid" id="albGrid"></div></div>
   </section>
 
-  <section class="view hide" id="v-hunter" aria-hidden="true">
+  
+  <section class="view hide" id="v-ai" aria-hidden="true">
+    <div class="ai-shell">
+      <header class="ai-hero">
+        <div class="ai-eyebrow">SKY TRUFIBER · CREATIVE WORKSPACE</div>
+        <h1>AI Studio</h1>
+        <p>Prepare campaign concepts, captions, video scripts and poster artwork with your connected AI providers. Nothing is published automatically.</p>
+      </header>
+      <div class="ai-provider-grid">
+        <article class="ai-provider"><div class="ai-provider-top"><b>Groq</b><span id="aiGroqStatus" class="ai-state">Checking…</span></div><p>Campaign strategist, copywriter, art direction and short-form video scripts.</p></article>
+        <article class="ai-provider"><div class="ai-provider-top"><b>Google AI Studio · Gemini</b><span id="aiGeminiStatus" class="ai-state">Checking…</span></div><p>Creative review, campaign writing and generated poster artwork.</p></article>
+      </div>
+      <div class="ai-work-grid">
+        <section class="ai-panel">
+          <div class="ai-panel-head"><div><span class="ai-step">01 · BRIEF</span><h2>Build your creative</h2></div><span class="ai-lock">Private API connection</span></div>
+          <label for="aiProvider">Text assistant</label>
+          <select id="aiProvider"><option value="groq">Groq · Fast content agent</option><option value="gemini">Gemini · Google AI Studio</option></select>
+          <label for="aiRole">Specialist agent</label>
+          <select id="aiRole">
+            <option value="strategist">Campaign Strategist</option>
+            <option value="caption">Caption & Hook Writer</option>
+            <option value="art">Poster Art Director</option>
+            <option value="video">Short-form Video Producer</option>
+            <option value="reviewer">Creative Quality Reviewer</option>
+          </select>
+          <label for="aiTask">Link to an existing tracker task (optional)</label>
+          <select id="aiTask"><option value="">No task selected</option></select>
+          <label for="aiBrief">Campaign brief / instructions</label>
+          <textarea id="aiBrief" rows="7" placeholder="Describe the campaign, audience, offer (only if confirmed), message, mood, platform and any must-keep details…"></textarea>
+          <div class="ai-actions">
+            <button type="button" id="aiTextBtn" onclick="aiGenerate('text')">Generate content</button>
+            <button type="button" class="ai-image-btn" id="aiPosterBtn" onclick="aiGenerate('poster')">Create poster image · Gemini</button>
+          </div>
+          <p class="ai-note">Poster generation uses Gemini image generation. Groq can prepare the campaign brief and image prompt first. OpenArt video generation can be connected as a separate production provider later.</p>
+          <p id="aiMessage" class="ai-message" aria-live="polite"></p>
+        </section>
+        <section class="ai-panel ai-output-panel">
+          <div class="ai-panel-head"><div><span class="ai-step">02 · OUTPUT</span><h2>Production preview</h2></div><div class="ai-output-actions"><button type="button" class="sec" id="aiCopyBtn" onclick="aiCopyOutput()" disabled>Copy text</button><button type="button" class="sec hide" id="aiDownloadBtn" onclick="aiDownloadImage()">Save image</button></div></div>
+          <div id="aiImageWrap" class="ai-image-wrap"><div class="ai-empty"><span>✦</span><b>Your creative will appear here</b><small>Choose an agent, add a brief, then generate.</small></div></div>
+          <pre id="aiOutput" class="ai-output" aria-live="polite">No output yet.</pre>
+          <div class="ai-output-foot"><span id="aiModelLabel">Waiting for a generation</span><span>Review before use</span></div>
+        </section>
+      </div>
+      <div class="ai-guardrail"><b>Approval stays with you.</b> AI outputs are drafts. Check claims, campaign details, logo placement and final creative before saving or scheduling through your normal workflow.</div>
+    </div>
+  </section>
+
+<section class="view hide" id="v-hunter" aria-hidden="true">
     <div class="seg" id="hseg" role="tablist" aria-label="Hunter sections"><button class="on" data-s="profile" role="tab" aria-selected="true">Profile</button><button data-s="forms" role="tab" aria-selected="false">Forms</button><button data-s="custom" role="tab" aria-selected="false">Customize</button><button data-s="armory" role="tab" aria-selected="false">Armory</button><button data-s="model" role="tab" aria-selected="false">3D Model</button></div>
 
     <div class="sub on" id="s-profile">
@@ -2356,7 +2446,82 @@ function exportLeadReport(){
 }
 
 function dockDraftPreview(){const panel=$('draftPreviewPanel');if(!panel)return;if(panel.parentElement!==document.body)document.body.appendChild(panel);panel.classList.toggle('dock-hidden',!$('v-add')?.classList.contains('on'));}
-function showView(v){ dockDraftPreview(); if (v === 'leads' && !leadLoaded) loadLeads(); if (v === 'album') loadAlbum(); if (v === 'hunter') { document.getElementById('v-hunter').classList.add('on'); renderHunter(); } document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); scrollTo({top:0, behavior:'smooth'}); }
+
+let aiStudioLoaded=false, aiImageDataUrl='';
+function aiSetProviderStatus(id, configured, label){
+  const el=$(id); if(!el)return;
+  el.className='ai-state '+(configured?'ready':'missing');
+  el.textContent=configured?'Connected':'Needs API key';
+}
+async function loadAIStudio(){
+  if(!aiStudioLoaded){
+    aiStudioLoaded=true;
+    const sel=$('aiTask');
+    const {data,error}=await sb.from('tasks').select('id,title,task_date').order('task_date',{ascending:false}).limit(80);
+    if(!error&&sel){
+      sel.innerHTML='<option value="">No task selected</option>'+(data||[]).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.task_date+' · '+t.title)+'</option>').join('');
+    }
+  }
+  await refreshAIStatus();
+}
+async function refreshAIStatus(){
+  const {data,error}=await sb.functions.invoke('content-ai',{body:{action:'status'}});
+  if(error||!data?.providers){
+    aiSetProviderStatus('aiGroqStatus',false);aiSetProviderStatus('aiGeminiStatus',false);
+    $('aiMessage').textContent='Could not check AI connections. '+(error?.message||'');
+    return;
+  }
+  aiSetProviderStatus('aiGroqStatus',!!data.providers.groq?.configured);
+  aiSetProviderStatus('aiGeminiStatus',!!data.providers.gemini?.configured);
+  const missing=[];
+  if(!data.providers.groq?.configured)missing.push('GROQ_API_KEY');
+  if(!data.providers.gemini?.configured)missing.push('GEMINI_API_KEY');
+  $('aiMessage').textContent=missing.length?'Add '+missing.join(' and ')+' in Supabase Edge Function secrets to activate all agents.':'Both AI providers are connected and ready.';
+}
+async function aiGenerate(mode){
+  const provider=mode==='poster'?'gemini':$('aiProvider').value;
+  const role=$('aiRole').value;
+  const brief=$('aiBrief').value.trim();
+  if(!brief){$('aiMessage').textContent='Add a campaign brief first.';$('aiBrief').focus();return;}
+  const taskSel=$('aiTask'),taskTitle=taskSel?.selectedOptions?.[0]?.textContent||'';
+  const textBtn=$('aiTextBtn'),posterBtn=$('aiPosterBtn');
+  textBtn.disabled=true;posterBtn.disabled=true;
+  $('aiMessage').textContent=mode==='poster'?'Gemini is creating your poster. This may take a little while…':'Your AI agent is preparing the draft…';
+  $('aiOutput').textContent='Generating…';$('aiCopyBtn').disabled=true;$('aiDownloadBtn').classList.add('hide');
+  $('aiModelLabel').textContent='Working…';aiImageDataUrl='';
+  const wrap=$('aiImageWrap');wrap.innerHTML='<div class="ai-empty"><span>✦</span><b>Generating your creative…</b><small>Please keep this tab open.</small></div>';
+  try{
+    const {data,error}=await sb.functions.invoke('content-ai',{body:{provider,mode,role,brief,taskTitle:taskSel?.value?taskTitle:'',action:'generate'}});
+    if(error)throw new Error(data?.error||error.message||'AI request failed.');
+    if(data?.error)throw new Error(data.error);
+    $('aiOutput').textContent=data?.text|| (mode==='poster'?'Poster image generated.':'No text returned.');
+    $('aiCopyBtn').disabled=!data?.text;
+    $('aiModelLabel').textContent=(data?.provider||provider)+' · '+(data?.model||'model');
+    if(data?.imageBase64){
+      aiImageDataUrl='data:'+(data.imageMime||'image/png')+';base64,'+data.imageBase64;
+      const img=document.createElement('img');img.src=aiImageDataUrl;img.alt='AI-generated SKY TruFiber campaign poster preview';
+      wrap.replaceChildren(img);$('aiDownloadBtn').classList.remove('hide');
+    }else{
+      wrap.innerHTML='<div class="ai-empty"><span>✓</span><b>Draft generated</b><small>Review the output before using it.</small></div>';
+    }
+    $('aiMessage').textContent='Generation complete. Review all facts, campaign details and creative before use.';
+  }catch(e){
+    $('aiOutput').textContent='';wrap.innerHTML='<div class="ai-empty"><span>!</span><b>Generation could not complete</b><small>'+esc(e.message||String(e))+'</small></div>';
+    $('aiMessage').textContent=e.message||'AI request failed.';
+    $('aiModelLabel').textContent='Request failed';
+  }finally{textBtn.disabled=false;posterBtn.disabled=false;}
+}
+async function aiCopyOutput(){
+  const value=$('aiOutput').textContent||'';
+  if(!value||value==='No output yet.')return;
+  try{await navigator.clipboard.writeText(value);$('aiMessage').textContent='Output copied to clipboard.';}
+  catch(e){$('aiMessage').textContent='Clipboard access was blocked by the browser.';}
+}
+function aiDownloadImage(){
+  if(!aiImageDataUrl)return;
+  const a=document.createElement('a');a.href=aiImageDataUrl;a.download='sky-trufiber-ai-poster.png';document.body.appendChild(a);a.click();a.remove();
+}
+function showView(v){ dockDraftPreview(); if (v === 'ai') loadAIStudio(); if (v === 'leads' && !leadLoaded) loadLeads(); if (v === 'album') loadAlbum(); if (v === 'hunter') { document.getElementById('v-hunter').classList.add('on'); renderHunter(); } document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); scrollTo({top:0, behavior:'smooth'}); }
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showView(b.dataset.v)));
 function welcome(){ return; /* legacy game welcome disabled */
 /*
