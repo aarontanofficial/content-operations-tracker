@@ -2049,7 +2049,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
         <p>Prepare campaign concepts, captions, video scripts and poster artwork with your connected AI providers. Nothing is published automatically.</p>
       </header>
       <div class="ai-provider-grid">
-        <article class="ai-provider"><div class="ai-provider-top"><b>Groq</b><span id="aiGroqStatus" class="ai-state">Checking…</span></div><p>Campaign strategist, copywriter, art direction and short-form video scripts.</p></article>
+        <article class="ai-provider"><div class="ai-provider-top"><b>Groq</b><span id="aiGroqStatus" class="ai-state">Checking…</span></div><p>Content strategy, topic research, deduplication, campaign planning, copywriting and creative direction.</p></article>
         <article class="ai-provider"><div class="ai-provider-top"><b>Google AI Studio · Gemini</b><span id="aiGeminiStatus" class="ai-state">Checking…</span></div><p>Creative review, campaign writing and generated poster artwork.</p></article>
       </div>
       <div class="ai-work-grid">
@@ -2059,7 +2059,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
           <select id="aiProvider"><option value="groq">Groq · Fast content agent</option><option value="gemini">Gemini · Google AI Studio</option></select>
           <label for="aiRole">Specialist agent</label>
           <select id="aiRole">
-            <option value="strategist">Campaign Strategist</option>
+            <option value="strategist">Content Thinker · Strategy &amp; Ideation</option>
             <option value="caption">Caption & Hook Writer</option>
             <option value="art">Mr. Crafter · Professional Campaign Designer</option>
             <option value="video">Short-form Video Producer</option>
@@ -2068,7 +2068,7 @@ body input::placeholder,body textarea::placeholder{color:#68796f!important;opaci
           <label for="aiTask">Link to an existing tracker task (optional)</label>
           <select id="aiTask"><option value="">No task selected</option></select>
           <label for="aiBrief">Campaign brief / instructions</label>
-          <textarea id="aiBrief" rows="7" placeholder="Describe the campaign, audience, offer (only if confirmed), message, mood, platform and any must-keep details…"></textarea>
+          <textarea id="aiBrief" rows="7" placeholder="Ask Content Thinker to plan a fresh batch, screen previous topics, build a content calendar, or develop a campaign brief…"></textarea>
           <div class="ai-actions">
             <button type="button" id="aiTextBtn" onclick="aiGenerate('text')">Generate content</button>
             <button type="button" class="ai-image-btn" id="aiPosterBtn" onclick="aiGenerate('poster')">Create poster image · Gemini</button>
