@@ -1054,6 +1054,38 @@ button.sec{background:#fff;color:#315640;border:1px solid #dce6de;box-shadow:non
  #v-overview .overview-panel{padding:8px 11px}
  #v-overview .ops-bar-row{margin:5px 0}
 }
+
+/* Screenshot intake: roomy cards, compact actions, details on demand */
+#v-add #draftCard{width:100%;max-width:none}
+#v-add .placement-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+#v-add .placement-tabs button{min-height:38px;padding:7px 15px;margin:0}
+#v-add .placement-tabs button.on{background:#e8efff;color:#214f9e;border:1px solid #cbdcff}
+#v-add .placement-pane{display:none}
+#v-add .placement-pane.on{display:block}
+#v-add .placement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+#v-add .placement-card{min-width:0;border:1px solid #dce5ef;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 4px 14px rgba(20,40,70,.05)}
+#v-add .placement-visual{height:clamp(145px,18vw,220px);background:#f2f5f8;display:grid;place-items:center;padding:8px}
+#v-add .placement-visual img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+#v-add .placement-info{padding:13px}
+#v-add .placement-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#v-add .placement-info h3{font-size:16px;line-height:1.35;letter-spacing:0;text-transform:none;color:#172033;margin:9px 0 5px}
+#v-add .placement-platforms{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
+#v-add .placement-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:11px}
+#v-add .placement-actions button{min-height:36px;padding:6px 10px;font-size:13px;margin:0}
+#v-add .placement-include{display:flex;align-items:center;gap:5px;margin-right:auto;font-size:13px}
+#v-add .placement-include input{width:auto;margin:0}
+#v-add .placement-details{margin-top:12px;border-top:1px solid #e5eaf0;padding-top:9px}
+#v-add .placement-details summary{cursor:pointer;color:#2856b8;font-weight:700;font-size:13px}
+#v-add .placement-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#v-add .placement-fields label{min-width:0;font-size:12px;color:#526176}
+#v-add .placement-fields input,#v-add .placement-fields select{width:100%;min-width:0;margin:3px 0;padding:8px;font-size:13px}
+#v-add .placement-fields .draft-platforms{grid-column:1/-1}
+#v-add .title-correction-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px}
+#v-add .title-correction{display:grid;gap:8px;padding:12px;border:1px solid #dce5ef;border-radius:13px;background:#fff}
+#v-add .title-correction label{font-size:12px;color:#526176}
+#v-add .title-correction input,#v-add .title-correction select{width:100%;margin:3px 0;padding:9px;font-size:13px}
+@media(max-width:560px){#v-add .placement-fields{grid-template-columns:1fr}#v-add .placement-visual{height:160px}}
+
 </style>
 <link rel="stylesheet" href="3d-dashboard.css?v=5">
 <link rel="stylesheet" href="crm-v10.css?v=2">
@@ -2736,7 +2768,7 @@ function parseBusinessSuiteRows(words,img){
     const day=+(dateMatch?dateMatch[3]:monthDayMatch?.[2]);
     const date=(dateMatch?wdDate(dateMatch[1],day):null)||(month&&day?ymd(null,month,day):null)||$('day').value||today();
     const cy=(band.top+band.bottom)/2;
-    results.push({cy,title:title||'Scheduled social media post',date,time:time||'',status:'scheduled',
+    results.push({cy,title:title||'Scheduled social media post',date,time:time||'',status:date<today()?'published':'scheduled',
       platforms:detectMetaRowPlatforms(img,band.top,band.bottom),
       notes:'Detected from a distinct Meta Business Suite table row. Verify date, time and platform before saving.',
       titleRight:titleTokens.length?Math.max(...titleTokens.map(w=>w.bbox.x1)):430});
@@ -2984,28 +3016,55 @@ function showDraftPreview(index){
 }
 function renderDrafts(){
   $('draftCard').classList.toggle('hide', !drafts.length);
-  $('drafts').innerHTML = drafts.map((d, i) => `<article class="draft">
-    <label class="draft-select"><input type="checkbox" data-i="${i}" data-k="on" ${d.on ? 'checked' : ''} aria-label="Include post ${i+1}"></label>
-    <div class="draft-thumbbox draft-indexbox">${d.thumb ? `<img class="draft-thumb" src="${esc(d.thumb)}" alt="Detected row crop for post ${i+1}" loading="lazy">` : '<div class="draft-thumb-empty">No crop</div>'}<span class="draft-thumb-label">POST ${String(i+1).padStart(2,'0')}</span><button type="button" class="sec draft-open ${i===activeDraftPreview?'on':''}" data-preview="${i}">View cropped post</button></div>
-    <div class="f">
-      <div class="meta">OCR title: <strong>${esc(d.ocrTitle||d.title||"No clear title detected")}</strong></div>
-      <div class="draft-actions"><strong>Post ${i+1}</strong><span class="meta">${d.date ? esc(d.date) : 'Date not detected'}${d.time ? ' · '+esc(fmt12(d.time)) : ''}</span></div>
-      <label>Find content<input type="search" data-i="${i}" data-k="targetSearch" placeholder="Search actual title or alias"></label><label>Match to master content record<select data-i="${i}" data-k="matchId">${importTargetOptions(d)}</select></label><label>Detected poster title · edit if needed<input data-i="${i}" data-k="title" value="${esc(d.title||d.ocrTitle||"")}" placeholder="Title will appear here when readable from the screenshot" ${d.matchId&&d.matchId!=="__new"?"readonly":""}></label>
-      <div class="row"><input type="date" data-i="${i}" data-k="date" value="${esc(d.date)}"><input type="time" data-i="${i}" data-k="time" value="${esc(d.time || '')}"></div>
-      <div class="row"><select data-i="${i}" data-k="cat">${opts(CAT, d.cat)}</select><select data-i="${i}" data-k="status">${opts({pending:"Needs review",scheduled:"Scheduled — verified",published:"Published — verified"},d.status)}</select></div>
-      <div class="draft-platforms"><small>Platforms for this post</small>${['facebook','instagram','tiktok'].map(p=>'<label><input type="checkbox" data-i="'+i+'" data-platform="'+p+'" '+((d.platforms||[]).includes(p)?'checked':'')+'> <span class="platform-dot '+(p==='facebook'?'fb':p==='instagram'?'ig':'tt')+'">'+(p==='facebook'?'f':p==='instagram'?'◎':'♪')+'</span> '+PLATFORM_NAMES[p]+'</label>').join('')}</div>
-      <input data-i="${i}" data-k="postId" value="${esc(d.postId || '')}" placeholder="Post ID (optional)">
-      <input data-i="${i}" data-k="url" value="${esc(d.url || '')}" placeholder="Facebook link (optional)">
-      <input data-i="${i}" data-k="igUrl" value="${esc(d.igUrl || '')}" placeholder="Instagram link (optional)">
-      <input data-i="${i}" data-k="ttUrl" value="${esc(d.ttUrl || '')}" placeholder="TikTok link (optional)">
-      ${d.est ? `<div class="meta">Time estimated from "in ${esc(d.est)}". Confirm it in Business Suite.</div>` : ''}
-      ${d.notes ? `<details><summary>Read extracted screenshot text</summary><div class="ocrtext">${esc(d.notes.replace(/^From screenshot:\\s*/,''))}</div></details>` : ''}
-    </div>
-  </article>`).join('');
+  $('drafts').innerHTML = `
+    <nav class="placement-tabs" aria-label="Screenshot intake tabs">
+      <button type="button" class="sec on" data-draft-tab="placements">Placements <b>${drafts.length}</b></button>
+      <button type="button" class="sec" data-draft-tab="titles">Title corrections <b>${drafts.filter(d=>!d.autoMatched).length}</b></button>
+    </nav>
+    <section class="placement-pane on" data-draft-pane="placements">
+      <div class="placement-grid">${drafts.map((d,i)=>`<article class="placement-card">
+        <div class="placement-visual">${d.thumb?`<img src="${esc(d.thumb)}" alt="Detected Meta placement ${i+1}" loading="lazy" onclick="zoomImg(this.src)">`:'<div class="draft-thumb-empty">No crop available</div>'}</div>
+        <div class="placement-info">
+          <div class="placement-top"><span class="badge">${(d.status||'scheduled')==='published'?'Published':'Scheduled'}</span><span class="meta">Placement ${String(i+1).padStart(2,'0')}</span></div>
+          <h3>${esc(d.title||d.ocrTitle||'Title needs correction')}</h3>
+          <p class="meta">${esc(d.date||'Date not detected')}${d.time?' · '+esc(fmt12(d.time)):''}</p>
+          <div class="placement-platforms">${(d.platforms||[]).map(p=>'<span class="badge">'+esc(PLATFORM_NAMES[p]||p)+'</span>').join('')||'<span class="meta">Platform needs confirmation</span>'}</div>
+          <div class="placement-actions">
+            <label class="placement-include"><input type="checkbox" data-i="${i}" data-k="on" ${d.on?'checked':''}> Include</label>
+            <button type="button" class="sec" data-preview="${i}">View crop</button>
+            <button type="button" class="sec" onclick="this.closest('.placement-card').querySelector('details').open=!this.closest('.placement-card').querySelector('details').open">Confirm details</button>
+          </div>
+          <details class="placement-details">
+            <summary>Review date, status, platform and evidence</summary>
+            <div class="placement-fields">
+              <label>Placement date<input type="date" data-i="${i}" data-k="date" value="${esc(d.date||'')}"></label>
+              <label>Time<input type="time" data-i="${i}" data-k="time" value="${esc(d.time||'')}"></label>
+              <label>Category<select data-i="${i}" data-k="cat">${opts(CAT,d.cat)}</select></label>
+              <label>Status<select data-i="${i}" data-k="status">${opts({pending:"Needs review",scheduled:"Scheduled",published:"Published"},d.status)}</select></label>
+              <div class="draft-platforms"><small>Platforms</small>${['facebook','instagram','tiktok'].map(p=>'<label><input type="checkbox" data-i="'+i+'" data-platform="'+p+'" '+((d.platforms||[]).includes(p)?'checked':'')+'> '+PLATFORM_NAMES[p]+'</label>').join('')}</div>
+              <label>Post ID (optional)<input data-i="${i}" data-k="postId" value="${esc(d.postId||'')}"></label>
+              <label>Facebook URL<input data-i="${i}" data-k="url" value="${esc(d.url||'')}" placeholder="https://..."></label>
+              <label>Instagram URL<input data-i="${i}" data-k="igUrl" value="${esc(d.igUrl||'')}" placeholder="https://..."></label>
+              <label>TikTok URL<input data-i="${i}" data-k="ttUrl" value="${esc(d.ttUrl||'')}" placeholder="https://..."></label>
+              ${d.notes?`<details><summary>Extracted screenshot text</summary><div class="ocrtext">${esc(d.notes.replace(/^From screenshot:\\s*/,''))}</div></details>`:''}
+            </div>
+          </details>
+        </div>
+      </article>`).join('')}</div>
+    </section>
+    <section class="placement-pane" data-draft-pane="titles">
+      <p class="meta">Correct the OCR title or connect each placement to its existing master content. Changes here update the placement card automatically.</p>
+      <div class="title-correction-list">${drafts.map((d,i)=>`<article class="title-correction">
+        <div><b>Placement ${String(i+1).padStart(2,'0')}</b><div class="meta">Detected: ${esc(d.ocrTitle||'No readable title')}</div></div>
+        <label>Correct title<input data-i="${i}" data-k="title" value="${esc(d.title||d.ocrTitle||'')}" placeholder="Enter the correct content title"></label>
+        <label>Find existing content<input type="search" data-i="${i}" data-k="targetSearch" placeholder="Search master title or alias"></label>
+        <label>Match master content<select data-i="${i}" data-k="matchId">${importTargetOptions(d)}</select></label>
+      </article>`).join('')}</div>
+    </section>`;
   showDraftPreview(activeDraftPreview);
 }
-['input', 'change'].forEach(ev => $('drafts').addEventListener(ev, e => { const i=e.target.dataset.i,k=e.target.dataset.k,p=e.target.dataset.platform;if(i===undefined)return;if(p){const d=drafts[+i];d.platforms=d.platforms||['facebook'];d.platforms=e.target.checked?[...new Set([...d.platforms,p])]:d.platforms.filter(x=>x!==p);d.verified=false;const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;return;}if(!k)return;const d=drafts[+i];if(k==='targetSearch'){const select=$('drafts').querySelector('[data-i="'+i+'"][data-k="matchId"]');if(select)select.innerHTML=importTargetOptions(d,e.target.value);return;}if(k==='matchId'){if(ev!=='change')return;d.matchId=e.target.value;const r=importRecords.find(x=>String(x.id)===d.matchId);d.title=r?r.title:'';if(r)d.cat=r.category;d.on=!!d.matchId;d.verified=false;renderDrafts();return;}d[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='verified')d.on=!!e.target.checked;if(!['on','verified'].includes(k))d.verified=false;if(k!=='verified'&&k!=='on'){const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;}}));
-$('drafts').addEventListener('click', e => { const b=e.target.closest('[data-preview]'); if(!b)return; showDraftPreview(+b.dataset.preview); renderDrafts(); });
+['input', 'change'].forEach(ev => $('drafts').addEventListener(ev, e => { const i=e.target.dataset.i,k=e.target.dataset.k,p=e.target.dataset.platform;if(i===undefined)return;if(p){const d=drafts[+i];d.platforms=d.platforms||['facebook'];d.platforms=e.target.checked?[...new Set([...d.platforms,p])]:d.platforms.filter(x=>x!==p);d.verified=false;const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;return;}if(!k)return;const d=drafts[+i];if(k==='targetSearch'){const select=$('drafts').querySelector('[data-i="'+i+'"][data-k="matchId"]');if(select)select.innerHTML=importTargetOptions(d,e.target.value);return;}if(k==='matchId'){if(ev!=='change')return;d.matchId=e.target.value;const r=importRecords.find(x=>String(x.id)===d.matchId);d.title=r?r.title:'';if(r)d.cat=r.category;d.on=!!d.matchId;d.verified=false;renderDrafts();return;}d[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(k==='date'&&d.date){d.status=d.date<today()?'published':'scheduled';renderDrafts();return;}if(k==='verified')d.on=!!e.target.checked;if(!['on','verified'].includes(k))d.verified=false;if(k!=='verified'&&k!=='on'){const c=$('drafts').querySelector('[data-i="'+i+'"][data-k="verified"]');if(c)c.checked=false;}}));
+$('drafts').addEventListener('click', e => { const tab=e.target.closest('[data-draft-tab]');if(tab){const key=tab.dataset.draftTab;$('drafts').querySelectorAll('[data-draft-tab]').forEach(x=>x.classList.toggle('on',x===tab));$('drafts').querySelectorAll('[data-draft-pane]').forEach(x=>x.classList.toggle('on',x.dataset.draftPane===key));return;}const b=e.target.closest('[data-preview]');if(!b)return;showDraftPreview(+b.dataset.preview);renderDrafts(); });
 function clearDrafts(){ drafts = []; renderDrafts(); $('shotMsg').textContent = ''; $('dmsg').textContent = ''; }
 function saveAllPlacements(){const pending=drafts.filter(d=>!d.saved);if(!pending.length){$('dmsg').textContent='No screenshot placements to save.';return;}pending.forEach(d=>{if(!d.matchId)d.matchId='__new';d.on=true;});saveDrafts();}
 async function saveDrafts(){
